@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTLive - Sport en direct</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #0c1019;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #080b12;
+  padding: 22px;
+  border-bottom: 2px solid #e52d3b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-size: 26px; font-weight: bold; color: #ff3948; }
+header span { color: white; font-size: 13px; }
+.container { max-width: 1150px; margin: auto; padding: 22px; }
+h2 { font-size: 21px; }
+.player {
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #303747;
+}
+video { width: 100%; display: block; aspect-ratio: 16/9; }
+#status { padding: 12px; color: #bbb; }
+.channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+  gap: 14px;
+}
+.channel {
+  background: #1b2230;
+  border: 1px solid #30394b;
+  border-radius: 10px;
+  color: white;
+  padding: 20px 10px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.channel:hover { background: #b82030; }
+footer {
+  text-align: center;
+  color: #777;
+  padding: 30px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚽ FTLive</div>
+  <span>SPORT EN DIRECT</span>
+</header>
+
+<div class="container">
+  <h2>🔴 Regarder en direct</h2>
+
+  <div class="player">
+    <video id="video" controls playsinline></video>
+    <div id="status">Choisis une chaîne ci-dessous.</div>
+  </div>
+
+  <h2>📺 Nos chaînes</h2>
+  <div class="channels">
+    <button class="channel" onclick="play(0)">⚽ Football 1</button>
+    <button class="channel" onclick="play(1)">⚽ Football 2</button>
+    <button class="channel" onclick="play(2)">🏀 Basketball</button>
+    <button class="channel" onclick="play(3)">🎾 Tennis</button>
+    <button class="channel" onclick="play(4)">🏆 Multisports</button>
+  </div>
+</div>
+
+<footer>FTLive © 2026 - Site sportif</footer>
+
+<script>
+const channels = [
+  "",
+  "",
+  "",
+  "",
+  ""
+];
+
+const video = document.getElementById("video");
+const status = document.getElementById("status");
+let hls = null;
+
+function play(index) {
+  const url = channels[index];
+
+  if (!url) {
+    status.textContent =
+      "Cette chaîne sera disponible après configuration du flux.";
+    return;
+  }
+
+  if (hls) {
+    hls.destroy();
+    hls = null;
+  }
+
+  if (Hls.isSupported()) {
+    hls = new Hls();
+    hls.loadSource(url);
+    hls.attachMedia(video);
+
+    hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      video.play().catch(() => {
+        status.textContent = "Clique sur Lecture pour démarrer.";
+      });
+    });
+
+    hls.on(Hls.Events.ERROR, (event, data) => {
+      if (data.fatal) {
+        status.textContent = "Flux indisponible ou erreur de lecture.";
+      }
+    });
+  } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    video.src = url;
+    video.play();
+  } else {
+    status.textContent = "Format vidéo non compatible.";
+  }
+}
+</script>
+
+</body>
+</html>
