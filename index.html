@@ -18,9 +18,7 @@
   --border:#29374a;
 }
 
-* {
-  box-sizing:border-box;
-}
+* { box-sizing:border-box; }
 
 body {
   margin:0;
@@ -89,9 +87,7 @@ h2 { font-size:20px; }
   margin:4px 0 22px;
 }
 
-.muted {
-  color:var(--muted);
-}
+.muted { color:var(--muted); }
 
 .sports-grid {
   display:grid;
@@ -140,9 +136,7 @@ h2 { font-size:20px; }
   align-items:center;
 }
 
-.event-card h3 {
-  margin:13px 0 7px;
-}
+.event-card h3 { margin:13px 0 7px; }
 
 .tag {
   display:inline-block;
@@ -162,9 +156,7 @@ h2 { font-size:20px; }
   padding:5px;
 }
 
-.heart.saved {
-  color:#ff5367;
-}
+.heart.saved { color:#ff5367; }
 
 .back {
   background:var(--panel2);
@@ -183,9 +175,7 @@ h2 { font-size:20px; }
   padding:22px;
 }
 
-.detail h1 {
-  margin-top:12px;
-}
+.detail h1 { margin-top:12px; }
 
 .detail-row {
   padding:13px 0;
@@ -236,9 +226,7 @@ footer {
   border-top:1px solid var(--border);
 }
 
-.hidden {
-  display:none !important;
-}
+.hidden { display:none !important; }
 
 @media(min-width:650px) {
   .sports-grid {
@@ -251,9 +239,7 @@ footer {
 }
 
 @media(max-width:480px) {
-  nav {
-    gap:5px;
-  }
+  nav { gap:5px; }
 
   nav button {
     font-size:12px;
@@ -280,13 +266,11 @@ footer {
 
 <main>
 
-<!-- ACCUEIL -->
 <section id="home">
   <h1 class="home-title">FTLive</h1>
   <div id="home-events" class="event-list"></div>
 </section>
 
-<!-- SPORTS -->
 <section id="sports" class="hidden">
   <h1>Sports</h1>
   <p class="muted">Choisis un sport pour découvrir ses diffusions.</p>
@@ -303,21 +287,18 @@ footer {
   </div>
 </section>
 
-<!-- SPORT À VENIR -->
 <section id="upcoming" class="hidden">
   <h1>Sport à venir</h1>
   <p class="muted">Les prochaines diffusions programmées.</p>
   <div id="upcoming-events" class="event-list"></div>
 </section>
 
-<!-- FAVORIS -->
 <section id="favorites" class="hidden">
   <h1>♥ Mes favoris</h1>
   <p class="muted">Tes événements enregistrés sur cet appareil.</p>
   <div id="favorite-events" class="event-list"></div>
 </section>
 
-<!-- DÉTAILS -->
 <section id="details" class="hidden">
   <button class="back" onclick="goBack()">← Retour</button>
   <div id="detail-content"></div>
@@ -331,16 +312,11 @@ footer {
 
 <script>
 
-// SPORTS DISPONIBLES
 const sports = [
   {name:"Football",icon:"⚽"},
   {name:"Rugby",icon:"🏉"},
   {name:"Sports mécaniques",icon:"🏎️"}
 ];
-
-// ÉVÉNEMENTS
-// Le match de Ligue 1 est renseigné.
-// Les deux autres événements sont des exemples.
 
 const events = [
 
@@ -358,8 +334,8 @@ const events = [
   {
     id:"demo-rugby",
     sport:"Rugby",
-    name:"Exemple de match de rugby",
-    competition:"Événement de démonstration",
+    name:"Match de rugby à venir",
+    competition:"Prochaine rencontre",
     date:"2026-12-05T18:00:00+01:00",
     languages:["Français"],
     links:{},
@@ -369,8 +345,8 @@ const events = [
   {
     id:"demo-motor",
     sport:"Sports mécaniques",
-    name:"Exemple de course automobile",
-    competition:"Événement de démonstration",
+    name:"F1 GP Abu Dhabi F1",
+    competition:"Grand Prix de Formule 1",
     date:"2026-12-06T15:00:00+01:00",
     languages:["Français"],
     links:{},
@@ -382,7 +358,6 @@ const events = [
 let currentPage = "home";
 let previousPage = "home";
 
-// FAVORIS
 function loadFavorites() {
   try {
     return JSON.parse(
@@ -421,7 +396,6 @@ function toggleFavorite(id) {
   renderAll();
 }
 
-// FORMAT DE DATE
 function formatDate(date) {
   return new Date(date).toLocaleString("fr-FR", {
     weekday:"long",
@@ -434,7 +408,6 @@ function formatDate(date) {
   });
 }
 
-// STATUT APPROXIMATIF
 function getStatus(event) {
   const now = Date.now();
   const start = new Date(event.date).getTime();
@@ -445,7 +418,6 @@ function getStatus(event) {
   return "Terminé (estimé)";
 }
 
-// ÉVÉNEMENTS FUTURS
 function futureEvents() {
   const now = Date.now();
 
@@ -456,7 +428,6 @@ function futureEvents() {
     );
 }
 
-// SÉCURITÉ TEXTE
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -467,7 +438,6 @@ function escapeHTML(value) {
   }[char]));
 }
 
-// CARTE D'UNE DIFFUSION
 function eventCard(event) {
   const favorite = isFavorite(event.id);
 
@@ -509,9 +479,7 @@ function eventCard(event) {
   </article>`;
 }
 
-// ACCUEIL : UNE DIFFUSION PAR SPORT
 function renderHome() {
-
   const order = [
     "Football",
     "Rugby",
@@ -530,9 +498,7 @@ function renderHome() {
     : '<div class="empty">Aucune diffusion programmée pour le moment.</div>';
 }
 
-// ONGLET SPORT À VENIR
 function renderUpcoming() {
-
   const list = futureEvents();
 
   document.getElementById("upcoming-events").innerHTML =
@@ -541,9 +507,7 @@ function renderUpcoming() {
     : '<div class="empty">Aucune diffusion à venir.</div>';
 }
 
-// AFFICHAGE DES SPORTS
 function renderSports() {
-
   document.getElementById("sports-grid").innerHTML =
     sports.map(s => `
       <button class="sport-card"
@@ -556,9 +520,7 @@ function renderSports() {
     `).join("");
 }
 
-// CHOISIR UN SPORT
 function selectSport(name) {
-
   document.getElementById("sports-grid")
     .classList.add("hidden");
 
@@ -578,7 +540,6 @@ function selectSport(name) {
     : '<div class="empty">Aucune diffusion programmée pour ce sport.</div>';
 }
 
-// RETOUR AUX SPORTS
 function backToSports() {
   document.getElementById("sports-grid")
     .classList.remove("hidden");
@@ -587,9 +548,7 @@ function backToSports() {
     .classList.add("hidden");
 }
 
-// FAVORIS
 function renderFavorites() {
-
   const list = events.filter(e =>
     isFavorite(e.id)
   );
@@ -600,9 +559,7 @@ function renderFavorites() {
     : '<div class="empty">♡<br><br>Tu n’as pas encore de favoris.<br>Ajoute des événements avec le cœur.</div>';
 }
 
-// PAGE DÉTAILLÉE
 function openDetails(id) {
-
   const event = events.find(e => e.id === id);
   if(!event) return;
 
@@ -685,9 +642,7 @@ function openDetails(id) {
   `;
 }
 
-// NAVIGATION
 function showPage(page) {
-
   currentPage = page;
 
   document.querySelectorAll("main > section")
@@ -716,12 +671,10 @@ function showPage(page) {
   });
 }
 
-// RETOUR DEPUIS LES DÉTAILS
 function goBack() {
   showPage(previousPage);
 }
 
-// ACTUALISATION
 function renderAll() {
   renderHome();
   renderSports();
@@ -729,7 +682,6 @@ function renderAll() {
   renderUpcoming();
 }
 
-// CLICS SUR LES ONGLETS
 document.querySelectorAll("nav button")
   .forEach(button => {
     button.addEventListener("click", () => {
@@ -737,10 +689,8 @@ document.querySelectorAll("nav button")
     });
   });
 
-// AFFICHAGE INITIAL
 renderAll();
 
-// MISE À JOUR TOUTES LES 30 SECONDES
 setInterval(renderAll, 30000);
 
 </script>
