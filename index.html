@@ -17,13 +17,18 @@
   --muted:#aab5c5;
   --border:#29374a;
 }
-* { box-sizing:border-box; }
+
+* {
+  box-sizing:border-box;
+}
+
 body {
   margin:0;
   background:var(--bg);
   color:var(--text);
   font-family:Arial,sans-serif;
 }
+
 header {
   background:#080c13;
   border-bottom:1px solid var(--border);
@@ -32,25 +37,28 @@ header {
   top:0;
   z-index:5;
 }
+
 .header-inner {
   max-width:1100px;
   margin:auto;
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:15px;
+  justify-content:center;
 }
+
 .logo {
   color:var(--red);
-  font-size:26px;
+  font-size:30px;
   font-weight:bold;
 }
+
 nav {
   display:flex;
   gap:8px;
   max-width:1100px;
   margin:16px auto 0;
 }
+
 nav button {
   flex:1;
   background:var(--panel);
@@ -60,31 +68,37 @@ nav button {
   border-radius:8px;
   cursor:pointer;
 }
+
 nav button.active {
   background:var(--red);
   border-color:var(--red);
 }
+
 main {
   max-width:1100px;
   margin:auto;
   padding:22px 16px 50px;
 }
+
 h1 { font-size:25px; }
 h2 { font-size:20px; }
-.muted { color:var(--muted); }
-.hero {
-  background:linear-gradient(120deg,#202c40,#111a28);
-  border:1px solid var(--border);
-  padding:25px;
-  border-radius:14px;
-  margin-bottom:25px;
+
+.home-title {
+  color:var(--red);
+  font-size:32px;
+  margin:4px 0 22px;
 }
-.hero h1 { margin-top:0; }
+
+.muted {
+  color:var(--muted);
+}
+
 .sports-grid {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:1fr;
   gap:13px;
 }
+
 .sport-card {
   background:var(--panel);
   border:1px solid var(--border);
@@ -94,18 +108,23 @@ h2 { font-size:20px; }
   cursor:pointer;
   text-align:center;
 }
-.sport-card:hover,.event-card:hover {
+
+.sport-card:hover,
+.event-card:hover {
   border-color:var(--red);
 }
+
 .sport-icon {
   display:block;
   font-size:34px;
   margin-bottom:10px;
 }
+
 .event-list {
   display:grid;
   gap:13px;
 }
+
 .event-card {
   background:var(--panel);
   border:1px solid var(--border);
@@ -113,13 +132,18 @@ h2 { font-size:20px; }
   border-radius:12px;
   cursor:pointer;
 }
+
 .event-top {
   display:flex;
   justify-content:space-between;
   gap:10px;
   align-items:center;
 }
-.event-card h3 { margin:13px 0 7px; }
+
+.event-card h3 {
+  margin:13px 0 7px;
+}
+
 .tag {
   display:inline-block;
   background:var(--panel2);
@@ -128,11 +152,7 @@ h2 { font-size:20px; }
   padding:5px 9px;
   font-size:12px;
 }
-.status {
-  color:#ffca68;
-  font-size:12px;
-  font-weight:bold;
-}
+
 .heart {
   border:0;
   background:transparent;
@@ -141,7 +161,11 @@ h2 { font-size:20px; }
   cursor:pointer;
   padding:5px;
 }
-.heart.saved { color:#ff5367; }
+
+.heart.saved {
+  color:#ff5367;
+}
+
 .back {
   background:var(--panel2);
   color:white;
@@ -151,22 +175,29 @@ h2 { font-size:20px; }
   cursor:pointer;
   margin-bottom:18px;
 }
+
 .detail {
   background:var(--panel);
   border:1px solid var(--border);
   border-radius:13px;
   padding:22px;
 }
-.detail h1 { margin-top:12px; }
+
+.detail h1 {
+  margin-top:12px;
+}
+
 .detail-row {
   padding:13px 0;
   border-bottom:1px solid var(--border);
 }
+
 .language-list {
   display:grid;
   gap:10px;
   margin-top:12px;
 }
+
 .language {
   display:flex;
   align-items:center;
@@ -176,18 +207,20 @@ h2 { font-size:20px; }
   border-radius:9px;
   padding:13px;
 }
+
 .language button {
   background:#34445b;
   border:0;
   color:white;
   padding:9px 13px;
   border-radius:7px;
-  cursor:pointer;
 }
+
 .language button:disabled {
   opacity:.45;
   cursor:not-allowed;
 }
+
 .empty {
   text-align:center;
   padding:40px 15px;
@@ -195,16 +228,37 @@ h2 { font-size:20px; }
   border-radius:12px;
   color:var(--muted);
 }
+
 footer {
   text-align:center;
   padding:25px;
   color:#78869b;
   border-top:1px solid var(--border);
 }
-.hidden { display:none !important; }
+
+.hidden {
+  display:none !important;
+}
+
 @media(min-width:650px) {
-  .sports-grid { grid-template-columns:repeat(4,1fr); }
-  .event-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sports-grid {
+    grid-template-columns:repeat(3,1fr);
+  }
+
+  .event-list {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:480px) {
+  nav {
+    gap:5px;
+  }
+
+  nav button {
+    font-size:12px;
+    padding:10px 4px;
+  }
 }
 </style>
 </head>
@@ -213,47 +267,57 @@ footer {
 
 <header>
   <div class="header-inner">
-    <div class="logo">⚽ FTLive</div>
-    <span class="muted">SPORT EN DIRECT</span>
+    <div class="logo">FTLive</div>
   </div>
+
   <nav>
     <button class="active" data-page="home">Accueil</button>
     <button data-page="sports">Sports</button>
+    <button data-page="upcoming">Sport à venir</button>
     <button data-page="favorites">♥ Favoris</button>
   </nav>
 </header>
 
 <main>
 
+<!-- ACCUEIL -->
 <section id="home">
-  <div class="hero">
-    <h1>Bienvenue sur FTLive</h1>
-    <p class="muted">Retrouve les prochains événements sportifs et tes diffusions favorites.</p>
-    <button class="back" onclick="showPage('sports')">
-      Découvrir les sports →
-    </button>
-  </div>
-  <h2>📅 Programme des prochaines 24 heures</h2>
+  <h1 class="home-title">FTLive</h1>
   <div id="home-events" class="event-list"></div>
 </section>
 
+<!-- SPORTS -->
 <section id="sports" class="hidden">
-  <h1>🏆 Tous les sports</h1>
-  <p class="muted">Sélectionne une catégorie pour voir son programme.</p>
+  <h1>Sports</h1>
+  <p class="muted">Choisis un sport pour découvrir ses diffusions.</p>
+
   <div class="sports-grid" id="sports-grid"></div>
+
   <div id="sport-results" class="hidden">
-    <button class="back" onclick="backToSports()">← Tous les sports</button>
+    <button class="back" onclick="backToSports()">
+      ← Tous les sports
+    </button>
+
     <h2 id="sport-title"></h2>
     <div id="sport-events" class="event-list"></div>
   </div>
 </section>
 
+<!-- SPORT À VENIR -->
+<section id="upcoming" class="hidden">
+  <h1>Sport à venir</h1>
+  <p class="muted">Les prochaines diffusions programmées.</p>
+  <div id="upcoming-events" class="event-list"></div>
+</section>
+
+<!-- FAVORIS -->
 <section id="favorites" class="hidden">
   <h1>♥ Mes favoris</h1>
   <p class="muted">Tes événements enregistrés sur cet appareil.</p>
   <div id="favorite-events" class="event-list"></div>
 </section>
 
+<!-- DÉTAILS -->
 <section id="details" class="hidden">
   <button class="back" onclick="goBack()">← Retour</button>
   <div id="detail-content"></div>
@@ -266,66 +330,64 @@ footer {
 </footer>
 
 <script>
+
+// SPORTS DISPONIBLES
 const sports = [
   {name:"Football",icon:"⚽"},
-  {name:"Sports de combat",icon:"🥊"},
-  {name:"Sports mécaniques",icon:"🏎️"},
-  {name:"Rugby",icon:"🏉"}
+  {name:"Rugby",icon:"🏉"},
+  {name:"Sports mécaniques",icon:"🏎️"}
 ];
 
-// Événements de démonstration uniquement.
-// Ils seront remplacés par les vrais événements de l'API.
-const demoDate = hours => {
-  const d = new Date(Date.now() + hours * 3600000);
-  return d.toISOString();
-};
+// ÉVÉNEMENTS
+// Le match de Ligue 1 est renseigné.
+// Les deux autres événements sont des exemples.
 
 const events = [
+
   {
-    id:"demo-football",
+    id:"ligue1-toulouse-psg-2026",
     sport:"Football",
-    name:"Exemple de match de football",
-    competition:"Événement de démonstration",
-    date:demoDate(3),
-    languages:["Français","Anglais","Espagnol","Allemand"],
-    links:{}
+    name:"Toulouse FC - Paris Saint-Germain",
+    competition:"Ligue 1 McDonald's - 13e journée",
+    date:"2026-12-04T20:45:00+01:00",
+    languages:["Français"],
+    links:{},
+    demo:false
   },
-  {
-    id:"demo-combat",
-    sport:"Sports de combat",
-    name:"Exemple de combat",
-    competition:"Événement de démonstration",
-    date:demoDate(6),
-    languages:["Français","Anglais","Espagnol","Allemand"],
-    links:{}
-  },
-  {
-    id:"demo-motor",
-    sport:"Sports mécaniques",
-    name:"Exemple de course automobile",
-    competition:"Événement de démonstration",
-    date:demoDate(10),
-    languages:["Français","Anglais","Espagnol","Allemand"],
-    links:{}
-  },
+
   {
     id:"demo-rugby",
     sport:"Rugby",
     name:"Exemple de match de rugby",
     competition:"Événement de démonstration",
-    date:demoDate(15),
-    languages:["Français","Anglais","Espagnol","Allemand"],
-    links:{}
+    date:"2026-12-05T18:00:00+01:00",
+    languages:["Français"],
+    links:{},
+    demo:true
+  },
+
+  {
+    id:"demo-motor",
+    sport:"Sports mécaniques",
+    name:"Exemple de course automobile",
+    competition:"Événement de démonstration",
+    date:"2026-12-06T15:00:00+01:00",
+    languages:["Français"],
+    links:{},
+    demo:true
   }
+
 ];
 
 let currentPage = "home";
 let previousPage = "home";
-let selectedSport = null;
 
+// FAVORIS
 function loadFavorites() {
   try {
-    return JSON.parse(localStorage.getItem("ftlive-favorites") || "[]");
+    return JSON.parse(
+      localStorage.getItem("ftlive-favorites") || "[]"
+    );
   } catch(e) {
     return [];
   }
@@ -340,7 +402,7 @@ function saveFavorites() {
       JSON.stringify(favorites)
     );
   } catch(e) {
-    alert("Impossible de sauvegarder les favoris sur cet appareil.");
+    alert("Impossible de sauvegarder les favoris.");
   }
 }
 
@@ -354,210 +416,334 @@ function toggleFavorite(id) {
   } else {
     favorites.push(id);
   }
+
   saveFavorites();
   renderAll();
 }
 
-function getStatus(event) {
-  const now = Date.now();
-  const start = new Date(event.date).getTime();
-  const end = start + 3 * 60 * 60 * 1000;
-
-  if(now < start) return "À VENIR";
-  if(now <= end) return "EN DIRECT";
-  return "TERMINÉ";
-}
-
+// FORMAT DE DATE
 function formatDate(date) {
   return new Date(date).toLocaleString("fr-FR", {
     weekday:"long",
     day:"2-digit",
     month:"long",
+    year:"numeric",
     hour:"2-digit",
-    minute:"2-digit"
+    minute:"2-digit",
+    timeZone:"Europe/Paris"
   });
 }
 
-function countdown(date) {
-  const diff = new Date(date).getTime() - Date.now();
-  if(diff <= 0) return "Début prévu atteint";
-  const hours = Math.floor(diff / 3600000);
-  const minutes = Math.floor((diff % 3600000) / 60000);
-  return hours + " h " + minutes + " min avant le début";
+// STATUT APPROXIMATIF
+function getStatus(event) {
+  const now = Date.now();
+  const start = new Date(event.date).getTime();
+  const end = start + 3 * 60 * 60 * 1000;
+
+  if(now < start) return "À venir";
+  if(now <= end) return "En cours (estimé)";
+  return "Terminé (estimé)";
 }
 
-function eventCard(event) {
-  const favorite = isFavorite(event.id);
-  const status = getStatus(event);
+// ÉVÉNEMENTS FUTURS
+function futureEvents() {
+  const now = Date.now();
 
-  return `
-  <article class="event-card" onclick="openDetails('${event.id}')">
-    <div class="event-top">
-      <span class="tag">${event.sport}</span>
-      <span class="status">${status}</span>
-    </div>
-    <h3>${escapeHTML(event.name)}</h3>
-    <p class="muted">${escapeHTML(event.competition)}</p>
-    <p>📅 ${formatDate(event.date)}</p>
-    <p class="muted">${countdown(event.date)}</p>
-    <div class="event-top">
-      <span class="tag">🌐 ${event.languages.length} langues prévues</span>
-      <button class="heart ${favorite ? "saved" : ""}"
-        aria-label="Ajouter aux favoris"
-        onclick="event.stopPropagation();toggleFavorite('${event.id}')">
-        ${favorite ? "♥" : "♡"}
-      </button>
-    </div>
-    <p class="muted">Voir les détails →</p>
-  </article>`;
+  return events
+    .filter(e => new Date(e.date).getTime() >= now)
+    .sort((a,b) =>
+      new Date(a.date) - new Date(b.date)
+    );
 }
 
+// SÉCURITÉ TEXTE
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#039;"
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
   }[char]));
 }
 
-function visibleEvents() {
-  const now = Date.now();
-  return events.filter(e => {
-    const time = new Date(e.date).getTime();
-    return time >= now - 3 * 3600000 &&
-           time <= now + 24 * 3600000;
-  }).sort((a,b) => new Date(a.date) - new Date(b.date));
+// CARTE D'UNE DIFFUSION
+function eventCard(event) {
+  const favorite = isFavorite(event.id);
+
+  return `
+  <article class="event-card"
+    onclick="openDetails('${event.id}')">
+
+    <div class="event-top">
+      <span class="tag">${escapeHTML(event.sport)}</span>
+    </div>
+
+    <h3>${escapeHTML(event.name)}</h3>
+
+    <p class="muted">
+      ${escapeHTML(event.competition)}
+    </p>
+
+    <p>📅 ${formatDate(event.date)}</p>
+
+    <div class="event-top">
+      <span class="tag">
+        🌐 ${event.languages.length} langue(s)
+      </span>
+
+      <button
+        class="heart ${favorite ? "saved" : ""}"
+        aria-label="Ajouter aux favoris"
+        onclick="event.stopPropagation();toggleFavorite('${event.id}')">
+
+        ${favorite ? "♥" : "♡"}
+
+      </button>
+    </div>
+
+    <p class="muted">Voir les détails →</p>
+
+    ${event.demo ? '<span class="tag">Exemple de démonstration</span>' : ''}
+
+  </article>`;
 }
 
+// ACCUEIL : UNE DIFFUSION PAR SPORT
 function renderHome() {
-  const list = visibleEvents();
+
+  const order = [
+    "Football",
+    "Rugby",
+    "Sports mécaniques"
+  ];
+
+  const list = order
+    .map(name => futureEvents().find(event =>
+      event.sport === name
+    ))
+    .filter(Boolean);
+
   document.getElementById("home-events").innerHTML =
     list.length
     ? list.map(eventCard).join("")
-    : '<div class="empty">Aucun événement programmé dans les prochaines 24 heures.</div>';
+    : '<div class="empty">Aucune diffusion programmée pour le moment.</div>';
 }
 
+// ONGLET SPORT À VENIR
+function renderUpcoming() {
+
+  const list = futureEvents();
+
+  document.getElementById("upcoming-events").innerHTML =
+    list.length
+    ? list.map(eventCard).join("")
+    : '<div class="empty">Aucune diffusion à venir.</div>';
+}
+
+// AFFICHAGE DES SPORTS
 function renderSports() {
+
   document.getElementById("sports-grid").innerHTML =
     sports.map(s => `
-      <button class="sport-card" onclick="selectSport('${s.name}')">
+      <button class="sport-card"
+        onclick="selectSport('${s.name}')">
+
         <span class="sport-icon">${s.icon}</span>
         <strong>${s.name}</strong>
+
       </button>
     `).join("");
 }
 
+// CHOISIR UN SPORT
 function selectSport(name) {
-  selectedSport = name;
-  document.getElementById("sports-grid").classList.add("hidden");
-  document.getElementById("sport-results").classList.remove("hidden");
-  document.getElementById("sport-title").textContent = name;
 
-  const list = visibleEvents().filter(e => e.sport === name);
+  document.getElementById("sports-grid")
+    .classList.add("hidden");
+
+  document.getElementById("sport-results")
+    .classList.remove("hidden");
+
+  document.getElementById("sport-title")
+    .textContent = name;
+
+  const list = futureEvents().filter(e =>
+    e.sport === name
+  );
+
   document.getElementById("sport-events").innerHTML =
     list.length
     ? list.map(eventCard).join("")
-    : '<div class="empty">Aucune diffusion programmée pour ce sport dans les prochaines 24 heures.</div>';
+    : '<div class="empty">Aucune diffusion programmée pour ce sport.</div>';
 }
 
+// RETOUR AUX SPORTS
 function backToSports() {
-  document.getElementById("sports-grid").classList.remove("hidden");
-  document.getElementById("sport-results").classList.add("hidden");
+  document.getElementById("sports-grid")
+    .classList.remove("hidden");
+
+  document.getElementById("sport-results")
+    .classList.add("hidden");
 }
 
+// FAVORIS
 function renderFavorites() {
-  const list = events.filter(e => isFavorite(e.id));
+
+  const list = events.filter(e =>
+    isFavorite(e.id)
+  );
+
   document.getElementById("favorite-events").innerHTML =
     list.length
     ? list.map(eventCard).join("")
     : '<div class="empty">♡<br><br>Tu n’as pas encore de favoris.<br>Ajoute des événements avec le cœur.</div>';
 }
 
+// PAGE DÉTAILLÉE
 function openDetails(id) {
+
   const event = events.find(e => e.id === id);
   if(!event) return;
 
   previousPage = currentPage;
-  document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
-  document.getElementById("details").classList.remove("hidden");
+
+  document.querySelectorAll("main > section")
+    .forEach(s => s.classList.add("hidden"));
+
+  document.getElementById("details")
+    .classList.remove("hidden");
+
   currentPage = "details";
 
   const languageHTML = event.languages.map(language => `
     <div class="language">
-      <span>${language}</span>
-      <button disabled title="Aucun lecteur autorisé configuré">
+      <span>${escapeHTML(language)}</span>
+
+      <button disabled title="Lecteur non configuré">
         Lecteur à configurer
       </button>
     </div>
   `).join("");
 
   document.getElementById("detail-content").innerHTML = `
+
     <div class="detail">
-      <span class="tag">${escapeHTML(event.sport)}</span>
+
+      <span class="tag">
+        ${escapeHTML(event.sport)}
+      </span>
+
       <h1>${escapeHTML(event.name)}</h1>
-      <p class="muted">${escapeHTML(event.competition)}</p>
+
+      <p class="muted">
+        ${escapeHTML(event.competition)}
+      </p>
+
       <div class="detail-row">
         <strong>📅 Date et heure</strong>
         <p>${formatDate(event.date)}</p>
       </div>
+
       <div class="detail-row">
         <strong>⏱️ Statut</strong>
         <p>${getStatus(event)}</p>
-        <p class="muted">${countdown(event.date)}</p>
       </div>
+
       <div class="detail-row">
         <strong>♥ Favoris</strong>
+
         <p>
-          <button class="back" onclick="toggleFavorite('${event.id}');openDetails('${event.id}')">
-            ${isFavorite(event.id) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}
+          <button class="back"
+            onclick="toggleFavorite('${event.id}');openDetails('${event.id}')">
+
+            ${isFavorite(event.id)
+              ? "♥ Retirer des favoris"
+              : "♡ Ajouter aux favoris"}
+
           </button>
         </p>
       </div>
+
       <h2>🌍 Choisir une langue</h2>
-      <div class="language-list">${languageHTML}</div>
-      <p class="muted">Les lecteurs seront activés uniquement après configuration de sources vidéo dont la diffusion est autorisée.</p>
-      <span class="tag">Événement de démonstration</span>
+
+      <div class="language-list">
+        ${languageHTML}
+      </div>
+
+      <p class="muted">
+        Les lecteurs vidéo seront activés uniquement
+        après configuration de sources dont la diffusion
+        publique est autorisée.
+      </p>
+
+      ${event.demo
+        ? '<span class="tag">Événement de démonstration</span>'
+        : ''}
+
     </div>
   `;
 }
 
+// NAVIGATION
 function showPage(page) {
+
   currentPage = page;
-  document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
-  document.getElementById(page).classList.remove("hidden");
 
-  document.querySelectorAll("nav button").forEach(button => {
-    button.classList.toggle("active",button.dataset.page === page);
-  });
+  document.querySelectorAll("main > section")
+    .forEach(s => s.classList.add("hidden"));
 
-  if(page === "sports") backToSports();
+  document.getElementById(page)
+    .classList.remove("hidden");
+
+  document.querySelectorAll("nav button")
+    .forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.page === page
+      );
+    });
+
+  if(page === "sports") {
+    backToSports();
+  }
+
   renderAll();
-  window.scrollTo({top:0,behavior:"smooth"});
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
 }
 
+// RETOUR DEPUIS LES DÉTAILS
 function goBack() {
   showPage(previousPage);
 }
 
+// ACTUALISATION
 function renderAll() {
   renderHome();
   renderSports();
   renderFavorites();
+  renderUpcoming();
 }
 
-document.querySelectorAll("nav button").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
-});
+// CLICS SUR LES ONGLETS
+document.querySelectorAll("nav button")
+  .forEach(button => {
+    button.addEventListener("click", () => {
+      showPage(button.dataset.page);
+    });
+  });
 
+// AFFICHAGE INITIAL
 renderAll();
 
-// Actualisation des statuts et comptes à rebours
-setInterval(() => {
-  renderAll();
-  if(currentPage === "details") {
-    const id = document.getElementById("detail-content")
-      .querySelector("[data-event-id]");
-  }
-}, 30000);
+// MISE À JOUR TOUTES LES 30 SECONDES
+setInterval(renderAll, 30000);
+
 </script>
+
 </body>
 </html>
