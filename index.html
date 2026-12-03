@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -19,7 +20,8 @@ nav { display:flex; gap:8px; max-width:1100px; margin:16px auto 0; }
 nav button { flex:1; background:var(--panel); border:1px solid var(--border); color:white; padding:12px 8px; border-radius:8px; cursor:pointer; }
 nav button.active { background:var(--red); border-color:var(--red); }
 main { max-width:1100px; margin:auto; padding:22px 16px 50px; }
-h1 { font-size:25px; } h2 { font-size:20px; }
+h1 { font-size:25px; }
+h2 { font-size:20px; }
 .home-title { color:var(--red); font-size:32px; margin:4px 0 22px; }
 .muted { color:var(--muted); }
 .sports-grid { display:grid; grid-template-columns:1fr; gap:13px; }
@@ -41,23 +43,6 @@ h1 { font-size:25px; } h2 { font-size:20px; }
 .language { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--panel2); border-radius:9px; padding:13px; }
 .empty { text-align:center; padding:40px 15px; background:var(--panel); border-radius:12px; color:var(--muted); }
 .official-link { display:inline-block; background:var(--red); color:white; text-decoration:none; padding:11px 15px; border-radius:8px; font-weight:bold; margin:10px 0; }
-.sim-player { position:relative; overflow:hidden; width:100%; aspect-ratio:16/9; min-height:220px; border-radius:12px; margin:20px 0; background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.55)),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 12px),linear-gradient(160deg,#286642,#123522); border:1px solid #35465d; display:flex; flex-direction:column; justify-content:space-between; padding:15px; isolation:isolate; }
-.sim-player::after { content:""; position:absolute; z-index:0; left:8%; right:8%; top:20%; bottom:12%; border:2px solid rgba(255,255,255,.35); border-radius:3px; }
-.sim-top,.sim-bottom,.sim-score { position:relative; z-index:2; }
-.sim-top,.sim-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.sim-live { background:#e52d40; color:white; font-size:12px; font-weight:bold; padding:6px 9px; border-radius:5px; }
-.sim-score { align-self:center; text-align:center; text-shadow:0 2px 8px #000; }
-.sim-scoreline { font-size:clamp(25px,6vw,48px); font-weight:800; letter-spacing:3px; }
-.sim-teams { font-size:clamp(12px,2.5vw,17px); font-weight:bold; }
-.sim-clock { font-size:14px; background:rgba(0,0,0,.55); padding:7px 10px; border-radius:6px; }
-.sim-kickoff { display:inline-block; margin-top:9px; padding:7px 12px; border-radius:6px; background:rgba(229,45,64,.92); color:#fff; font-size:12px; font-weight:800; letter-spacing:1px; }
-.sim-watermark { color:#fff; font-size:11px; background:rgba(0,0,0,.55); padding:6px 8px; border-radius:5px; }
-.sim-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0 20px; }
-.sim-controls button,.sim-controls select { background:#26364b; color:white; border:1px solid #40536d; border-radius:8px; padding:10px 13px; cursor:pointer; }
-.sim-controls button.primary { background:var(--red); border-color:var(--red); }
-.sim-note { color:var(--muted); font-size:13px; line-height:1.5; }
-.sim-progress { height:5px; background:#34445b; border-radius:9px; overflow:hidden; margin-top:10px; }
-.sim-progress span { display:block; height:100%; width:0; background:var(--red); transition:width .5s; }
 footer { text-align:center; padding:25px; color:#78869b; border-top:1px solid var(--border); }
 .hidden { display:none !important; }
 @media(min-width:650px) {
@@ -67,7 +52,6 @@ footer { text-align:center; padding:25px; color:#78869b; border-top:1px solid va
 @media(max-width:480px) {
   nav { gap:5px; }
   nav button { font-size:12px; padding:10px 4px; }
-  .sim-player { min-height:190px; padding:10px; }
 }
 </style>
 </head>
@@ -141,6 +125,16 @@ const events = [
     demo:false
   },
   {
+    id:"juventus-sassuolo-coppa-italia-2026",
+    sport:"Football",
+    name:"Juventus Turin - US Sassuolo Calcio",
+    competition:"Coppa Italia · Huitièmes de finale",
+    date:"2026-12-03T21:00:00+01:00",
+    languages:["Italien"],
+    officialUrl:"https://www.juventus.com/it/news/articoli/coppa-italia-dove-vedere-juventus-sassuolo",
+    demo:false
+  },
+  {
     id:"ligue1-toulouse-psg-2026",
     sport:"Football",
     name:"Toulouse FC - Paris Saint-Germain",
@@ -172,10 +166,6 @@ const events = [
 
 let currentPage = "home";
 let previousPage = "home";
-let simulationTimer = null;
-let simulationSeconds = 0;
-let simulationDurationSeconds = 90 * 60;
-let simulationRunning = true;
 
 function loadFavorites() {
   try {
@@ -312,7 +302,6 @@ function openDetails(id) {
   const item = events.find(event => event.id === id);
   if(!item) return;
 
-  stopSimulationTimer();
   previousPage = currentPage;
   document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
   document.getElementById("details").classList.remove("hidden");
@@ -324,14 +313,6 @@ function openDetails(id) {
       <span class="tag">Langue annoncée</span>
     </div>
   `).join("");
-
-  const teams = item.sport === "Football"
-    ? item.name.toUpperCase()
-    : item.sport === "Rugby" ? "ÉQUIPE A  VS  ÉQUIPE B" : "FORMULE 1 · GRAND PRIX";
-  const score = item.sport === "Sports mécaniques" ? "P1 · P2 · P3" : "0 – 0";
-  const startText = item.sport === "Sports mécaniques"
-    ? "🏁 FEU VERT · SIMULATION"
-    : item.sport === "Rugby" ? "🏉 LE MATCH COMMENCE !" : "⚽ LE MATCH COMMENCE !";
 
   document.getElementById("detail-content").innerHTML = `
     <div class="detail">
@@ -345,39 +326,7 @@ function openDetails(id) {
         </a>
       ` : ""}
 
-      <div class="sim-player" id="sim-player">
-        <div class="sim-top">
-          <span class="sim-live">● SIMULATION</span>
-          <span class="sim-clock" id="sim-clock">00:00</span>
-        </div>
-        <div class="sim-score">
-          <div class="sim-teams" id="sim-teams">${escapeHTML(teams)}</div>
-          <div class="sim-scoreline" id="sim-scoreline">${score}</div>
-          <div class="sim-teams" id="sim-context">DÉBUT · SIMULATION</div>
-          <div class="sim-kickoff" id="sim-kickoff">${startText}</div>
-        </div>
-        <div class="sim-bottom">
-          <span class="sim-watermark">FTLIVE · IMAGE GRAPHIQUE</span>
-          <span class="sim-watermark" id="sim-state">EN COURS</span>
-        </div>
-      </div>
-
-      <div class="sim-controls">
-        <button class="primary" id="sim-toggle" onclick="toggleSimulation()">Ⅱ Pause</button>
-        <button onclick="resetSimulation()">↺ Recommencer</button>
-        <button onclick="toggleFullscreen()">⛶ Plein écran</button>
-        <select id="sim-language" aria-label="Langue" onchange="changeSimLanguage()">
-          <option value="Français">🇫🇷 Français</option>
-          <option value="English">🇬🇧 English</option>
-          <option value="Español">🇪🇸 Español</option>
-          <option value="Deutsch">🇩🇪 Deutsch</option>
-        </select>
-      </div>
-      <div class="sim-progress"><span id="sim-progress-fill"></span></div>
-      <p class="sim-note">
-        Lecteur de démonstration uniquement : le chronomètre et le score sont fictifs.
-        Il ne diffuse pas de vidéo réelle. Une retransmission nécessite une source autorisée.
-      </p>
+      <p class="muted">Aucune vidéo n’est intégrée à cette fiche. Consulte les informations officielles du match pour connaître les modalités de diffusion.</p>
 
       <div class="detail-row">
         <strong>📅 Date et heure</strong>
@@ -398,112 +347,10 @@ function openDetails(id) {
       ${item.demo ? '<p><span class="tag">Événement exemple à remplacer par une rencontre confirmée</span></p>' : ''}
     </div>
   `;
-
-  simulationSeconds = 0;
-  simulationDurationSeconds = item.sport === "Rugby" ? 80 * 60 : item.sport === "Sports mécaniques" ? 58 * 60 : 90 * 60;
-  simulationRunning = true;
-  renderSimulationClock();
-  startSimulationTimer();
-}
-
-function renderSimulationClock() {
-  const clock = document.getElementById("sim-clock");
-  const progress = document.getElementById("sim-progress-fill");
-  if(!clock || !progress) return;
-
-  const minutes = Math.floor(simulationSeconds / 60);
-  const seconds = simulationSeconds % 60;
-
-  clock.textContent = String(minutes).padStart(2,"0") + ":" + String(seconds).padStart(2,"0");
-  progress.style.width = Math.min(100, simulationSeconds / simulationDurationSeconds * 100) + "%";
-}
-
-function stopSimulationTimer() {
-  if(simulationTimer) clearInterval(simulationTimer);
-  simulationTimer = null;
-}
-
-function startSimulationTimer() {
-  stopSimulationTimer();
-
-  simulationTimer = setInterval(() => {
-    if(!simulationRunning) return;
-
-    simulationSeconds++;
-
-    const kickoff = document.getElementById("sim-kickoff");
-    if(kickoff && simulationSeconds >= 15) kickoff.style.display = "none";
-
-    if(simulationSeconds >= simulationDurationSeconds) {
-      simulationSeconds = simulationDurationSeconds;
-      simulationRunning = false;
-
-      const state = document.getElementById("sim-state");
-      const button = document.getElementById("sim-toggle");
-
-      if(state) state.textContent = "TERMINÉ";
-      if(button) button.textContent = "▶ Reprendre";
-    }
-
-    renderSimulationClock();
-  },1000);
-}
-
-function toggleSimulation() {
-  simulationRunning = !simulationRunning;
-
-  const button = document.getElementById("sim-toggle");
-  const state = document.getElementById("sim-state");
-
-  if(button) button.textContent = simulationRunning ? "Ⅱ Pause" : "▶ Reprendre";
-  if(state) state.textContent = simulationRunning ? "EN COURS" : "EN PAUSE";
-}
-
-function resetSimulation() {
-  simulationSeconds = 0;
-  simulationRunning = true;
-
-  const button = document.getElementById("sim-toggle");
-  const state = document.getElementById("sim-state");
-  const kickoff = document.getElementById("sim-kickoff");
-
-  if(button) button.textContent = "Ⅱ Pause";
-  if(state) state.textContent = "EN COURS";
-  if(kickoff) kickoff.style.display = "inline-block";
-
-  renderSimulationClock();
-}
-
-function toggleFullscreen() {
-  const player = document.getElementById("sim-player");
-  if(!player) return;
-
-  if(!document.fullscreenElement && player.requestFullscreen) {
-    player.requestFullscreen().catch(() => {});
-  } else if(document.exitFullscreen) {
-    document.exitFullscreen();
-  }
-}
-
-function changeSimLanguage() {
-  const select = document.getElementById("sim-language");
-  const context = document.getElementById("sim-context");
-  if(!select || !context) return;
-
-  const labels = {
-    "Français":"DÉBUT · SIMULATION",
-    "English":"START · SIMULATION",
-    "Español":"INICIO · SIMULACIÓN",
-    "Deutsch":"START · SIMULATION"
-  };
-
-  context.textContent = labels[select.value];
 }
 
 function showPage(page) {
-  stopSimulationTimer();
   currentPage = page;
-
   document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
   document.getElementById(page).classList.remove("hidden");
 
@@ -512,7 +359,6 @@ function showPage(page) {
   });
 
   if(page === "sports") backToSports();
-
   renderAll();
   window.scrollTo({top:0,behavior:"smooth"});
 }
