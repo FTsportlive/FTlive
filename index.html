@@ -224,7 +224,7 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
    <strong>🔴 Ma diffusion — Toulouse FC / PSG</strong>
    <p>Colle ici n’importe quelle adresse HTTPS de ton service vidéo ou de la page qui héberge ta diffusion, puis démarre ou arrête la diffusion. Si le site refuse l’affichage intégré, les visiteurs pourront ouvrir le lien dans un nouvel onglet.</p>
    <label for="owner-stream-url">Lien HTTPS de ta diffusion (lecteur ou page web)</label>
-   <input id="owner-stream-url" type="url" placeholder="https://..." style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
+   <input id="owner-stream-url" type="text" inputmode="url" placeholder="https://..." style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
    <div class="settings-row">
     <button class="settings-action" type="button" onclick="saveOwnerStreamUrl()">Enregistrer le lien</button>
     <button class="settings-action" type="button" onclick="startOwnerStream()">🔴 Démarrer ma diffusion</button>
@@ -311,19 +311,32 @@ const events=[
 let currentPage="home",previousPage="home",selectedSport=null;
 const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
 function getOwnerStream(){try{return JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")}catch(e){return {}}}
+function normalizeOwnerStreamUrl(raw){
+ const value=String(raw||"").trim();
+ if(!value) return "";
+ const candidate=/^https:\/\//i.test(value)?value:
+   (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(value) || /^www\./i.test(value) ? "https://"+value : "");
+ if(!candidate) return null;
+ try{
+  const parsed=new URL(candidate);
+  if(parsed.protocol!=="https:" || !parsed.hostname) return null;
+  return parsed.href;
+ }catch(e){return null}
+}
 function saveOwnerStreamUrl(){
  const field=document.getElementById("owner-stream-url");
- const url=(field.value||"").trim();
- if(url && !/^https:\/\//i.test(url)){alert("Utilise un lien HTTPS fourni par ton service de diffusion.");return}
+ const url=normalizeOwnerStreamUrl(field.value);
+ if(url===null){alert("Colle une adresse web complète et valide en HTTPS (par exemple https://exemple.com/ma-diffusion).");return}
  const state=getOwnerStream();state.url=url;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
+ field.value=url;
  updateOwnerStreamStatus();alert(url?"Lien de diffusion enregistré sur cet appareil.":"Lien supprimé.");
 }
 function startOwnerStream(){
  const field=document.getElementById("owner-stream-url");
- const state=getOwnerStream();const url=(field.value||state.url||"").trim();
- if(!url || !/^https:\/\//i.test(url)){alert("Ajoute d’abord une adresse HTTPS valide vers ta diffusion ou sa page.");return}
+ const state=getOwnerStream();const url=normalizeOwnerStreamUrl(field.value||state.url||"");
+ if(!url){alert("Colle une adresse web complète et valide en HTTPS (par exemple https://exemple.com/ma-diffusion).");return}
  state.url=url;state.active=true;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
- updateOwnerStreamStatus();renderAll();alert("Ta diffusion est marquée comme active sur cet appareil.");
+ field.value=url;updateOwnerStreamStatus();renderAll();alert("Ta diffusion est marquée comme active sur cet appareil.");
 }
 function stopOwnerStream(){
  const state=getOwnerStream();state.active=false;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
