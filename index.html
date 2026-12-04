@@ -127,6 +127,53 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
  .event-card{padding:15px}
 }
 
+
+/* Accueil épuré : hiérarchie légère, couleurs et repères visuels */
+.home-dashboard{margin:0 0 25px;padding:22px 24px;border:1px solid #293d59;border-radius:18px;background:linear-gradient(115deg,#172d47 0%,#15253a 52%,#20263d 100%);position:relative;overflow:hidden}
+.home-dashboard:after{content:"🏆";position:absolute;right:28px;top:20px;font-size:54px;opacity:.13;filter:grayscale(.2);pointer-events:none}
+.home-kicker{font-size:10px;letter-spacing:1.35px;margin-bottom:7px;color:#a8c9eb}
+.home-heading{font-size:clamp(24px,3vw,32px);letter-spacing:-.7px;margin:0 0 6px}
+.home-subtitle{font-size:13px;max-width:560px;line-height:1.55;color:#b5c5d8}
+.home-stats{display:flex;gap:9px;margin-top:17px;max-width:480px}
+.home-stat{flex:1;padding:9px 12px;border-radius:11px;background:#0e1b2b99;border:1px solid #ffffff16}
+.home-stat strong{font-size:20px;margin-bottom:0}
+.home-stat span{font-size:10px;letter-spacing:.55px}
+.home-stat.live-stat strong{color:#ff7c8e}
+.home-section{margin-top:27px}
+.home-section-head{margin-bottom:12px;padding-bottom:9px}
+.home-section-title{font-size:18px}
+.home-section-note{font-size:11px}
+.home-section .competition-title{font-size:10px;letter-spacing:1.1px;color:#8fa9c8;padding-bottom:7px;margin-bottom:9px}
+.home-section .event-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.home-section .event-card{padding:14px 15px;border-radius:13px;background:linear-gradient(145deg,#17263a,#111d2d);border-color:#2b405b;box-shadow:0 5px 16px #00000014}
+.home-section .event-card:hover{border-color:#668bb6;transform:translateY(-2px);box-shadow:0 10px 22px #00000028}
+.sport-label{display:inline-flex;align-items:center;gap:7px;color:#dce9f8;font-size:11px;font-weight:800}
+.sport-label-icon{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:8px;background:#263f5e;font-size:14px}
+.event-card h3{font-size:15px;margin:10px 0 4px;line-height:1.35}
+.event-card>p.muted{font-size:11px;color:#92a7c0;margin:4px 0 8px}
+.event-date{font-size:12px;color:#d4e2f2;margin:8px 0 4px}
+.event-card .countdown{font-size:12px;margin:4px 0 8px;color:#83d2ff}
+.live-caption{font-size:11px;color:#ff8292;margin:8px 0}
+.event-bottom{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff12;margin-top:9px;padding-top:7px}
+.language-mini{font-size:10px;color:#9eb0c5}
+.event-card .heart{font-size:20px;padding:2px 6px}
+.home-section .competition-group{margin-bottom:17px}
+@media(max-width:600px){
+ main{padding:17px 13px 45px}
+ .home-dashboard{padding:17px 16px;margin-bottom:20px}
+ .home-dashboard:after{right:15px;top:15px;font-size:40px}
+ .home-heading{font-size:25px;max-width:75%}
+ .home-subtitle{font-size:12px;max-width:88%}
+ .home-stats{gap:7px;margin-top:14px}
+ .home-stat{padding:8px 9px}
+ .home-stat strong{font-size:18px}
+ .home-stat span{font-size:9px}
+ .home-section{margin-top:23px}
+ .home-section-title{font-size:17px}
+ .home-section .event-list{grid-template-columns:1fr}
+ .home-section .event-card{padding:13px 14px}
+}
+
 </style>
 </head>
 <body>
@@ -220,7 +267,7 @@ function upcomingEvents(){return events.filter(e=>startTime(e)>Date.now()).sort(
 function fmtDate(d){return new Date(d).toLocaleString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"})}
 function countdown(d){let ms=Math.max(0,new Date(d).getTime()-Date.now());let days=Math.floor(ms/86400000);ms%=86400000;let h=Math.floor(ms/3600000);ms%=3600000;let m=Math.floor(ms/60000);let s=Math.floor(ms%60000/1000);return (days?days+" j ":"")+String(h).padStart(2,"0")+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s"}
 function grouped(list){const map=new Map();list.forEach(e=>{const key=e.competition||"Autres rencontres";if(!map.has(key))map.set(key,[]);map.get(key).push(e)});return [...map.entries()]}
-function card(e){const live=status(e).startsWith("En direct");return `<article class="event-card" onclick="openDetails('${esc(e.id)}')"><div class="event-top"><span class="tag">${esc(e.sport)}</span><span class="tag ${live?"live":"upcoming"}">${live?"● EN DIRECT":"À VENIR"}</span></div><h3>${esc(e.name)}</h3><p class="muted">${esc(e.competition)}</p>${live?'<p class="tag live">Diffusion en cours selon l’horaire programmé</p>':`<p>📅 ${fmtDate(e.date)}</p><p class="countdown" data-countdown="${esc(e.id)}">${countdown(e.date)}</p>`}<div class="event-top"><span class="tag">🌐 ${e.languages.length} langue(s) indiquée(s)</span><button class="heart ${isFavorite(e.id)?"saved":""}" aria-label="Favori" onclick="event.stopPropagation();toggleFavorite('${esc(e.id)}')">${isFavorite(e.id)?"♥":"♡"}</button></div><p class="muted">Ouvrir la fiche →</p></article>`}
+function card(e){const live=status(e).startsWith("En direct");const sportIcon=e.sport==="Football"?"⚽":e.sport==="Rugby"?"🏉":e.sport==="Sports mécaniques"?"🏎️":"🏆";return `<article class="event-card" onclick="openDetails('${esc(e.id)}')"><div class="event-top"><span class="sport-label"><span class="sport-label-icon">${sportIcon}</span>${esc(e.sport)}</span><span class="tag ${live?"live":"upcoming"}">${live?"● EN DIRECT":"À VENIR"}</span></div><h3>${esc(e.name)}</h3><p class="muted">${esc(e.competition)}</p>${live?'<p class="live-caption">● Horaire de diffusion en cours</p>':`<p class="event-date">◷ ${fmtDate(e.date)}</p><p class="countdown" data-countdown="${esc(e.id)}">${countdown(e.date)}</p>`}<div class="event-bottom"><span class="language-mini">🌐 ${e.languages.length} langue(s)</span><button class="heart ${isFavorite(e.id)?"saved":""}" aria-label="Favori" onclick="event.stopPropagation();toggleFavorite('${esc(e.id)}')">${isFavorite(e.id)?"♥":"♡"}</button></div></article>`}
 function groupsHTML(list){if(!list.length)return '<div class="empty">Aucun match programmé pour le moment.</div>';return grouped(list).map(([name,items])=>`<div class="competition-group"><h3 class="competition-title">${esc(name)}</h3><div class="event-list">${items.map(card).join("")}</div></div>`).join("")}
 function renderHome(){
  const live=liveEvents(),up=upcomingEvents(),favCount=events.filter(e=>isFavorite(e.id)).length;
