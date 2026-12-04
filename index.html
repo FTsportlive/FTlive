@@ -64,7 +64,7 @@ header{background:rgba(7,13,23,.94);backdrop-filter:blur(14px);border-bottom:1px
 .settings-button{width:39px;height:39px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #304159;border-radius:11px;background:#172438;color:#e8eef7;font-size:19px;cursor:pointer;transition:.18s}
 .settings-button:hover{background:#263a54;border-color:#7188a5;transform:rotate(25deg)}
 .settings-panel{position:fixed;inset:0;z-index:20;background:#02060bc9;display:flex;align-items:center;justify-content:center;padding:18px}
-.settings-card{width:min(100%,430px);background:#121d2d;border:1px solid #344861;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0009}
+.settings-card{width:min(100%,470px);max-height:88vh;overflow:auto;background:#121d2d;border:1px solid #344861;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0009}
 .settings-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .settings-card-head h2{margin:0;font-size:21px}
 .settings-close{border:0;background:#26364b;color:white;border-radius:9px;width:34px;height:34px;font-size:20px;cursor:pointer}
@@ -73,6 +73,22 @@ header{background:rgba(7,13,23,.94);backdrop-filter:blur(14px);border-bottom:1px
 .settings-option p{color:#9eacc0;font-size:13px;margin:0 0 10px}
 .settings-action{border:1px solid #3a506b;background:#1a2a40;color:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:700}
 .settings-note{color:#8292a8;font-size:12px;margin:14px 0 0}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.settings-select{background:#1a2a40;color:#fff;border:1px solid #3a506b;border-radius:9px;padding:9px 10px}
+.settings-danger{border-color:#75404a;background:#3a2029}
+body.ftlive-light{--bg:#edf2f8;--panel:#fff;--panel2:#e3eaf3;--text:#172235;--muted:#58677c;--border:#d0dbe8;color:var(--text)}
+body.ftlive-light header{background:#fff}
+body.ftlive-light nav button{color:#26354a}
+body.ftlive-light .event-card,body.ftlive-light .detail{box-shadow:0 5px 16px #1c355010}
+body.ftlive-light .settings-card{background:#fff;color:#172235}
+body.ftlive-light .settings-option p,body.ftlive-light .settings-note{color:#63738a}
+body.ftlive-light .settings-action,body.ftlive-light .settings-select{background:#edf2f8;color:#172235;border-color:#c5d2e1}
+body.ftlive-compact main{padding-top:12px}
+body.ftlive-compact .event-card{padding:10px 12px}
+body.ftlive-compact .home-section{margin-top:17px}
+body.ftlive-large main{font-size:1.08rem}
+body.ftlive-large .event-card h3{font-size:17px}
+
 .logo:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin:0 0 3px 5px}
 nav{max-width:1180px;margin:13px auto 0;gap:7px}
 nav button{background:transparent;border:1px solid transparent;color:#b8c5d6;padding:10px 15px;border-radius:9px;font-weight:700;transition:.18s}
@@ -202,11 +218,41 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
    <button class="settings-action" type="button" onclick="disableFavoriteNotifications();toggleSettings(false)">Désactiver</button>
   </div>
   <div class="settings-option">
+   <strong>Apparence</strong>
+   <p>Choisis le thème qui te convient.</p>
+   <div class="settings-row">
+    <button class="settings-action" type="button" onclick="setAppearance('dark')">🌙 Sombre</button>
+    <button class="settings-action" type="button" onclick="setAppearance('light')">☀️ Clair</button>
+   </div>
+  </div>
+  <div class="settings-option">
+   <strong>Affichage</strong>
+   <p>Adapte la densité et la taille du texte.</p>
+   <div class="settings-row">
+    <label for="density-setting">Disposition</label>
+    <select id="density-setting" class="settings-select" onchange="setDensity(this.value)">
+     <option value="normal">Confortable</option><option value="compact">Compacte</option>
+    </select>
+   </div>
+   <div class="settings-row" style="margin-top:10px">
+    <label for="text-setting">Taille du texte</label>
+    <select id="text-setting" class="settings-select" onchange="setTextSize(this.value)">
+     <option value="normal">Normale</option><option value="large">Grande</option>
+    </select>
+   </div>
+  </div>
+  <div class="settings-option">
    <strong>Favoris</strong>
    <p>Tes matchs favoris sont enregistrés sur cet appareil et dans ce navigateur.</p>
-   <button class="settings-action" type="button" onclick="toggleSettings(false);showPage('favorites')">Gérer mes favoris</button>
+   <button class="settings-action" type="button" onclick="toggleSettings(false);showPage('favorites')">♥ Gérer mes favoris</button>
+   <button class="settings-action settings-danger" type="button" onclick="clearFavorites()">Effacer tous les favoris</button>
   </div>
-  <p class="settings-note">Les préférences de notifications dépendent aussi des autorisations de ton navigateur.</p>
+  <div class="settings-option">
+   <strong>À propos de FTLive</strong>
+   <p>Programme sportif, rencontres à venir et suivi des matchs favoris. Les vidéos nécessitent une source de diffusion autorisée.</p>
+   <button class="settings-action" type="button" onclick="showAbout()">ℹ️ Informations</button>
+  </div>
+  <p class="settings-note">Les réglages d'apparence sont enregistrés sur cet appareil. Les notifications dépendent aussi des autorisations de ton navigateur.</p>
  </div>
 </div>
 <main>
@@ -295,7 +341,7 @@ function renderFavorites(){const list=events.filter(e=>isFavorite(e.id)&&status(
 function playerHTML(e){if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`}
 function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}</div>`}
 
-async function enableFavoriteNotifications(){
+async async function enableFavoriteNotifications(){
  if(!("Notification" in window)){alert("Ce navigateur ne prend pas en charge les notifications.");return}
  if(!window.isSecureContext){alert("Les notifications nécessitent un site sécurisé HTTPS (GitHub Pages convient).");return}
  const permission=await Notification.requestPermission();
@@ -339,11 +385,46 @@ async function checkFavoriteLiveUpdates(){
  }catch(err){console.warn("FTLive : vérification des scores impossible",err)}
 }
 
-function toggleSettings(open){document.getElementById("settings-panel").classList.toggle("hidden",!open)}
+function toggleSettings(open){
+ const panel=document.getElementById("settings-panel");
+ panel.classList.toggle("hidden",!open);
+ if(open){
+  document.getElementById("density-setting").value=localStorage.getItem("ftlive-density")||"normal";
+  document.getElementById("text-setting").value=localStorage.getItem("ftlive-text-size")||"normal";
+ }
+}
+function setAppearance(mode){
+ document.body.classList.toggle("ftlive-light",mode==="light");
+ localStorage.setItem("ftlive-appearance",mode);
+}
+function setDensity(mode){
+ document.body.classList.toggle("ftlive-compact",mode==="compact");
+ localStorage.setItem("ftlive-density",mode);
+}
+function setTextSize(mode){
+ document.body.classList.toggle("ftlive-large",mode==="large");
+ localStorage.setItem("ftlive-text-size",mode);
+}
+function applySavedSettings(){
+ setAppearance(localStorage.getItem("ftlive-appearance")||"dark");
+ setDensity(localStorage.getItem("ftlive-density")||"normal");
+ setTextSize(localStorage.getItem("ftlive-text-size")||"normal");
+}
+function clearFavorites(){
+ if(!confirm("Effacer tous tes matchs favoris sur cet appareil ?"))return;
+ favorites=[];
+ localStorage.setItem("ftlive-favorites",JSON.stringify(favorites));
+ renderAll();
+ alert("Tes favoris ont été effacés.");
+}
+function showAbout(){
+ alert("FTLive — Programme sportif et suivi des rencontres. Les horaires sont indicatifs et les vidéos ne sont disponibles que via des sources autorisées.");
+}
 function showPage(page){currentPage=page;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(page).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="sports")backToSports();renderAll();window.scrollTo({top:0,behavior:"smooth"})}
 function goBack(){showPage(previousPage)}
 function renderAll(){renderHome();renderLive();renderUpcoming();renderSports();renderFavorites()}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+applySavedSettings();
 renderAll();
 checkFavoriteLiveUpdates();
 setInterval(()=>{renderAll();},1000);
