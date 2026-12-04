@@ -76,6 +76,9 @@ header{background:rgba(7,13,23,.94);backdrop-filter:blur(14px);border-bottom:1px
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .settings-select{background:#1a2a40;color:#fff;border:1px solid #3a506b;border-radius:9px;padding:9px 10px}
 .settings-danger{border-color:#75404a;background:#3a2029}
+ .owner-stream-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 12px}
+.owner-stream-tab{flex:1 1 125px;padding:10px 9px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.owner-stream-tab.active{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 #owner-stream-url{font:inherit;max-width:100%}
 body.ftlive-light #owner-stream-url{background:#fff;color:#172235;border-color:#c5d2e1}
 
@@ -223,12 +226,12 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
   <div class="settings-option">
    <strong>🔴 Ma diffusion — Toulouse FC / PSG</strong>
    <p>Choisis un mode (lien HTTPS, Discord ou autre plateforme), colle l’adresse HTTPS puis démarre ou arrête la diffusion. FTLive accepte les liens HTTPS, mais l’affichage intégré dépend des règles du site source.</p>
-   <label for="owner-stream-mode">Mode de diffusion</label>
-   <select id="owner-stream-mode" class="settings-select" style="display:block;width:100%;margin:8px 0" onchange="updateOwnerStreamModeHelp()">
-    <option value="https">Lien HTTPS — tous les sites</option>
-    <option value="discord">Discord</option>
-    <option value="other">Autre plateforme / page web</option>
-   </select>
+   <strong>Mode de diffusion</strong>
+   <div class="owner-stream-tabs" role="tablist" aria-label="Plateformes de diffusion">
+    <button type="button" class="owner-stream-tab active" role="tab" aria-selected="true" data-mode="discord" onclick="setOwnerStreamMode('discord')">Discord</button>
+    <button type="button" class="owner-stream-tab" role="tab" aria-selected="false" data-mode="youtube" onclick="setOwnerStreamMode('youtube')">YouTube</button>
+    <button type="button" class="owner-stream-tab" role="tab" aria-selected="false" data-mode="https" onclick="setOwnerStreamMode('https')">Tous les liens HTTPS</button>
+   </div>
    <p id="owner-stream-mode-help" class="settings-note">Colle une adresse HTTPS complète. FTLive essaiera de l’afficher dans le lecteur.</p>
    <label for="owner-stream-url">Adresse HTTPS de la diffusion ou de la page</label>
    <input id="owner-stream-url" type="text" inputmode="url" placeholder="https://..." style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
@@ -238,7 +241,7 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
     <button class="settings-action settings-danger" type="button" onclick="stopOwnerStream()">Arrêter</button>
    </div>
    <p id="owner-stream-status" class="settings-note">Aucune diffusion personnelle active sur cet appareil.</p>
-   <p class="settings-note">Important : FTLive accepte les adresses HTTPS, mais certains sites interdisent l’affichage dans un lecteur externe. Dans ce cas, le bouton d’ouverture dans un nouvel onglet reste disponible. Le réglage est enregistré sur cet appareil uniquement ; pour le partager avec tous les visiteurs, il faudra connecter FTLive à un service partagé et à un fournisseur vidéo.</p>
+   <p class="settings-note">La diffusion est synchronisée entre les appareils dès que la base de données partagée FTLive est configurée. Certains sites peuvent toutefois bloquer leur affichage intégré.</p>
   </div>
   <div class="settings-option">
    <strong>Apparence</strong>
@@ -317,57 +320,72 @@ const events=[
 
 let currentPage="home",previousPage="home",selectedSport=null;
 const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
-function getOwnerStream(){try{return JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")}catch(e){return {}}}
+// CONFIGURATION REQUISE : créer une base Firebase Realtime Database et coller son URL ci-dessous.
+// Exemple : https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app
+const FTLIVE_SHARED_DATABASE_URL = "https://VOTRE-PROJET-default-rtdb.europe-west1.firebasedatabase.app";
+let ownerStreamCache={};
+let ownerStreamSyncReady=false;
+function sharedDatabaseReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)$/i.test(FTLIVE_SHARED_DATABASE_URL)&&!FTLIVE_SHARED_DATABASE_URL.includes("VOTRE-PROJET")}
+function sharedStreamEndpoint(){return FTLIVE_SHARED_DATABASE_URL.replace(/\/$/,"")+"/ftlive/ownerStream.json"}
+function getOwnerStream(){return ownerStreamCache||{}}
+async function pullSharedOwnerStream(){
+ if(!sharedDatabaseReady())return;
+ try{
+  const response=await fetch(sharedStreamEndpoint(),{cache:"no-store"});
+  if(!response.ok)throw new Error("sync");
+  const data=await response.json();ownerStreamCache=data&&typeof data==="object"?data:{};
+  ownerStreamSyncReady=true;
+  if(!ownerStreamCache.url){try{ownerStreamCache=JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")||{}}catch(e){}}
+  updateOwnerStreamStatus();renderAll();
+ }catch(e){const status=document.getElementById("owner-stream-status");if(status)status.textContent="Synchronisation indisponible : vérifie la configuration de la base FTLive."}
+}
+async function pushSharedOwnerStream(state){
+ ownerStreamCache=state;
+ try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(state))}catch(e){}
+ if(!sharedDatabaseReady()){
+  const status=document.getElementById("owner-stream-status");
+  if(status)status.textContent="Configuration de la base partagée nécessaire pour activer la diffusion sur tous les appareils.";
+  updateOwnerStreamStatus();return false;
+ }
+ try{
+  const response=await fetch(sharedStreamEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(state)});
+  if(!response.ok)throw new Error("save");
+  ownerStreamSyncReady=true;updateOwnerStreamStatus();renderAll();return true;
+ }catch(e){const status=document.getElementById("owner-stream-status");if(status)status.textContent="Impossible de synchroniser : vérifie la base de données FTLive.";return false}
+}
+function getOwnerStreamMode(){return document.querySelector(".owner-stream-tab.active")?.dataset.mode||getOwnerStream().mode||"https"}
+function setOwnerStreamMode(mode){
+ document.querySelectorAll(".owner-stream-tab").forEach(tab=>{const active=tab.dataset.mode===mode;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",active?"true":"false")});
+ updateOwnerStreamModeHelp();
+}
 function updateOwnerStreamModeHelp(){
- const mode=document.getElementById("owner-stream-mode")?.value||"https";
- const help=document.getElementById("owner-stream-mode-help");
- if(!help)return;
- help.textContent=mode==="discord"
-  ?"Colle un lien HTTPS Discord (serveur, salon ou activité). Discord peut bloquer l’intégration : le bouton d’ouverture externe restera disponible."
-  :mode==="other"
-  ?"Colle l’adresse HTTPS de la plateforme ou de la page qui héberge ta diffusion."
-  :"Colle n’importe quelle adresse HTTPS complète. Si le site bloque l’intégration, FTLive proposera l’ouverture dans un nouvel onglet.";
+ const mode=getOwnerStreamMode(),help=document.getElementById("owner-stream-mode-help");if(!help)return;
+ const labels={discord:"Colle ton lien Discord. Certains liens s’ouvrent dans un nouvel onglet plutôt que dans le lecteur intégré.",youtube:"Colle le lien de ta diffusion YouTube. Un lien de lecteur intégré peut être nécessaire.",https:"Colle une adresse HTTPS complète. Si le site bloque l’intégration, FTLive proposera l’ouverture dans un nouvel onglet."};help.textContent=labels[mode]||labels.https;
 }
 function normalizeOwnerStreamUrl(raw){
- const value=String(raw||"").trim();
- if(!value) return "";
- const candidate=/^https:\/\//i.test(value)?value:
-   (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(value) || /^www\./i.test(value) ? "https://"+value : "");
- if(!candidate) return null;
- try{
-  const parsed=new URL(candidate);
-  if(parsed.protocol!=="https:" || !parsed.hostname) return null;
-  return parsed.href;
- }catch(e){return null}
+ const value=String(raw||"").trim();if(!value)return "";
+ const candidate=/^https:\/\//i.test(value)?value:(/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(value)||/^www\./i.test(value)?"https://"+value:"");
+ if(!candidate)return null;try{const parsed=new URL(candidate);if(parsed.protocol!=="https:"||!parsed.hostname)return null;return parsed.href}catch(e){return null}
 }
-function saveOwnerStreamUrl(){
- const field=document.getElementById("owner-stream-url");
- const url=normalizeOwnerStreamUrl(field.value);
- if(url===null){alert("Colle une adresse web complète et valide en HTTPS (par exemple https://exemple.com/ma-diffusion).");return}
- const state=getOwnerStream();state.url=url;state.mode=document.getElementById("owner-stream-mode")?.value||"https";localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
- field.value=url;
- updateOwnerStreamStatus();alert(url?"Lien de diffusion enregistré sur cet appareil.":"Lien supprimé.");
+async function saveOwnerStreamUrl(){
+ const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value);
+ if(url===null){document.getElementById("owner-stream-status").textContent="Adresse invalide : utilise un lien HTTPS complet.";return}
+ const state={...getOwnerStream(),url,mode:getOwnerStreamMode()};field.value=url;await pushSharedOwnerStream(state);
 }
-function startOwnerStream(){
- const field=document.getElementById("owner-stream-url");
- const state=getOwnerStream();const url=normalizeOwnerStreamUrl(field.value||state.url||"");
- if(!url){alert("Colle une adresse web complète et valide en HTTPS (par exemple https://exemple.com/ma-diffusion).");return}
- state.url=url;state.mode=document.getElementById("owner-stream-mode")?.value||"https";state.active=true;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
- field.value=url;updateOwnerStreamStatus();renderAll();alert("Ta diffusion est marquée comme active sur cet appareil.");
+async function startOwnerStream(){
+ const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value||getOwnerStream().url||"");
+ if(!url){document.getElementById("owner-stream-status").textContent="Ajoute d’abord une adresse HTTPS valide.";return}
+ const state={url,mode:getOwnerStreamMode(),active:true,updatedAt:Date.now()};field.value=url;await pushSharedOwnerStream(state);
 }
-function stopOwnerStream(){
- const state=getOwnerStream();state.active=false;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
- updateOwnerStreamStatus();renderAll();alert("Ta diffusion a été arrêtée sur cet appareil.");
-}
+async function stopOwnerStream(){const state={...getOwnerStream(),active:false,updatedAt:Date.now()};await pushSharedOwnerStream(state)}
 function updateOwnerStreamStatus(){
- const state=getOwnerStream(),status=document.getElementById("owner-stream-status");
- const field=document.getElementById("owner-stream-url");
- if(field && document.activeElement!==field)field.value=state.url||"";
- const mode=document.getElementById("owner-stream-mode");if(mode&&state.mode)mode.value=state.mode;
- updateOwnerStreamModeHelp();
- if(status)status.textContent=state.active?"🔴 Diffusion personnelle active pour Toulouse FC – PSG (sur cet appareil).":"Aucune diffusion personnelle active sur cet appareil.";
+ const state=getOwnerStream(),status=document.getElementById("owner-stream-status"),field=document.getElementById("owner-stream-url");
+ if(field&&document.activeElement!==field)field.value=state.url||"";
+ setOwnerStreamMode(state.mode||"https");updateOwnerStreamModeHelp();
+ if(status&&sharedDatabaseReady())status.textContent=state.active?"🔴 Diffusion active et partagée entre les appareils.":"Aucune diffusion partagée active.";
+ else if(status)status.textContent="Base partagée à configurer pour synchroniser la diffusion entre les appareils.";
 }
-function isOwnerStreamActive(e){const s=getOwnerStream();return e.id===OWNER_STREAM_EVENT_ID&&s.active&&!!s.url}
+function isOwnerStreamActive(e){const s=getOwnerStream();return e.id===OWNER_STREAM_EVENT_ID&&!!s.active&&!!s.url}
 
 function loadFavorites(){try{const v=JSON.parse(localStorage.getItem("ftlive-favorites")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 let favorites=loadFavorites();
@@ -505,6 +523,8 @@ renderAll();
 checkFavoriteLiveUpdates();
 setInterval(()=>{renderAll();},1000);
 setInterval(checkFavoriteLiveUpdates,30000);
+try{ownerStreamCache=JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")||{}}catch(e){ownerStreamCache={}}
+updateOwnerStreamStatus();pullSharedOwnerStream();setInterval(pullSharedOwnerStream,5000);
 </script>
 </body>
 </html>
