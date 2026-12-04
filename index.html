@@ -1,73 +1,100 @@
-pour diffuser il faudrais un espace ou les admins qui ont le mot de passe pour diffuser et enleve le truc de creer une diffusion publiquement garde le pour un espace d'admin avec un mot de passe
-Réfléchi pendant 13s
+pour les programmes a venir classe et range bien pour pas que les gens se retrouve avec 30 programmes a venir
+Réfléchi pendant 30s
 
-Oui ! 🔐 On va réserver toute la création et la gestion des diffusions à un espace Administrateur protégé par mot de passe.
+Bonne idée ! 👍 Il ne faut pas que les visiteurs arrivent sur FTLive et se retrouvent devant une liste interminable de 30 matchs.
 
-Voici les changements prévus :
-Côté visiteurs
+J'ai réorganisé les programmes à venir :
+Ce qui change
 
-    Suppression du bouton « Créer une diffusion ».
+    Accueil : seulement les 3 prochaines rencontres.
 
-    Aucun accès aux commandes de diffusion.
+    Onglet « À venir » : 6 matchs affichés au départ.
 
-    Les visiteurs peuvent uniquement consulter les programmes et regarder les directs disponibles.
+    Les rencontres sont triées par date et regroupées par compétition.
 
-Côté administrateurs
+    Un bouton « Afficher les suivantes » permet de consulter les autres matchs progressivement.
 
-    Un bouton discret « Administration ».
+    Les cartes sont plus compactes pour faciliter la navigation sur téléphone et ordinateur.
 
-    Connexion avec mot de passe.
+Fichier mis à jour
 
-    Création d'une diffusion avec son titre personnalisé.
+Nouvelle version FTLive
 
-    Choix de la source depuis un PC ou un téléphone.
+Télécharger le fichier HTML complet⁠
 
-    Démarrage, arrêt et gestion des directs.
+Télécharger la version TXT⁠
 
-Un point important : comme FTLive est hébergé sur GitHub Pages, un mot de passe écrit directement dans le fichier HTML pourrait être retrouvé. Pour protéger réellement l'accès, je recommande une authentification Firebase.
-
-Est-ce que tu as déjà un projet Firebase pour FTLive, ou faut-il prévoir sa configuration également ?
+Remplace ton ancien index.html sur GitHub par ce nouveau fichier et valide avec Commit changes. ⚽
+FTLive-programmes-a-venir-organises.txtDocument
+FTLive-programmes-a-venir-organises.htmlHTML
 Pub
-nn pas besoin de securiter car c moi qui va donner le mot de passe pour avoir acces au diffuseur donc tant que je donne pas le mot de passe personne peut entrer
-Réfléchi pendant 10s
+fait une meilleure accueil avec couleur et systeme de bouton, d'onglet, titre, le systeme en general un peu comme des programmes de tv comme canal +
+Réfléchi pendant 46s
 
-D'accord, je comprends 👍 On va faire simple : tu choisis un mot de passe et tu le communiques uniquement aux personnes autorisées à diffuser.
+Avec plaisir ! 🔥 J'ai repensé l'accueil de FTLive dans l'esprit d'une grande chaîne sportive, avec une présentation premium inspirée des interfaces TV, sans copier l'identité de CANAL+.
+Les nouveautés de cette version
+Football Dashboard designs, themes, templates and downloadable graphic elements on Dribbble
 
-Je vais donc modifier FTLive comme ceci :
+Une grande bannière d'accueil
 
-    Pour les visiteurs : aucun bouton de création de diffusion.
+Titre fort, couleurs sportives, mise en avant du prochain match et accès au direct.
+Development services for Streamers | Fiverr
 
-    Pour les administrateurs : un bouton « Administration » avec demande de mot de passe.
+Des onglets plus modernes
 
-    Après connexion : accès à la création, au titre des diffusions, au lien source et aux commandes démarrer/arrêter.
+Accueil, En direct, Programme, Sports et Favoris avec des boutons mieux organisés.
+Football Match Dashboard UI by Ronald Olsen for Awsmd on Dribbble
 
-    Déconnexion : fermeture de l'espace diffuseur.
+Un programme TV sportif
 
-Petite précision : le mot de passe intégré directement au fichier HTML pourra être retrouvé par quelqu'un qui sait inspecter le code. Cela fera un verrou d'accès simple, pas une sécurité forte.
+Cartes plus compactes, rencontres mises en valeur et navigation plus fluide.
+Tes fichiers complets
 
-Quel mot de passe souhaites-tu utiliser pour l'espace administrateur ? Évite un mot de passe que tu utilises déjà ailleurs.
+FTLive – Accueil style chaîne sportive
+Version prête à remplacer
+
+Télécharger le fichier HTML⁠
+
+Télécharger la version TXT⁠
+
+Cette version conserve les programmes et les fonctionnalités existantes. Remplace ton ancien index.html sur GitHub par celui-ci, puis valide avec Commit changes. ⚽
+FTLive-accueil-style-chaine-sportive.txtDocument
+FTLive-accueil-style-chaine-sportive.htmlHTML
 Pub
-pour le coin espace diffuseur tu met un message en disant que la diffusion est en attendent de programme
-Réfléchi pendant 24s
+evite de laisse plusieurs bouton n'importe ou qui ne sert a rien car j'ai vue qu'il y a des boutons qui sont placer et qui sert a rien car sa revient tj au meme endroit donc sois remplace les boutons par autres choses ou enleve mais si tu veut remplacer met un truc qui sert
+Réfléchi pendant 39s
 
-Bien sûr ! 😊 J'ai ajouté un message visible dans l'espace diffuseur lorsque personne n'a encore lancé de direct :
+Oui, tu as raison ! Un bouton doit avoir une vraie utilité, pas simplement décorer l'écran. 👍
 
-Espace diffuseur
-EN ATTENTE DE PROGRAMME
+J'ai fait le ménage dans FTLive.
+Modifications effectuées
 
-Diffusion en attente de programme
+    Suppression des onglets répétés au milieu de l'accueil : la navigation principale suffit.
 
-Aucun direct prévu pour le moment.
+    Suppression des trois boutons d'accès rapide qui faisaient doublon.
 
-Voici la version mise à jour :
+    Allègement des boutons de la bannière d'accueil.
 
-    Télécharger FTLive au format HTML⁠
+    Conservation du bouton « Tout le programme », qui ouvre réellement la liste complète.
 
-    Télécharger la version TXT⁠
+    Remplacement du formulaire de création publique par un simple état de diffusion : « En attente de programme » ou « Diffusion active ».
 
-Tu peux remplacer ton ancien index.html sur GitHub par ce fichier. ⚽
-FTLive-espace-diffuseur-attente-programme.htmlHTML
-FTLive-espace-diffuseur-attente-programme.txtDocument
+    Conservation des commandes utiles dans les paramètres.
+
+Nouvelle version
+
+FTLive – Interface épurée
+Code vérifié
+
+Télécharger le fichier HTML complet⁠
+
+Télécharger la version TXT⁠
+
+Tu peux remplacer ton index.html sur GitHub par cette version.
+
+À noter : les commandes diffuseur restent dans les paramètres et ne sont pas encore protégées par mot de passe.
+FTLive-accueil-sans-boutons-inutiles.txtDocument
+FTLive-accueil-sans-boutons-inutiles.htmlHTML
 Pub
 <!DOCTYPE html>
 <html lang="fr">
@@ -281,6 +308,7 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
 .diffuser-section{margin-top:22px}
 .diffuser-mark{background:#24c58a}
 .diffuser-panel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;padding:18px;border:1px solid #2c435d;border-radius:13px;background:linear-gradient(135deg,#142438,#101b2a)}
+.public-diffuser-status{padding:16px 18px;border:1px solid #2c435d;border-radius:12px;background:linear-gradient(135deg,#142438,#101b2a);font-size:13px;color:#c5d4e5;line-height:1.5}
 .diffuser-eyebrow{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#80b9e8}
 .diffuser-copy h3{font-size:19px;margin:7px 0 6px}
 .diffuser-copy p{font-size:11px;line-height:1.55;color:#9eacc0;margin:0}
@@ -301,10 +329,71 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
 .home-tools-grid button:hover{border-color:#668bb6;transform:translateY(-1px)}
 .home-tools-grid button span{font-size:18px}.home-tools-grid strong{font-size:11px}.home-tools-grid small{font-size:10px;color:#91a4bc}
 body.ftlive-light .diffuser-panel{background:#fff;border-color:#d0dbe8}
+body.ftlive-light .public-diffuser-status{background:#fff;border-color:#d0dbe8;color:#35465d}
 body.ftlive-light .diffuser-copy p,body.ftlive-light .diffuser-form label,body.ftlive-light .diffuser-hint{color:#58677c}
 body.ftlive-light .diffuser-status,body.ftlive-light .diffuser-form input{background:#f2f6fb;color:#172235;border-color:#c5d2e1}
 body.ftlive-light .home-quicklinks button,body.ftlive-light .home-tools-grid button{background:#f5f8fc;color:#24354a;border-color:#d0dbe8}
 @media(max-width:680px){.diffuser-panel{grid-template-columns:1fr;gap:13px;padding:14px}.home-tools-grid{grid-template-columns:1fr}.home-dashboard{padding:17px 15px}.home-dashboard:after{font-size:34px;right:12px}.home-heading{max-width:82%}.active-stream-card{align-items:flex-start;flex-direction:column}}
+
+
+/* Programme à venir : affichage progressif et compact */
+.upcoming-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 18px;padding:12px 14px;background:rgba(25,41,62,.62);border:1px solid var(--border);border-radius:12px}
+.upcoming-toolbar strong{font-size:14px}.upcoming-toolbar span{font-size:12px;color:var(--muted)}
+.upcoming-more-wrap{display:flex;justify-content:center;margin:20px 0 8px}
+.upcoming-more{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:11px 18px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.upcoming-more:hover{border-color:var(--blue);background:#20344d}
+.upcoming-day-label{font-size:13px;color:var(--blue);font-weight:800;letter-spacing:.3px;margin:18px 0 10px}
+.upcoming-compact .event-card{padding:13px 15px}.upcoming-compact .event-card h3{font-size:15px;margin:8px 0 5px}.upcoming-compact .countdown{font-size:14px;margin:6px 0}
+
+
+/* Refonte accueil : univers chaîne sportive premium, sans reprendre une identité de marque existante */
+:root{--accent:#f04455;--accent2:#ff7b55;--blue:#69b9ff}
+header{background:rgba(5,9,16,.96);border-bottom:1px solid #263449;box-shadow:0 8px 30px #0004}
+.logo{font-size:31px;font-weight:950;letter-spacing:-1.8px;background:linear-gradient(110deg,#fff 15%,#ff6474 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{padding:0 2px 3px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;flex:0 0 auto;min-width:94px;padding:10px 17px;border-radius:999px;background:#111c2b;border-color:#26364b;color:#b9c7d9;font-size:13px}
+nav button.active{background:linear-gradient(110deg,#e83d50,#ff654f);border-color:transparent;box-shadow:0 7px 22px #ef48523d}
+main{max-width:1240px;padding-top:24px}
+.broadcast-hero{margin:0 0 24px}
+.hero-backdrop{position:relative;overflow:hidden;min-height:330px;border:1px solid #34445a;border-radius:22px;background:radial-gradient(circle at 82% 30%,#3b2637 0,#1a2639 28%,#101a2a 64%,#0d1522 100%);box-shadow:0 20px 55px #0005}
+.hero-backdrop:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,24,.12),rgba(8,14,24,.12) 48%,rgba(8,14,24,.02)),repeating-linear-gradient(135deg,transparent 0 34px,#ffffff05 35px 36px);pointer-events:none}
+.hero-content{position:relative;z-index:2;padding:clamp(22px,4vw,42px);max-width:760px}
+.home-kicker{font-size:10px;letter-spacing:1.9px;color:#c0ccdc;margin-bottom:17px}
+.hero-live-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:5px;background:#ed4054;color:white;font-size:10px;letter-spacing:1.3px;font-weight:900}
+.home-heading{font-size:clamp(34px,5vw,56px);max-width:650px;letter-spacing:-2px;line-height:1.03;margin-bottom:13px}
+.home-heading span{color:#ff6874}
+.home-subtitle{font-size:14px;max-width:520px;color:#b7c4d5}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-actions button{border-radius:8px;padding:12px 17px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;transition:.18s}
+.hero-primary{border:1px solid #f04455;background:linear-gradient(110deg,#e83d50,#ff654f);color:#fff;box-shadow:0 8px 22px #e83d5033}
+.hero-secondary{border:1px solid #607188;background:#172438;color:#f1f5fa}
+.hero-actions button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.hero-featured{display:grid;gap:4px;margin-top:24px;padding:12px 15px;border-left:3px solid #ff5b6d;background:#ffffff0b;max-width:590px;backdrop-filter:blur(8px)}
+.featured-label{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#ff8792}
+.hero-featured strong{font-size:15px;color:#fff}.hero-featured small{font-size:11px;color:#aab8ca}
+.hero-side-art{position:absolute;right:4%;top:50%;transform:translateY(-50%);width:270px;height:270px;display:grid;place-items:center;opacity:.92}
+.hero-orbit{position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:5%;top:50%;transform:translateY(-50%);box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff05}
+.hero-ball{font-size:142px;filter:drop-shadow(0 22px 18px #0008);transform:rotate(-18deg)}
+.hero-side-caption{position:absolute;right:0;bottom:13px;font-size:10px;letter-spacing:4px;color:#c4cede;text-align:right;line-height:1.5}.hero-side-caption b{font-size:19px;color:#fff}
+.home-stats{gap:10px;margin-top:14px}
+.home-stat{border-radius:11px;background:linear-gradient(145deg,#17263a,#111b2a);padding:11px 15px}
+.home-stat strong{font-size:22px}.home-stat span{font-size:10px;letter-spacing:1px}
+.home-channel-tabs{display:flex;gap:8px;overflow-x:auto;padding:17px 0 2px;scrollbar-width:none}
+.channel-tab{flex:0 0 auto;border:1px solid #2c3c52;border-radius:7px;background:#142135;color:#aebed1;padding:9px 16px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.channel-tab.active,.channel-tab:hover{background:#263950;color:#fff;border-color:#6885a6}
+.home-section{margin-top:27px}
+.home-section-head{align-items:center;margin-bottom:13px}
+.home-section-title{font-size:19px}.home-section-note{font-size:11px}
+.event-card{border-radius:12px;padding:14px 15px;background:linear-gradient(145deg,#172438,#101a29)}
+.event-card h3{font-size:15px;margin:10px 0 5px}
+.tag{font-size:10px;letter-spacing:.35px}
+.upcoming-more{border-radius:7px;background:#1a2a40}
+footer{background:#080e18;color:#77879d}
+@media(max-width:720px){.hero-side-art{right:-55px;opacity:.22}.hero-orbit{right:-55px}.hero-content{max-width:100%}.hero-backdrop{min-height:350px}.home-heading{max-width:500px}.hero-featured{max-width:100%}}
+@media(max-width:480px){header{padding:12px 12px 9px}.logo{font-size:27px}nav{margin-top:11px}nav button{min-width:auto;padding:9px 13px;font-size:11px}main{padding:17px 12px 42px}.hero-backdrop{border-radius:16px;min-height:370px}.hero-content{padding:22px 18px}.hero-actions button{font-size:12px;padding:11px 13px}.home-stats{gap:7px}.home-stat{padding:10px 8px}.home-stat strong{font-size:19px}.home-stat span{font-size:9px}.hero-ball{font-size:115px}}
+body.ftlive-light .hero-backdrop{background:linear-gradient(115deg,#18283d,#314761 70%,#6b3444)}
+body.ftlive-light .channel-tab{background:#f0f4f9;color:#35465d;border-color:#cbd6e3}
 
 </style>
 </head>
@@ -396,7 +485,7 @@ body.ftlive-light .home-quicklinks button,body.ftlive-light .home-tools-grid but
 <main>
  <section id="home"><div id="home-content"></div></section>
  <section id="live" class="hidden"><h1>🔴 En direct</h1><p class="muted">Les matchs apparaissent automatiquement selon leur statut et disparaissent lorsqu'ils sont terminés.</p><div id="live-events"></div></section>
- <section id="upcoming" class="hidden"><h1>Matchs à venir</h1><p class="muted">Calendrier des prochaines rencontres de Ligue 1, chargé sur plusieurs mois et actualisé automatiquement. Horaires de Paris.</p><div id="upcoming-events"></div><p class="muted" style="font-size:12px">Calendrier Ligue 1 : données ESPN, actualisées périodiquement. Les horaires peuvent être modifiés par l’organisateur.</p></section>
+ <section id="upcoming" class="hidden"><h1>Programmes à venir</h1><p class="muted">Les prochaines rencontres, classées par date et compétition. Affichage progressif pour garder un programme facile à parcourir.</p><div id="upcoming-events"></div><p class="muted" style="font-size:12px">Horaires indiqués en heure de Paris et susceptibles d’être modifiés par les organisateurs.</p></section>
  <section id="sports" class="hidden"><h1>Sports</h1><p class="muted">Choisis un sport pour voir ses matchs en direct et à venir.</p><div class="sports-grid" id="sports-grid"></div><div id="sport-results" class="hidden"><button class="back" onclick="backToSports()">← Tous les sports</button><h2 id="sport-title"></h2><div id="sport-events"></div></div></section>
  <section id="favorites" class="hidden"><h1>♥ Mes favoris</h1><p class="muted">Notifications de début de match, scores et buteurs uniquement pour tes favoris.</p><div class="detail" style="margin:14px 0;padding:16px"><p id="notification-status" class="muted">Les notifications sont désactivées.</p><button class="back" onclick="enableFavoriteNotifications()">🔔 Activer les notifications</button><button class="back" onclick="disableFavoriteNotifications()">Désactiver</button><p class="muted" style="font-size:12px">Autorise les notifications dans ton navigateur. Les alertes de score et de buteur nécessitent aussi une source de résultats en direct configurée.</p></div><div id="favorite-events"></div></section>
  <section id="details" class="hidden"><button class="back" onclick="goBack()">← Retour</button><div id="detail-content"></div></section>
@@ -574,6 +663,7 @@ function endTime(e){return startTime(e)+3*60*60*1000}
 function isFinished(e){if(e.scheduleCompleted)return true;if(e.scheduleStatus&&/FINAL|FULL_TIME|COMPLETED|POST/i.test(e.scheduleStatus))return true;return Date.now()>endTime(e)&&!e.scheduleLive}
 function status(e){if(isFinished(e))return "Terminé";if(isOwnerStreamActive(e))return "En direct · ma diffusion";if(e.scheduleLive)return "En direct";if(e.scheduleStatus&&/STATUS_SCHEDULED|SCHEDULED|PRE/i.test(e.scheduleStatus))return "À venir";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé"}
 function liveEvents(){return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e)||(!e.scheduleStatus&&Date.now()>=startTime(e)&&Date.now()<=endTime(e)))).sort((a,b)=>startTime(a)-startTime(b))}
+let upcomingDisplayLimit=6;
 function upcomingEvents(){return events.filter(e=>!isFinished(e)&&!e.scheduleLive&&startTime(e)>Date.now()).sort((a,b)=>startTime(a)-startTime(b))}
 function removeFinishedMatches(){const before=events.length;events=events.filter(e=>!isFinished(e));if(events.length!==before)renderAll()}
 function fmtDate(d){return new Date(d).toLocaleString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"})}
@@ -581,6 +671,13 @@ function countdown(d){let ms=Math.max(0,new Date(d).getTime()-Date.now());let da
 function grouped(list){const map=new Map();list.forEach(e=>{const key=e.competition||"Autres rencontres";if(!map.has(key))map.set(key,[]);map.get(key).push(e)});return [...map.entries()]}
 function card(e){const live=status(e).startsWith("En direct");const sportIcon=e.sport==="Football"?"⚽":e.sport==="Rugby"?"🏉":e.sport==="Sports mécaniques"?"🏎️":"🏆";return `<article class="event-card" onclick="openDetails('${esc(e.id)}')"><div class="event-top"><span class="sport-label"><span class="sport-label-icon">${sportIcon}</span>${esc(e.sport)}</span><span class="tag ${live?"live":"upcoming"}">${live?"● EN DIRECT":"À VENIR"}</span></div><h3>${esc(e.name)}</h3><p class="muted">${esc(e.competition)}</p>${live?'<p class="live-caption">● Horaire de diffusion en cours</p>':`<p class="event-date">◷ ${fmtDate(e.date)}</p><p class="countdown" data-countdown="${esc(e.id)}">${countdown(e.date)}</p>`}<div class="event-bottom"><span class="language-mini">🌐 ${e.languages.length} langue(s)</span><button class="heart ${isFavorite(e.id)?"saved":""}" aria-label="Favori" onclick="event.stopPropagation();toggleFavorite('${esc(e.id)}')">${isFavorite(e.id)?"♥":"♡"}</button></div></article>`}
 function groupsHTML(list){if(!list.length)return '<div class="empty">Aucun match programmé pour le moment.</div>';return grouped(list).map(([name,items])=>`<div class="competition-group"><h3 class="competition-title">${esc(name)}</h3><div class="event-list">${items.map(card).join("")}</div></div>`).join("")}
+function upcomingPreviewHTML(list,limit){
+ if(!list.length)return '<div class="empty">Aucun match programmé pour le moment.</div>';
+ const visible=list.slice(0,limit),remaining=Math.max(0,list.length-visible.length);
+ const content=grouped(visible).map(([name,items])=>`<div class="competition-group"><h3 class="competition-title">${esc(name)}</h3><div class="event-list upcoming-compact">${items.map(card).join("")}</div></div>`).join("");
+ return `<div class="upcoming-toolbar"><strong>Prochaines rencontres</strong><span>${visible.length} affichée(s) sur ${list.length}</span></div>${content}${remaining?`<div class="upcoming-more-wrap"><button class="upcoming-more" onclick="showMoreUpcoming()">Afficher les ${Math.min(6,remaining)} suivantes (${remaining} restantes) ↓</button></div>`:'<p class="muted" style="text-align:center;font-size:12px;margin-top:16px">Tous les programmes à venir sont affichés.</p>'}`;
+}
+function showMoreUpcoming(){upcomingDisplayLimit+=6;renderUpcoming()}
 function renderHome(){
  const live=liveEvents(),up=upcomingEvents(),favCount=events.filter(e=>isFavorite(e.id)).length;
  const stats=`<div class="home-stats">
@@ -590,25 +687,27 @@ function renderHome(){
  </div>`;
  const stream=getOwnerStream();
  const streamTitle=stream.title||"Aucune diffusion nommée";
- const intro=`<div class="home-dashboard">
-  <div class="home-kicker">FTLIVE · CENTRE SPORTIF</div>
-  <h1 class="home-heading">Toute l’actualité du sport, au même endroit.</h1>
-  <p class="home-subtitle">Un programme clair, des rencontres classées par compétition et un espace diffuseur pour préparer tes directs.</p>
-  ${stats}
-  <div class="home-quicklinks"><button onclick="showPage('live')">Voir les directs <span>↗</span></button><button onclick="showPage('upcoming')">Programme à venir <span>↗</span></button><button onclick="showPage('favorites')">Mes favoris <span>♡</span></button></div>
+ const featured=live[0]||up[0];
+ const intro=`<div class="home-dashboard broadcast-hero">
+  <div class="hero-backdrop"><div class="hero-orbit"></div><div class="hero-content">
+   <div class="home-kicker"><span class="hero-live-pill">FTLIVE</span> · LE SPORT EN CONTINU</div>
+   <h1 class="home-heading">Le sport se vit <span>en direct.</span></h1>
+   <p class="home-subtitle">Retrouve les rencontres, les grands rendez-vous et les prochaines diffusions dans un seul espace.</p>
+   ${live.length?'<div class="hero-actions"><button class="hero-primary" onclick="showPage(\'live\')">▶ Voir les directs</button></div>':''}
+   ${featured?`<div class="hero-featured"><span class="featured-label">${live.length?'À SUIVRE MAINTENANT':'PROCHAIN RENDEZ-VOUS'}</span><strong>${esc(featured.name)}</strong><small>${esc(featured.competition)} · ${fmtDate(featured.date)}</small></div>`:`<div class="hero-featured"><span class="featured-label">PROGRAMME</span><strong>Aucune rencontre à l’affiche pour le moment</strong><small>Les prochains rendez-vous apparaîtront ici.</small></div>`}
+  </div><div class="hero-side-art"><div class="hero-ball">⚽</div><div class="hero-side-caption">LIVE<br><b>SPORT</b></div></div></div>
+  <div class="home-stats">${stats}</div>
  </div>`;
- const diffuserBlock=`<section class="home-section diffuser-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark diffuser-mark"></span>Espace diffuseur</h2><p class="home-section-note">Prépare une diffusion depuis ton ordinateur ou ton téléphone</p></div><span class="tag ${stream.active?"live":"upcoming"}">${stream.active?"● DIFFUSION ACTIVE":"EN ATTENTE DE PROGRAMME"}</span></div>
-  <div class="diffuser-panel"><div class="diffuser-copy"><span class="diffuser-eyebrow">RÉGIE FTLIVE</span><h3>Créer une diffusion</h3><p>Donne un titre à ton direct et ajoute le lien d’un lecteur ou d’une source autorisée à intégrer. Le titre sera affiché aux visiteurs.</p><div class="diffuser-status" id="home-owner-stream-status">${stream.active?"🔴 En cours : "+esc(streamTitle):"🕒 Diffusion en attente de programme · aucun direct prévu pour le moment"}</div></div>
-  <div class="diffuser-form"><label for="home-owner-stream-title">Nom de la diffusion</label><input id="home-owner-stream-title" type="text" maxlength="90" placeholder="Ex. : Aubagne – Orléans" value="${esc(stream.title||"")}"><label for="home-owner-stream-url">Lien de la source autorisée</label><input id="home-owner-stream-url" type="url" inputmode="url" placeholder="https://…" value="${esc(stream.url||"")}"><div class="diffuser-actions"><button class="diffuser-primary" type="button" onclick="startOwnerStreamFromHome()">${stream.active?"Mettre à jour la diffusion":"Démarrer la diffusion"}</button><button class="diffuser-stop" type="button" onclick="stopOwnerStream()">Arrêter</button></div><p class="diffuser-hint">Le partage d’écran/onglet nécessite un service de diffusion compatible. Une simple URL de page ne garantit pas un lecteur intégré.</p></div></div>
-  ${stream.active?`<div class="active-stream-card"><div><span class="live-dot"></span><strong>${esc(streamTitle)}</strong><p class="muted">Diffusion déclarée active</p></div><a href="${esc(stream.url||"#")}" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a></div>`:""}
+ const diffuserBlock=`<section class="home-section diffuser-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark diffuser-mark"></span>Espace diffuseur</h2><p class="home-section-note">État de la régie FTLive</p></div><span class="tag ${stream.active?"live":"upcoming"}">${stream.active?"● DIFFUSION ACTIVE":"EN ATTENTE DE PROGRAMME"}</span></div>
+  <div class="diffuser-status public-diffuser-status" id="home-owner-stream-status">${stream.active?`🔴 Diffusion en cours : <strong>${esc(streamTitle)}</strong>`:'🕒 Diffusion en attente de programme · aucun direct prévu pour le moment'}</div>
+  ${stream.active&&stream.url?`<div class="active-stream-card"><div><span class="live-dot"></span><strong>${esc(streamTitle)}</strong><p class="muted">Diffusion déclarée active</p></div><a href="${esc(stream.url)}" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a></div>`:''}
  </section>`;
- const liveBlock=live.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark live-mark"></span>En direct</h2><p class="home-section-note">Rencontres dont l’horaire de début est atteint</p></div></div>${groupsHTML(live)}</section>`:"";
- const upcomingBlock=up.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark"></span>Prochaines rencontres</h2><p class="home-section-note">Les événements à venir, regroupés par compétition</p></div></div>${groupsHTML(up)}</section>`:"";
- const extras=`<section class="home-section home-tools"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark"></span>Accès rapide</h2><p class="home-section-note">Les outils essentiels de FTLive</p></div></div><div class="home-tools-grid"><button onclick="showPage('sports')"><span>🏆</span><strong>Explorer les sports</strong><small>Football, rugby et plus</small></button><button onclick="showPage('favorites')"><span>♥</span><strong>Mes favoris</strong><small>Retrouver tes rencontres</small></button><button onclick="toggleSettings(true)"><span>⚙</span><strong>Personnaliser FTLive</strong><small>Apparence et notifications</small></button></div></section>`;
- document.getElementById("home-content").innerHTML=intro+diffuserBlock+liveBlock+upcomingBlock+extras+(!live.length&&!up.length?'<div class="empty">Aucune rencontre programmée pour le moment.</div>':"");
+ const liveBlock=live.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark live-mark"></span>En direct</h2><p class="home-section-note">Les rencontres actuellement en cours</p></div></div>${groupsHTML(live)}</section>`:"";
+ const upcomingBlock=up.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark"></span>Prochaines rencontres</h2><p class="home-section-note">Une sélection des 3 prochains rendez-vous</p></div><button class="upcoming-more" onclick="showPage('upcoming')">Tout le programme ↗</button></div>${groupsHTML(up.slice(0,3))}</section>`:"";
+ document.getElementById("home-content").innerHTML=intro+diffuserBlock+liveBlock+upcomingBlock+(!live.length&&!up.length?'<div class="empty">Aucune rencontre programmée pour le moment.</div>':"");
 }
 function renderLive(){document.getElementById("live-events").innerHTML=groupsHTML(liveEvents())}
-function renderUpcoming(){document.getElementById("upcoming-events").innerHTML=groupsHTML(upcomingEvents())}
+function renderUpcoming(){const list=upcomingEvents();if(upcomingDisplayLimit>list.length)upcomingDisplayLimit=6;document.getElementById("upcoming-events").innerHTML=upcomingPreviewHTML(list,upcomingDisplayLimit)}
 function renderSports(){document.getElementById("sports-grid").innerHTML=sports.map(s=>`<button class="sport-card" onclick="selectSport('${esc(s.name)}')"><span class="sport-icon">${s.icon}</span><strong>${esc(s.name)}</strong></button>`).join("")}
 function selectSport(name){selectedSport=name;document.getElementById("sports-grid").classList.add("hidden");document.getElementById("sport-results").classList.remove("hidden");document.getElementById("sport-title").textContent=name;const list=events.filter(e=>e.sport===name&&(status(e)!=="Terminé (estimé)"));document.getElementById("sport-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")])}
 function backToSports(){document.getElementById("sports-grid").classList.remove("hidden");document.getElementById("sport-results").classList.add("hidden")}
