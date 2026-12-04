@@ -76,6 +76,9 @@ header{background:rgba(7,13,23,.94);backdrop-filter:blur(14px);border-bottom:1px
 .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .settings-select{background:#1a2a40;color:#fff;border:1px solid #3a506b;border-radius:9px;padding:9px 10px}
 .settings-danger{border-color:#75404a;background:#3a2029}
+#owner-stream-url{font:inherit;max-width:100%}
+body.ftlive-light #owner-stream-url{background:#fff;color:#172235;border-color:#c5d2e1}
+
 body.ftlive-light{--bg:#edf2f8;--panel:#fff;--panel2:#e3eaf3;--text:#172235;--muted:#58677c;--border:#d0dbe8;color:var(--text)}
 body.ftlive-light header{background:#fff}
 body.ftlive-light nav button{color:#26354a}
@@ -218,6 +221,19 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
    <button class="settings-action" type="button" onclick="disableFavoriteNotifications();toggleSettings(false)">Désactiver</button>
   </div>
   <div class="settings-option">
+   <strong>🔴 Ma diffusion — Toulouse FC / PSG</strong>
+   <p>Colle ici le lien d’intégration de ta propre diffusion (par exemple le lien « intégrer » fourni par ton service vidéo), puis démarre ou arrête la diffusion.</p>
+   <label for="owner-stream-url">Lien vidéo intégrable HTTPS</label>
+   <input id="owner-stream-url" type="url" placeholder="https://www.youtube.com/embed/..." style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
+   <div class="settings-row">
+    <button class="settings-action" type="button" onclick="saveOwnerStreamUrl()">Enregistrer le lien</button>
+    <button class="settings-action" type="button" onclick="startOwnerStream()">🔴 Démarrer ma diffusion</button>
+    <button class="settings-action settings-danger" type="button" onclick="stopOwnerStream()">Arrêter</button>
+   </div>
+   <p id="owner-stream-status" class="settings-note">Aucune diffusion personnelle active sur cet appareil.</p>
+   <p class="settings-note">Important : cette version enregistre le réglage dans ce navigateur uniquement. Pour que tous les visiteurs voient la diffusion, il faudra connecter FTLive à un service partagé (par exemple Firebase/Supabase) et à un fournisseur vidéo.</p>
+  </div>
+  <div class="settings-option">
    <strong>Apparence</strong>
    <p>Choisis le thème qui te convient.</p>
    <div class="settings-row">
@@ -286,13 +302,41 @@ const events=[
  {id:"juventus-sassuolo-coppa-italia-2026",sport:"Football",name:"Juventus Turin - US Sassuolo Calcio",competition:"Coppa Italia · Huitièmes de finale",date:"2026-12-03T21:00:00+01:00",languages:["Italien","Français","English"],officialUrl:"https://www.juventus.com/it/news/articoli/coppa-italia-dove-vedere-juventus-sassuolo",streamUrl:""},
  {id:"france-germany-u23-women-2026",sport:"Football",name:"France (W) U23 - Germany (W) U23",competition:"Amical International · Féminin U23",date:"2026-12-04T14:00:00+01:00",languages:["Français","Allemand"],officialUrl:"",streamUrl:""},
  {id:"serbia-france-u17-world-cup-2026",sport:"Football",name:"Serbia U17 - France U17",competition:"Coupe du Monde U17 · Huitièmes de finale",date:"2026-12-04T16:00:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:""},
- {id:"dijon-sochaux-ligue2-2026",sport:"Football",name:"Dijon FCO - FC Sochaux-Montbéliard",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.fcsochaux.fr/match/dijon-vs-sochaux",streamUrl:""},
+ {id:"dijon-sochaux-ligue2-2026",sport:"Football",name:"Dijon FCO - FC Sochaux-Montbéliard",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.fcsochaux.fr/match/dijon-vs-sochaux",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-2-4421425/dijon-vs-sochaux.html?icg=RlI",streamUrl:""},
  {id:"clermont-metz-ligue2-2026",sport:"Football",name:"Clermont Foot 63 - FC Metz",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.clermontfoot.com/cf63-fcm-retrouvailles-et-ambition",streamUrl:""},
  {id:"montpellier-nantes-ligue2-2026",sport:"Football",name:"Montpellier Hérault SC - FC Nantes",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.lfp.fr/article/montpellier-herault-sc-fc-nantes-avance-au-vendredi-4-decembre-a-20-h00",streamUrl:""},
  {id:"ligue1-toulouse-psg-2026",sport:"Football",name:"Toulouse FC - Paris Saint-Germain",competition:"Ligue 1 McDonald's · 13e journée",date:"2026-12-04T20:45:00+01:00",languages:["Français"],officialUrl:"https://ligue1.com/fr/articles/l1_article_6159-ou-et-quand-regarder-toulouse-psg-j13-l1-2627",streamUrl:""}
 ];
 
 let currentPage="home",previousPage="home",selectedSport=null;
+const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
+function getOwnerStream(){try{return JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")}catch(e){return {}}}
+function saveOwnerStreamUrl(){
+ const field=document.getElementById("owner-stream-url");
+ const url=(field.value||"").trim();
+ if(url && !/^https:\/\//i.test(url)){alert("Utilise un lien HTTPS fourni par ton service de diffusion.");return}
+ const state=getOwnerStream();state.url=url;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
+ updateOwnerStreamStatus();alert(url?"Lien de diffusion enregistré sur cet appareil.":"Lien supprimé.");
+}
+function startOwnerStream(){
+ const field=document.getElementById("owner-stream-url");
+ const state=getOwnerStream();const url=(field.value||state.url||"").trim();
+ if(!url || !/^https:\/\//i.test(url)){alert("Ajoute d’abord un lien vidéo intégrable HTTPS fourni par ton service de diffusion.");return}
+ state.url=url;state.active=true;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
+ updateOwnerStreamStatus();renderAll();alert("Ta diffusion est marquée comme active sur cet appareil.");
+}
+function stopOwnerStream(){
+ const state=getOwnerStream();state.active=false;localStorage.setItem("ftlive-owner-stream",JSON.stringify(state));
+ updateOwnerStreamStatus();renderAll();alert("Ta diffusion a été arrêtée sur cet appareil.");
+}
+function updateOwnerStreamStatus(){
+ const state=getOwnerStream(),status=document.getElementById("owner-stream-status");
+ const field=document.getElementById("owner-stream-url");
+ if(field && document.activeElement!==field)field.value=state.url||"";
+ if(status)status.textContent=state.active?"🔴 Diffusion personnelle active pour Toulouse FC – PSG (sur cet appareil).":"Aucune diffusion personnelle active sur cet appareil.";
+}
+function isOwnerStreamActive(e){const s=getOwnerStream();return e.id===OWNER_STREAM_EVENT_ID&&s.active&&!!s.url}
+
 function loadFavorites(){try{const v=JSON.parse(localStorage.getItem("ftlive-favorites")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 let favorites=loadFavorites();
 let liveFeedCache={};
@@ -307,7 +351,7 @@ function toggleFavorite(id){favorites=isFavorite(id)?favorites.filter(x=>x!==id)
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function startTime(e){return new Date(e.date).getTime()}
 function endTime(e){return startTime(e)+3*60*60*1000}
-function status(e){const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé (estimé)"}
+function status(e){if(isOwnerStreamActive(e))return "En direct · ma diffusion";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé (estimé)"}
 function liveEvents(){return events.filter(e=>Date.now()>=startTime(e)&&Date.now()<=endTime(e)).sort((a,b)=>startTime(a)-startTime(b))}
 function upcomingEvents(){return events.filter(e=>startTime(e)>Date.now()).sort((a,b)=>startTime(a)-startTime(b))}
 function fmtDate(d){return new Date(d).toLocaleString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"})}
@@ -338,8 +382,8 @@ function renderSports(){document.getElementById("sports-grid").innerHTML=sports.
 function selectSport(name){selectedSport=name;document.getElementById("sports-grid").classList.add("hidden");document.getElementById("sport-results").classList.remove("hidden");document.getElementById("sport-title").textContent=name;const list=events.filter(e=>e.sport===name&&(status(e)!=="Terminé (estimé)"));document.getElementById("sport-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")])}
 function backToSports(){document.getElementById("sports-grid").classList.remove("hidden");document.getElementById("sport-results").classList.add("hidden")}
 function renderFavorites(){const list=events.filter(e=>isFavorite(e.id)&&status(e)!=="Terminé (estimé)");document.getElementById("favorite-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")]);const s=document.getElementById("notification-status");if(s)s.textContent=notificationEnabled?(("Notifications activées. ")+(LIVE_DATA_ENDPOINT?"Suivi des scores actif.":"Les alertes de score/buteur attendent la configuration d'une API de résultats en direct.")):"Les notifications sont désactivées."}
-function playerHTML(e){if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`}
-function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}</div>`}
+function playerHTML(e){if(isOwnerStreamActive(e)){const s=getOwnerStream();return `<div class="player"><iframe src="${esc(s.url)}" title="Ma diffusion personnelle — Toulouse FC / PSG" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`}if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`}
+function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}${e.externalWatchUrl?`<p><a class="watch-link" href="${esc(e.externalWatchUrl)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir le lien MadPlay77 ↗</a></p><p class="muted">Le lien s’ouvre sur le site externe. La vidéo n’est pas intégrée directement dans FTLive.</p>`:""}</div>`}
 
 async function enableFavoriteNotifications(){
  if(!("Notification" in window)){alert("Ce navigateur ne prend pas en charge les notifications.");return}
