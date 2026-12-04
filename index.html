@@ -1,385 +1,306 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1019">
-<title>FTLive - Programme sportif</title>
+<title>FTLive - Sports en direct</title>
 <style>
-:root {
-  --bg:#0b1019; --panel:#151e2c; --panel2:#1d293a;
-  --red:#e52d40; --text:#fff; --muted:#aab5c5; --border:#29374a;
+:root{--bg:#0b1019;--panel:#151e2c;--panel2:#1d293a;--red:#e52d40;--text:#fff;--muted:#aab5c5;--border:#29374a;--green:#24c58a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:#080c13;border-bottom:1px solid var(--border);padding:16px;position:sticky;top:0;z-index:5}
+.header-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:center}
+.logo{color:var(--red);font-size:30px;font-weight:bold}
+nav{display:flex;gap:8px;max-width:1100px;margin:15px auto 0}
+nav button{flex:1;background:var(--panel);border:1px solid var(--border);color:white;padding:11px 7px;border-radius:8px;cursor:pointer}
+nav button.active{background:var(--red);border-color:var(--red)}
+main{max-width:1100px;margin:auto;padding:22px 16px 50px}
+h1{font-size:25px}h2{font-size:20px}
+.home-title{color:var(--red);font-size:32px;margin:4px 0 22px}
+.muted{color:var(--muted)}
+.section-heading{display:flex;align-items:center;gap:9px;margin:26px 0 13px}
+.section-heading h2{margin:0}
+.live-dot{width:9px;height:9px;border-radius:50%;background:#ff344b;display:inline-block;box-shadow:0 0 10px #ff344b}
+.event-list{display:grid;grid-template-columns:1fr;gap:13px}
+.event-card{background:var(--panel);border:1px solid var(--border);padding:17px;border-radius:12px;cursor:pointer}
+.event-card:hover{border-color:var(--red)}
+.event-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.event-card h3{margin:13px 0 7px}
+.tag{display:inline-block;background:var(--panel2);color:#d5deeb;border-radius:20px;padding:5px 9px;font-size:12px}
+.tag.live{background:#451c29;color:#ff9baa}
+.tag.upcoming{background:#1b3444;color:#9bdcff}
+.heart{border:0;background:transparent;color:white;font-size:25px;cursor:pointer;padding:5px}
+.heart.saved{color:#ff5367}
+.back{background:var(--panel2);color:white;border:1px solid var(--border);padding:10px 14px;border-radius:8px;cursor:pointer;margin-bottom:18px}
+.detail{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:22px}
+.detail h1{margin-top:12px}
+.detail-row{padding:13px 0;border-bottom:1px solid var(--border)}
+.language-list{display:grid;gap:10px;margin-top:12px}
+.language{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border-radius:9px;padding:13px}
+.empty{text-align:center;padding:35px 15px;background:var(--panel);border-radius:12px;color:var(--muted)}
+.sports-grid{display:grid;grid-template-columns:1fr;gap:13px}
+.sport-card{background:var(--panel);border:1px solid var(--border);padding:22px 12px;border-radius:12px;color:white;cursor:pointer;text-align:center}
+.sport-card:hover{border-color:var(--red)}
+.sport-icon{display:block;font-size:34px;margin-bottom:10px}
+.competition-group{margin:0 0 24px}
+.competition-title{font-size:16px;color:#dce5f2;border-bottom:1px solid var(--border);padding:0 0 10px;margin:0 0 12px}
+.player{width:100%;aspect-ratio:16/9;background:#05080d;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;margin:18px 0;overflow:hidden}
+.player iframe{width:100%;height:100%;border:0}
+.player-message{max-width:520px;color:var(--muted);line-height:1.5}
+.countdown{font-size:19px;font-weight:bold;color:#8fd7ff;margin:10px 0}
+footer{text-align:center;padding:25px;color:#78869b;border-top:1px solid var(--border)}
+.hidden{display:none!important}
+@media(min-width:650px){.sports-grid{grid-template-columns:repeat(3,1fr)}.event-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){nav{gap:5px}nav button{font-size:11px;padding:10px 3px}}
+
+/* Accueil : présentation éditoriale, claire et responsive */
+:root{--bg:#0b1220;--panel:#121d2d;--panel2:#1a2a40;--red:#e63950;--text:#f4f7fb;--muted:#9eacc0;--border:#26364b;--green:#25c58b;--blue:#77b9ee}
+body{background:radial-gradient(ellipse at 50% -18%,#1b2b43 0%,#0b1220 48%);line-height:1.5}
+header{background:rgba(7,13,23,.94);backdrop-filter:blur(14px);border-bottom:1px solid rgba(126,153,187,.18);padding:15px 20px 12px}
+.header-inner{justify-content:flex-start;max-width:1180px;gap:12px}
+.logo{font-size:29px;letter-spacing:-1.3px;color:#fff}
+.header-actions{display:flex;align-items:center;gap:10px}
+.settings-button{width:39px;height:39px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #304159;border-radius:11px;background:#172438;color:#e8eef7;font-size:19px;cursor:pointer;transition:.18s}
+.settings-button:hover{background:#263a54;border-color:#7188a5;transform:rotate(25deg)}
+.settings-panel{position:fixed;inset:0;z-index:20;background:#02060bc9;display:flex;align-items:center;justify-content:center;padding:18px}
+.settings-card{width:min(100%,430px);background:#121d2d;border:1px solid #344861;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0009}
+.settings-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.settings-card-head h2{margin:0;font-size:21px}
+.settings-close{border:0;background:#26364b;color:white;border-radius:9px;width:34px;height:34px;font-size:20px;cursor:pointer}
+.settings-option{padding:14px 0;border-top:1px solid #293b53}
+.settings-option strong{display:block;margin-bottom:4px}
+.settings-option p{color:#9eacc0;font-size:13px;margin:0 0 10px}
+.settings-action{border:1px solid #3a506b;background:#1a2a40;color:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:700}
+.settings-note{color:#8292a8;font-size:12px;margin:14px 0 0}
+.logo:after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin:0 0 3px 5px}
+nav{max-width:1180px;margin:13px auto 0;gap:7px}
+nav button{background:transparent;border:1px solid transparent;color:#b8c5d6;padding:10px 15px;border-radius:9px;font-weight:700;transition:.18s}
+nav button:hover{background:#172438;color:#fff}
+nav button.active{background:var(--red);border-color:var(--red);color:white;box-shadow:0 5px 18px #e6395030}
+main{max-width:1180px;padding:30px 22px 64px}
+.home-dashboard{margin:0 0 30px}
+.home-kicker{display:flex;align-items:center;gap:8px;color:#91a7c2;text-transform:uppercase;letter-spacing:1.7px;font-size:11px;font-weight:800;margin-bottom:9px}
+.home-kicker:before{content:"";width:20px;height:2px;background:var(--red);border-radius:4px}
+.home-heading{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-1.3px;margin:0 0 9px;color:#fff}
+.home-subtitle{margin:0;color:#aab8ca;font-size:15px;max-width:650px}
+.home-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}
+.home-stat{background:linear-gradient(145deg,#17263a,#111b2a);border:1px solid #293b53;border-radius:13px;padding:14px 16px;min-width:0}
+.home-stat strong{display:block;font-size:25px;line-height:1.2;color:#fff;margin-bottom:3px}
+.home-stat span{font-size:12px;color:#9eacc0;font-weight:700}
+.home-stat.live-stat strong{color:#ff7182}
+.home-section{margin:34px 0 0}
+.home-section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 15px;padding-bottom:12px;border-bottom:1px solid rgba(126,153,187,.18)}
+.home-section-title{display:flex;align-items:center;gap:10px;margin:0;font-size:21px;letter-spacing:-.3px}
+.home-section-note{color:#8f9fb4;font-size:12px;margin:3px 0 0}
+.section-mark{width:9px;height:9px;border-radius:3px;background:var(--blue);display:inline-block}
+.section-mark.live-mark{background:#ff5269;box-shadow:0 0 12px #ff526966;border-radius:50%}
+.home-section .competition-group{margin:0 0 20px}
+.home-section .competition-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#91a6c0;border-bottom:0;padding:0 0 9px;margin:0 0 10px}
+.event-list{gap:12px}
+.event-card{background:linear-gradient(150deg,#172438,#111b2a);border:1px solid #2a3b52;border-radius:14px;padding:17px 18px;transition:transform .18s,border-color .18s,box-shadow .18s;min-width:0}
+.event-card:hover{border-color:#617b9d;transform:translateY(-2px);box-shadow:0 12px 28px #00000030}
+.event-card h3{font-size:17px;line-height:1.3;letter-spacing:-.2px;margin:14px 0 6px}
+.event-card>p{font-size:13px;margin:7px 0}
+.event-card .muted{color:#9eacc0}
+.event-card .tag{font-size:10px;font-weight:800;letter-spacing:.35px;padding:5px 9px}
+.event-card .countdown{color:#91d2ff;font-size:14px;font-weight:800;letter-spacing:.2px;margin:9px 0}
+.event-card .heart{font-size:23px;border-radius:8px;line-height:1}
+.event-card .heart:hover{background:#ffffff12}
+.competition-group{margin-bottom:22px}
+.empty{border:1px dashed #35475e;background:#111b2a;border-radius:14px;padding:28px 18px}
+footer{border-color:rgba(126,153,187,.18);color:#8292a8}
+@media(min-width:760px){.home-section .event-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ header{padding:12px 12px 10px}
+ .header-inner{justify-content:space-between}
+ nav{overflow-x:auto;justify-content:flex-start;padding-bottom:3px;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button{flex:0 0 auto;padding:10px 12px;font-size:12px}
+ main{padding:23px 14px 46px}
+ .home-stats{gap:8px}
+ .home-stat{padding:12px 10px;border-radius:11px}
+ .home-stat strong{font-size:21px}
+ .home-stat span{font-size:10px}
+ .home-section{margin-top:28px}
+ .home-section-title{font-size:19px}
+ .event-card{padding:15px}
 }
-* { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--text); font-family:Arial,sans-serif; }
-header { background:#080c13; border-bottom:1px solid var(--border); padding:18px; position:sticky; top:0; z-index:5; }
-.header-inner { max-width:1100px; margin:auto; display:flex; align-items:center; justify-content:center; }
-.logo { color:var(--red); font-size:30px; font-weight:bold; }
-nav { display:flex; gap:8px; max-width:1100px; margin:16px auto 0; }
-nav button { flex:1; background:var(--panel); border:1px solid var(--border); color:white; padding:12px 8px; border-radius:8px; cursor:pointer; }
-nav button.active { background:var(--red); border-color:var(--red); }
-main { max-width:1100px; margin:auto; padding:22px 16px 50px; }
-h1 { font-size:25px; }
-h2 { font-size:20px; }
-.home-title { color:var(--red); font-size:32px; margin:4px 0 22px; }
-.muted { color:var(--muted); }
-.sports-grid { display:grid; grid-template-columns:1fr; gap:13px; }
-.sport-card { background:var(--panel); border:1px solid var(--border); padding:22px 12px; border-radius:12px; color:white; cursor:pointer; text-align:center; }
-.sport-card:hover,.event-card:hover { border-color:var(--red); }
-.sport-icon { display:block; font-size:34px; margin-bottom:10px; }
-.event-list { display:grid; gap:13px; }
-.event-card { background:var(--panel); border:1px solid var(--border); padding:17px; border-radius:12px; cursor:pointer; }
-.event-top { display:flex; justify-content:space-between; gap:10px; align-items:center; }
-.event-card h3 { margin:13px 0 7px; }
-.tag { display:inline-block; background:var(--panel2); color:#d5deeb; border-radius:20px; padding:5px 9px; font-size:12px; }
-.heart { border:0; background:transparent; color:white; font-size:25px; cursor:pointer; padding:5px; }
-.heart.saved { color:#ff5367; }
-.back { background:var(--panel2); color:white; border:1px solid var(--border); padding:10px 14px; border-radius:8px; cursor:pointer; margin-bottom:18px; }
-.detail { background:var(--panel); border:1px solid var(--border); border-radius:13px; padding:22px; }
-.detail h1 { margin-top:12px; }
-.detail-row { padding:13px 0; border-bottom:1px solid var(--border); }
-.language-list { display:grid; gap:10px; margin-top:12px; }
-.language { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--panel2); border-radius:9px; padding:13px; }
-.empty { text-align:center; padding:40px 15px; background:var(--panel); border-radius:12px; color:var(--muted); }
-.official-link { display:inline-block; background:var(--red); color:white; text-decoration:none; padding:11px 15px; border-radius:8px; font-weight:bold; margin:10px 0; }
-footer { text-align:center; padding:25px; color:#78869b; border-top:1px solid var(--border); }
-.hidden { display:none !important; }
-@media(min-width:650px) {
-  .sports-grid { grid-template-columns:repeat(3,1fr); }
-  .event-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-@media(max-width:480px) {
-  nav { gap:5px; }
-  nav button { font-size:12px; padding:10px 4px; }
-}
+
 </style>
 </head>
 <body>
-
 <header>
-  <div class="header-inner"><div class="logo">FTLive</div></div>
-  <nav>
-    <button class="active" data-page="home">Accueil</button>
-    <button data-page="sports">Sports</button>
-    <button data-page="upcoming">Sport à venir</button>
-    <button data-page="favorites">♥ Favoris</button>
-  </nav>
+ <div class="header-inner">
+  <div class="header-actions">
+   <div class="logo">FTLive</div>
+   <button class="settings-button" type="button" aria-label="Ouvrir les paramètres" title="Paramètres" onclick="toggleSettings(true)">⚙</button>
+  </div>
+ </div>
+ <nav>
+  <button class="active" data-page="home">Accueil</button>
+  <button data-page="live">En direct</button>
+  <button data-page="upcoming">À venir</button>
+  <button data-page="sports">Sports</button>
+  <button data-page="favorites">♥ Favoris</button>
+ </nav>
 </header>
-
+<div id="settings-panel" class="settings-panel hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title" onclick="if(event.target===this)toggleSettings(false)">
+ <div class="settings-card">
+  <div class="settings-card-head"><h2 id="settings-title">⚙ Paramètres FTLive</h2><button class="settings-close" type="button" aria-label="Fermer" onclick="toggleSettings(false)">×</button></div>
+  <div class="settings-option">
+   <strong>Notifications des favoris</strong>
+   <p>Reçois une alerte lorsque l'un de tes matchs favoris commence. Les scores et buteurs nécessitent une source de résultats configurée.</p>
+   <button class="settings-action" type="button" onclick="enableFavoriteNotifications();toggleSettings(false)">Activer les notifications</button>
+   <button class="settings-action" type="button" onclick="disableFavoriteNotifications();toggleSettings(false)">Désactiver</button>
+  </div>
+  <div class="settings-option">
+   <strong>Favoris</strong>
+   <p>Tes matchs favoris sont enregistrés sur cet appareil et dans ce navigateur.</p>
+   <button class="settings-action" type="button" onclick="toggleSettings(false);showPage('favorites')">Gérer mes favoris</button>
+  </div>
+  <p class="settings-note">Les préférences de notifications dépendent aussi des autorisations de ton navigateur.</p>
+ </div>
+</div>
 <main>
-  <section id="home">
-    <h1 class="home-title">FTLive</h1>
-    <div id="home-events" class="event-list"></div>
-  </section>
-
-  <section id="sports" class="hidden">
-    <h1>Sports</h1>
-    <p class="muted">Choisis un sport pour découvrir son programme.</p>
-    <div class="sports-grid" id="sports-grid"></div>
-    <div id="sport-results" class="hidden">
-      <button class="back" onclick="backToSports()">← Tous les sports</button>
-      <h2 id="sport-title"></h2>
-      <div id="sport-events" class="event-list"></div>
-    </div>
-  </section>
-
-  <section id="upcoming" class="hidden">
-    <h1>Sport à venir</h1>
-    <p class="muted">Les prochaines rencontres programmées.</p>
-    <div id="upcoming-events" class="event-list"></div>
-  </section>
-
-  <section id="favorites" class="hidden">
-    <h1>♥ Mes favoris</h1>
-    <p class="muted">Tes événements enregistrés sur cet appareil.</p>
-    <div id="favorite-events" class="event-list"></div>
-  </section>
-
-  <section id="details" class="hidden">
-    <button class="back" onclick="goBack()">← Retour</button>
-    <div id="detail-content"></div>
-  </section>
+ <section id="home"><div id="home-content"></div></section>
+ <section id="live" class="hidden"><h1>🔴 En direct</h1><p class="muted">Les rencontres dont l'horaire de diffusion a commencé apparaissent en premier.</p><div id="live-events"></div></section>
+ <section id="upcoming" class="hidden"><h1>Matchs à venir</h1><p class="muted">Les prochaines rencontres avec leur compte à rebours.</p><div id="upcoming-events"></div></section>
+ <section id="sports" class="hidden"><h1>Sports</h1><p class="muted">Choisis un sport pour voir ses matchs en direct et à venir.</p><div class="sports-grid" id="sports-grid"></div><div id="sport-results" class="hidden"><button class="back" onclick="backToSports()">← Tous les sports</button><h2 id="sport-title"></h2><div id="sport-events"></div></div></section>
+ <section id="favorites" class="hidden"><h1>♥ Mes favoris</h1><p class="muted">Notifications de début de match, scores et buteurs uniquement pour tes favoris.</p><div class="detail" style="margin:14px 0;padding:16px"><p id="notification-status" class="muted">Les notifications sont désactivées.</p><button class="back" onclick="enableFavoriteNotifications()">🔔 Activer les notifications</button><button class="back" onclick="disableFavoriteNotifications()">Désactiver</button><p class="muted" style="font-size:12px">Autorise les notifications dans ton navigateur. Les alertes de score et de buteur nécessitent aussi une source de résultats en direct configurée.</p></div><div id="favorite-events"></div></section>
+ <section id="details" class="hidden"><button class="back" onclick="goBack()">← Retour</button><div id="detail-content"></div></section>
 </main>
-
-<footer>FTLive © 2026 · Programme sportif</footer>
-
+<footer>FTLive © 2026 · Sports en direct</footer>
 <script>
-const sports = [
-  {name:"Football",icon:"⚽"},
-  {name:"Rugby",icon:"🏉"},
-  {name:"Sports mécaniques",icon:"🏎️"}
+const sports=[{name:"Football",icon:"⚽"},{name:"Rugby",icon:"🏉"},{name:"Sports mécaniques",icon:"🏎️"}];
+
+// Ajoute ici uniquement des rencontres confirmées.
+// streamUrl doit être une adresse de lecteur intégrable officiellement autorisée.
+// Laisser streamUrl vide si aucun diffuseur ne fournit de lecteur intégrable.
+// Pour les scores/buteurs : configure ici une API de résultats en direct autorisée.
+ // Format attendu : { "matches":[{"id":"identifiant FTLive","status":"live","homeScore":1,"awayScore":0,
+ // "scorers":[{"name":"Nom du buteur","team":"Équipe","minute":"32'"}]}] }
+ // Laisser vide tant qu'aucun fournisseur/API fiable n'est configuré.
+const LIVE_DATA_ENDPOINT="";
+const events=[
+ {id:"japan-france-7s-w-svns-cape-town-2026",sport:"Rugby",name:"Japon 7s F - France 7s F",competition:"SVNS South Africa Women · Cape Town · Poule B",date:"2026-12-05T09:52:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:""},
+ {id:"france-canada-7s-w-svns-cape-town-2026",sport:"Rugby",name:"France 7s F - Canada 7s F",competition:"SVNS South Africa Women · Cape Town · Poule B",date:"2026-12-05T12:51:00+01:00",languages:["À confirmer"],officialUrl:"https://www.svns.com/en/match/38cc65f0-75d6-45ed-9883-0d938ff7df83",streamUrl:""},
+ {id:"france-usa-7s-svns-cape-town-2026",sport:"Rugby",name:"France 7s - USA 7s",competition:"SVNS South Africa · Cape Town · Poule A",date:"2026-12-05T11:08:00+01:00",languages:["À confirmer"],officialUrl:"https://supersport.com/rugby/match/5c3eae78-dcfe-4bf6-9491-ec8833f83c7e",streamUrl:""},
+ {id:"fiji-france-7s-svns-cape-town-2026",sport:"Rugby",name:"Fidji 7s - France 7s",competition:"SVNS South Africa · Cape Town · Poule A",date:"2026-12-05T12:51:00+01:00",languages:["À confirmer"],officialUrl:"https://supersport.com/rugby/match/4fbdab81-495d-482d-89ee-63babb2d7456",streamUrl:""},
+ {id:"france-nouvelle-zelande-7s-svns-cape-town-2026",sport:"Rugby",name:"France 7s - Nouvelle-Zélande 7s",competition:"SVNS South Africa · Cape Town · Poule A",date:"2026-12-05T17:32:00+01:00",languages:["À confirmer"],officialUrl:"https://supersport.com/rugby/match/ce9dccf5-1c6f-4b8e-bec8-2f132c132667",streamUrl:""},
+
+ {id:"emmen-utrecht-knvb-2026",sport:"Football",name:"FC Emmen - FC Utrecht",competition:"Eurojackpot KNVB Beker · 2e tour",date:"2026-12-03T18:45:00+01:00",languages:["Néerlandais"],officialUrl:"https://www.fcutrecht.nl/nieuws/2026/november/fc-emmen-fc-utrecht-op-donderdag-3-december/",streamUrl:""},
+ {id:"juventus-sassuolo-coppa-italia-2026",sport:"Football",name:"Juventus Turin - US Sassuolo Calcio",competition:"Coppa Italia · Huitièmes de finale",date:"2026-12-03T21:00:00+01:00",languages:["Italien","Français","English"],officialUrl:"https://www.juventus.com/it/news/articoli/coppa-italia-dove-vedere-juventus-sassuolo",streamUrl:""},
+ {id:"france-germany-u23-women-2026",sport:"Football",name:"France (W) U23 - Germany (W) U23",competition:"Amical International · Féminin U23",date:"2026-12-04T14:00:00+01:00",languages:["Français","Allemand"],officialUrl:"",streamUrl:""},
+ {id:"serbia-france-u17-world-cup-2026",sport:"Football",name:"Serbia U17 - France U17",competition:"Coupe du Monde U17 · Huitièmes de finale",date:"2026-12-04T16:00:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:""},
+ {id:"dijon-sochaux-ligue2-2026",sport:"Football",name:"Dijon FCO - FC Sochaux-Montbéliard",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.fcsochaux.fr/match/dijon-vs-sochaux",streamUrl:""},
+ {id:"clermont-metz-ligue2-2026",sport:"Football",name:"Clermont Foot 63 - FC Metz",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.clermontfoot.com/cf63-fcm-retrouvailles-et-ambition",streamUrl:""},
+ {id:"montpellier-nantes-ligue2-2026",sport:"Football",name:"Montpellier Hérault SC - FC Nantes",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.lfp.fr/article/montpellier-herault-sc-fc-nantes-avance-au-vendredi-4-decembre-a-20-h00",streamUrl:""},
+ {id:"ligue1-toulouse-psg-2026",sport:"Football",name:"Toulouse FC - Paris Saint-Germain",competition:"Ligue 1 McDonald's · 13e journée",date:"2026-12-04T20:45:00+01:00",languages:["Français"],officialUrl:"https://ligue1.com/fr/articles/l1_article_6159-ou-et-quand-regarder-toulouse-psg-j13-l1-2627",streamUrl:""}
 ];
 
-// Les événements et horaires ci-dessous sont saisis manuellement.
-// Vérifie les dates et horaires avant publication.
-const events = [
-  {
-    id:"emmen-utrecht-knvb-2026",
-    sport:"Football",
-    name:"FC Emmen - FC Utrecht",
-    competition:"Eurojackpot KNVB Beker · 2e tour",
-    date:"2026-12-03T18:45:00+01:00",
-    languages:["Néerlandais"],
-    officialUrl:"https://www.fcutrecht.nl/nieuws/2026/november/fc-emmen-fc-utrecht-op-donderdag-3-december/",
-    demo:false
-  },
-  {
-    id:"juventus-sassuolo-coppa-italia-2026",
-    sport:"Football",
-    name:"Juventus Turin - US Sassuolo Calcio",
-    competition:"Coppa Italia · Huitièmes de finale",
-    date:"2026-12-03T21:00:00+01:00",
-    languages:["Italien"],
-    officialUrl:"https://www.juventus.com/it/news/articoli/coppa-italia-dove-vedere-juventus-sassuolo",
-    demo:false
-  },
-  {
-    id:"ligue1-toulouse-psg-2026",
-    sport:"Football",
-    name:"Toulouse FC - Paris Saint-Germain",
-    competition:"Ligue 1 McDonald's - 13e journée",
-    date:"2026-12-04T20:45:00+01:00",
-    languages:["Français"],
-    officialUrl:"https://ligue1.com/fr/articles/l1_article_6159-ou-et-quand-regarder-toulouse-psg-j13-l1-2627",
-    demo:false
-  },
-  {
-    id:"demo-rugby",
-    sport:"Rugby",
-    name:"Match de rugby à venir",
-    competition:"Prochaine rencontre",
-    date:"2026-12-05T18:00:00+01:00",
-    languages:["Français"],
-    demo:true
-  },
-  {
-    id:"demo-motor",
-    sport:"Sports mécaniques",
-    name:"F1 GP Abu Dhabi F1",
-    competition:"Grand Prix de Formule 1",
-    date:"2026-12-06T15:00:00+01:00",
-    languages:["Français"],
-    demo:true
+let currentPage="home",previousPage="home",selectedSport=null;
+function loadFavorites(){try{const v=JSON.parse(localStorage.getItem("ftlive-favorites")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
+let favorites=loadFavorites();
+let liveFeedCache={};
+let notificationEnabled=localStorage.getItem("ftlive-notifications")==="on";
+let notifiedStarts=loadNotificationSet("ftlive-notified-starts");
+let notifiedGoals=loadNotificationSet("ftlive-notified-goals");
+function loadNotificationSet(key){try{return new Set(JSON.parse(localStorage.getItem(key)||"[]"))}catch(e){return new Set()}}
+function saveNotificationSet(key,set){try{localStorage.setItem(key,JSON.stringify([...set]))}catch(e){}}
+function saveFavorites(){try{localStorage.setItem("ftlive-favorites",JSON.stringify(favorites))}catch(e){alert("Impossible de sauvegarder les favoris sur cet appareil.")}}
+function isFavorite(id){return favorites.includes(id)}
+function toggleFavorite(id){favorites=isFavorite(id)?favorites.filter(x=>x!==id):[...favorites,id];saveFavorites();renderAll()}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function startTime(e){return new Date(e.date).getTime()}
+function endTime(e){return startTime(e)+3*60*60*1000}
+function status(e){const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé (estimé)"}
+function liveEvents(){return events.filter(e=>Date.now()>=startTime(e)&&Date.now()<=endTime(e)).sort((a,b)=>startTime(a)-startTime(b))}
+function upcomingEvents(){return events.filter(e=>startTime(e)>Date.now()).sort((a,b)=>startTime(a)-startTime(b))}
+function fmtDate(d){return new Date(d).toLocaleString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"})}
+function countdown(d){let ms=Math.max(0,new Date(d).getTime()-Date.now());let days=Math.floor(ms/86400000);ms%=86400000;let h=Math.floor(ms/3600000);ms%=3600000;let m=Math.floor(ms/60000);let s=Math.floor(ms%60000/1000);return (days?days+" j ":"")+String(h).padStart(2,"0")+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s"}
+function grouped(list){const map=new Map();list.forEach(e=>{const key=e.competition||"Autres rencontres";if(!map.has(key))map.set(key,[]);map.get(key).push(e)});return [...map.entries()]}
+function card(e){const live=status(e).startsWith("En direct");return `<article class="event-card" onclick="openDetails('${esc(e.id)}')"><div class="event-top"><span class="tag">${esc(e.sport)}</span><span class="tag ${live?"live":"upcoming"}">${live?"● EN DIRECT":"À VENIR"}</span></div><h3>${esc(e.name)}</h3><p class="muted">${esc(e.competition)}</p>${live?'<p class="tag live">Diffusion en cours selon l’horaire programmé</p>':`<p>📅 ${fmtDate(e.date)}</p><p class="countdown" data-countdown="${esc(e.id)}">${countdown(e.date)}</p>`}<div class="event-top"><span class="tag">🌐 ${e.languages.length} langue(s) indiquée(s)</span><button class="heart ${isFavorite(e.id)?"saved":""}" aria-label="Favori" onclick="event.stopPropagation();toggleFavorite('${esc(e.id)}')">${isFavorite(e.id)?"♥":"♡"}</button></div><p class="muted">Ouvrir la fiche →</p></article>`}
+function groupsHTML(list){if(!list.length)return '<div class="empty">Aucun match programmé pour le moment.</div>';return grouped(list).map(([name,items])=>`<div class="competition-group"><h3 class="competition-title">${esc(name)}</h3><div class="event-list">${items.map(card).join("")}</div></div>`).join("")}
+function renderHome(){
+ const live=liveEvents(),up=upcomingEvents(),favCount=events.filter(e=>isFavorite(e.id)).length;
+ const stats=`<div class="home-stats">
+  <div class="home-stat live-stat"><strong>${live.length}</strong><span>EN DIRECT</span></div>
+  <div class="home-stat"><strong>${up.length}</strong><span>À VENIR</span></div>
+  <div class="home-stat"><strong>${favCount}</strong><span>FAVORIS</span></div>
+ </div>`;
+ const intro=`<div class="home-dashboard">
+  <div class="home-kicker">FTLIVE · PROGRAMME SPORTIF</div>
+  <h1 class="home-heading">Le sport, simplement.</h1>
+  <p class="home-subtitle">Retrouve les rencontres en cours et les prochains rendez-vous, classés par compétition pour aller directement à l’essentiel.</p>
+  ${stats}
+ </div>`;
+ const liveBlock=live.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark live-mark"></span>En direct</h2><p class="home-section-note">Rencontres dont l’horaire de début est atteint</p></div></div>${groupsHTML(live)}</section>`:"";
+ const upcomingBlock=up.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark"></span>Prochaines rencontres</h2><p class="home-section-note">Les événements à venir, regroupés par compétition</p></div></div>${groupsHTML(up)}</section>`:"";
+ document.getElementById("home-content").innerHTML=intro+liveBlock+upcomingBlock+(!live.length&&!up.length?'<div class="empty">Aucune rencontre programmée pour le moment.</div>':"");
+}
+function renderLive(){document.getElementById("live-events").innerHTML=groupsHTML(liveEvents())}
+function renderUpcoming(){document.getElementById("upcoming-events").innerHTML=groupsHTML(upcomingEvents())}
+function renderSports(){document.getElementById("sports-grid").innerHTML=sports.map(s=>`<button class="sport-card" onclick="selectSport('${esc(s.name)}')"><span class="sport-icon">${s.icon}</span><strong>${esc(s.name)}</strong></button>`).join("")}
+function selectSport(name){selectedSport=name;document.getElementById("sports-grid").classList.add("hidden");document.getElementById("sport-results").classList.remove("hidden");document.getElementById("sport-title").textContent=name;const list=events.filter(e=>e.sport===name&&(status(e)!=="Terminé (estimé)"));document.getElementById("sport-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")])}
+function backToSports(){document.getElementById("sports-grid").classList.remove("hidden");document.getElementById("sport-results").classList.add("hidden")}
+function renderFavorites(){const list=events.filter(e=>isFavorite(e.id)&&status(e)!=="Terminé (estimé)");document.getElementById("favorite-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")]);const s=document.getElementById("notification-status");if(s)s.textContent=notificationEnabled?(("Notifications activées. ")+(LIVE_DATA_ENDPOINT?"Suivi des scores actif.":"Les alertes de score/buteur attendent la configuration d'une API de résultats en direct.")):"Les notifications sont désactivées."}
+function playerHTML(e){if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`}
+function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}</div>`}
+
+async function enableFavoriteNotifications(){
+ if(!("Notification" in window)){alert("Ce navigateur ne prend pas en charge les notifications.");return}
+ if(!window.isSecureContext){alert("Les notifications nécessitent un site sécurisé HTTPS (GitHub Pages convient).");return}
+ const permission=await Notification.requestPermission();
+ if(permission!=="granted"){alert("Autorise les notifications dans les réglages du navigateur pour recevoir les alertes.");return}
+ notificationEnabled=true;localStorage.setItem("ftlive-notifications","on");renderFavorites();
+ new Notification("FTLive",{body:"Notifications activées pour tes matchs favoris."});
+}
+function disableFavoriteNotifications(){notificationEnabled=false;localStorage.setItem("ftlive-notifications","off");renderFavorites()}
+function sendFavoriteNotification(title,body,id,tag){
+ if(!notificationEnabled||!("Notification" in window)||Notification.permission!=="granted")return;
+ const n=new Notification(title,{body,tag});n.onclick=()=>{window.focus();openDetails(id);n.close()};
+}
+async function checkFavoriteLiveUpdates(){
+ if(!notificationEnabled||!favorites.length||!LIVE_DATA_ENDPOINT)return;
+ try{
+  const response=await fetch(LIVE_DATA_ENDPOINT,{cache:"no-store"});
+  if(!response.ok)throw new Error("Flux indisponible");
+  const payload=await response.json();
+  const matches=Array.isArray(payload.matches)?payload.matches:[];
+  for(const match of matches){
+   if(!favorites.includes(match.id))continue;
+   const event=events.find(e=>e.id===match.id);if(!event)continue;
+   const prior=liveFeedCache[match.id]||{};
+   if(match.status==="live"&&prior.status!=="live"&&!notifiedStarts.has(match.id)){
+    sendFavoriteNotification("🔴 La diffusion commence",event.name+" est signalé en direct.",match.id,"start-"+match.id);
+    notifiedStarts.add(match.id);saveNotificationSet("ftlive-notified-starts",notifiedStarts);
+   }
+   const score=String(match.homeScore??"-")+"-"+String(match.awayScore??"-");
+   if(match.status==="live"&&prior.score!==undefined&&prior.score!==score){
+    const scorers=Array.isArray(match.scorers)?match.scorers:[];
+    const newScorers=scorers.filter(x=>x&&x.name&&!((prior.scorers||[]).some(y=>y.name===x.name&&y.minute===x.minute)));
+    const detail=newScorers.length?newScorers.map(x=>(x.name+" ("+(x.team||"équipe")+(x.minute?", "+x.minute:"")+")")).join(", "):"Buteur non communiqué par le flux.";
+    const goalKey=match.id+"|"+score+"|"+detail;
+    if(!notifiedGoals.has(goalKey)){
+     sendFavoriteNotification("⚽ "+event.name+" · "+score,detail,match.id,"score-"+match.id);
+     notifiedGoals.add(goalKey);saveNotificationSet("ftlive-notified-goals",notifiedGoals);
+    }
+   }
+   liveFeedCache[match.id]={status:match.status,score,scorers:Array.isArray(match.scorers)?match.scorers:[]};
   }
-];
-
-let currentPage = "home";
-let previousPage = "home";
-
-function loadFavorites() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("ftlive-favorites") || "[]");
-    return Array.isArray(saved) ? saved : [];
-  } catch(error) {
-    return [];
-  }
-}
-let favorites = loadFavorites();
-
-function saveFavorites() {
-  try {
-    localStorage.setItem("ftlive-favorites", JSON.stringify(favorites));
-  } catch(error) {
-    alert("Impossible de sauvegarder les favoris sur cet appareil.");
-  }
+ }catch(err){console.warn("FTLive : vérification des scores impossible",err)}
 }
 
-function isFavorite(id) {
-  return favorites.includes(id);
-}
-
-function toggleFavorite(id) {
-  favorites = isFavorite(id)
-    ? favorites.filter(item => item !== id)
-    : [...favorites, id];
-  saveFavorites();
-  renderAll();
-}
-
-function formatDate(date) {
-  return new Date(date).toLocaleString("fr-FR", {
-    weekday:"long", day:"2-digit", month:"long", year:"numeric",
-    hour:"2-digit", minute:"2-digit", timeZone:"Europe/Paris"
-  });
-}
-
-function getStatus(event) {
-  const now = Date.now();
-  const start = new Date(event.date).getTime();
-  const end = start + 3 * 60 * 60 * 1000;
-  if(now < start) return "À venir";
-  if(now <= end) return "En cours (estimé)";
-  return "Terminé (estimé)";
-}
-
-// Affiche les événements futurs et ceux commencés depuis moins de trois heures.
-// Le statut "estimé" ne confirme pas qu'une rencontre est réellement en cours.
-function futureEvents() {
-  const now = Date.now();
-  return events
-    .filter(item => new Date(item.date).getTime() + 3 * 60 * 60 * 1000 >= now)
-    .sort((a,b) => new Date(a.date) - new Date(b.date));
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
-  }[char]));
-}
-
-function eventCard(item) {
-  const favorite = isFavorite(item.id);
-  return `
-    <article class="event-card" onclick="openDetails('${item.id}')">
-      <div class="event-top">
-        <span class="tag">${escapeHTML(item.sport)}</span>
-        <span class="tag">${escapeHTML(getStatus(item))}</span>
-      </div>
-      <h3>${escapeHTML(item.name)}</h3>
-      <p class="muted">${escapeHTML(item.competition)}</p>
-      <p>📅 ${formatDate(item.date)}</p>
-      <div class="event-top">
-        <span class="tag">🌐 ${item.languages.length} langue(s)</span>
-        <button class="heart ${favorite ? "saved" : ""}"
-          aria-label="Ajouter ou retirer des favoris"
-          onclick="event.stopPropagation();toggleFavorite('${item.id}')">
-          ${favorite ? "♥" : "♡"}
-        </button>
-      </div>
-      ${item.demo ? '<p><span class="tag">Événement exemple</span></p>' : ''}
-      <p class="muted">Voir les détails →</p>
-    </article>`;
-}
-
-function renderHome() {
-  const order = ["Football","Rugby","Sports mécaniques"];
-  const list = order.map(name => futureEvents().find(item => item.sport === name)).filter(Boolean);
-  document.getElementById("home-events").innerHTML = list.length
-    ? list.map(eventCard).join("")
-    : '<div class="empty">Aucune diffusion programmée pour le moment.</div>';
-}
-
-function renderUpcoming() {
-  const list = futureEvents();
-  document.getElementById("upcoming-events").innerHTML = list.length
-    ? list.map(eventCard).join("")
-    : '<div class="empty">Aucun événement à venir.</div>';
-}
-
-function renderSports() {
-  document.getElementById("sports-grid").innerHTML = sports.map(item => `
-    <button class="sport-card" onclick="selectSport('${item.name}')">
-      <span class="sport-icon">${item.icon}</span>
-      <strong>${item.name}</strong>
-    </button>
-  `).join("");
-}
-
-function selectSport(name) {
-  document.getElementById("sports-grid").classList.add("hidden");
-  document.getElementById("sport-results").classList.remove("hidden");
-  document.getElementById("sport-title").textContent = name;
-  const list = futureEvents().filter(item => item.sport === name);
-  document.getElementById("sport-events").innerHTML = list.length
-    ? list.map(eventCard).join("")
-    : '<div class="empty">Aucun événement programmé pour ce sport.</div>';
-}
-
-function backToSports() {
-  document.getElementById("sports-grid").classList.remove("hidden");
-  document.getElementById("sport-results").classList.add("hidden");
-}
-
-function renderFavorites() {
-  const list = events.filter(item => isFavorite(item.id));
-  document.getElementById("favorite-events").innerHTML = list.length
-    ? list.map(eventCard).join("")
-    : '<div class="empty">♡<br><br>Tu n’as pas encore de favoris.<br>Ajoute des événements avec le cœur.</div>';
-}
-
-function openDetails(id) {
-  const item = events.find(event => event.id === id);
-  if(!item) return;
-
-  previousPage = currentPage;
-  document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
-  document.getElementById("details").classList.remove("hidden");
-  currentPage = "details";
-
-  const languageHTML = item.languages.map(language => `
-    <div class="language">
-      <span>${escapeHTML(language)}</span>
-      <span class="tag">Langue annoncée</span>
-    </div>
-  `).join("");
-
-  document.getElementById("detail-content").innerHTML = `
-    <div class="detail">
-      <span class="tag">${escapeHTML(item.sport)}</span>
-      <h1>${escapeHTML(item.name)}</h1>
-      <p class="muted">${escapeHTML(item.competition)}</p>
-
-      ${item.officialUrl ? `
-        <a class="official-link" href="${item.officialUrl}" target="_blank" rel="noopener noreferrer">
-          Informations officielles sur le match ↗
-        </a>
-      ` : ""}
-
-      <p class="muted">Aucune vidéo n’est intégrée à cette fiche. Consulte les informations officielles du match pour connaître les modalités de diffusion.</p>
-
-      <div class="detail-row">
-        <strong>📅 Date et heure</strong>
-        <p>${formatDate(item.date)}</p>
-      </div>
-      <div class="detail-row">
-        <strong>⏱️ Statut</strong>
-        <p>${getStatus(item)}</p>
-      </div>
-      <div class="detail-row">
-        <strong>♥ Favoris</strong>
-        <p><button class="back" onclick="toggleFavorite('${item.id}');openDetails('${item.id}')">
-          ${isFavorite(item.id) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}
-        </button></p>
-      </div>
-      <h2>🌍 Langues</h2>
-      <div class="language-list">${languageHTML}</div>
-      ${item.demo ? '<p><span class="tag">Événement exemple à remplacer par une rencontre confirmée</span></p>' : ''}
-    </div>
-  `;
-}
-
-function showPage(page) {
-  currentPage = page;
-  document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
-  document.getElementById(page).classList.remove("hidden");
-
-  document.querySelectorAll("nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
-
-  if(page === "sports") backToSports();
-  renderAll();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function goBack() {
-  showPage(previousPage);
-}
-
-function renderAll() {
-  renderHome();
-  renderSports();
-  renderFavorites();
-  renderUpcoming();
-}
-
-document.querySelectorAll("nav button").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
-});
-
+function toggleSettings(open){document.getElementById("settings-panel").classList.toggle("hidden",!open)}
+function showPage(page){currentPage=page;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(page).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="sports")backToSports();renderAll();window.scrollTo({top:0,behavior:"smooth"})}
+function goBack(){showPage(previousPage)}
+function renderAll(){renderHome();renderLive();renderUpcoming();renderSports();renderFavorites()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 renderAll();
-setInterval(renderAll,30000);
+checkFavoriteLiveUpdates();
+setInterval(()=>{renderAll();},1000);
+setInterval(checkFavoriteLiveUpdates,30000);
 </script>
 </body>
 </html>
