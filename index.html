@@ -1,3 +1,74 @@
+pour diffuser il faudrais un espace ou les admins qui ont le mot de passe pour diffuser et enleve le truc de creer une diffusion publiquement garde le pour un espace d'admin avec un mot de passe
+Réfléchi pendant 13s
+
+Oui ! 🔐 On va réserver toute la création et la gestion des diffusions à un espace Administrateur protégé par mot de passe.
+
+Voici les changements prévus :
+Côté visiteurs
+
+    Suppression du bouton « Créer une diffusion ».
+
+    Aucun accès aux commandes de diffusion.
+
+    Les visiteurs peuvent uniquement consulter les programmes et regarder les directs disponibles.
+
+Côté administrateurs
+
+    Un bouton discret « Administration ».
+
+    Connexion avec mot de passe.
+
+    Création d'une diffusion avec son titre personnalisé.
+
+    Choix de la source depuis un PC ou un téléphone.
+
+    Démarrage, arrêt et gestion des directs.
+
+Un point important : comme FTLive est hébergé sur GitHub Pages, un mot de passe écrit directement dans le fichier HTML pourrait être retrouvé. Pour protéger réellement l'accès, je recommande une authentification Firebase.
+
+Est-ce que tu as déjà un projet Firebase pour FTLive, ou faut-il prévoir sa configuration également ?
+Pub
+nn pas besoin de securiter car c moi qui va donner le mot de passe pour avoir acces au diffuseur donc tant que je donne pas le mot de passe personne peut entrer
+Réfléchi pendant 10s
+
+D'accord, je comprends 👍 On va faire simple : tu choisis un mot de passe et tu le communiques uniquement aux personnes autorisées à diffuser.
+
+Je vais donc modifier FTLive comme ceci :
+
+    Pour les visiteurs : aucun bouton de création de diffusion.
+
+    Pour les administrateurs : un bouton « Administration » avec demande de mot de passe.
+
+    Après connexion : accès à la création, au titre des diffusions, au lien source et aux commandes démarrer/arrêter.
+
+    Déconnexion : fermeture de l'espace diffuseur.
+
+Petite précision : le mot de passe intégré directement au fichier HTML pourra être retrouvé par quelqu'un qui sait inspecter le code. Cela fera un verrou d'accès simple, pas une sécurité forte.
+
+Quel mot de passe souhaites-tu utiliser pour l'espace administrateur ? Évite un mot de passe que tu utilises déjà ailleurs.
+Pub
+pour le coin espace diffuseur tu met un message en disant que la diffusion est en attendent de programme
+Réfléchi pendant 24s
+
+Bien sûr ! 😊 J'ai ajouté un message visible dans l'espace diffuseur lorsque personne n'a encore lancé de direct :
+
+Espace diffuseur
+EN ATTENTE DE PROGRAMME
+
+Diffusion en attente de programme
+
+Aucun direct prévu pour le moment.
+
+Voici la version mise à jour :
+
+    Télécharger FTLive au format HTML⁠
+
+    Télécharger la version TXT⁠
+
+Tu peux remplacer ton ancien index.html sur GitHub par ce fichier. ⚽
+FTLive-espace-diffuseur-attente-programme.htmlHTML
+FTLive-espace-diffuseur-attente-programme.txtDocument
+Pub
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -196,6 +267,45 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
  .home-section .event-card{padding:13px 14px}
 }
 
+
+/* Interface professionnelle : espace diffuseur et accueil mieux structurés */
+.home-dashboard{padding:21px 23px;margin-bottom:20px;border-radius:15px;background:linear-gradient(112deg,#172b43,#142236 62%,#202c42)}
+.home-dashboard:after{font-size:48px;right:24px;top:17px}
+.home-heading{font-size:clamp(23px,3vw,30px);max-width:760px}
+.home-subtitle{font-size:12.5px;max-width:650px}
+.home-stats{max-width:440px;margin-top:15px}
+.home-stat{padding:8px 11px}
+.home-quicklinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.home-quicklinks button{border:1px solid #3b506b;background:#20344c;color:#eaf2fc;border-radius:8px;padding:8px 11px;font:600 11px Arial;cursor:pointer}
+.home-quicklinks button:hover{border-color:#83a6ce;background:#29425f}
+.diffuser-section{margin-top:22px}
+.diffuser-mark{background:#24c58a}
+.diffuser-panel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;padding:18px;border:1px solid #2c435d;border-radius:13px;background:linear-gradient(135deg,#142438,#101b2a)}
+.diffuser-eyebrow{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#80b9e8}
+.diffuser-copy h3{font-size:19px;margin:7px 0 6px}
+.diffuser-copy p{font-size:11px;line-height:1.55;color:#9eacc0;margin:0}
+.diffuser-status{margin-top:14px;padding:9px 10px;border-radius:8px;background:#0d1928;border:1px solid #293d54;color:#b9c9dc;font-size:11px}
+.diffuser-form{display:grid;gap:6px;align-content:start}
+.diffuser-form label{font-size:10px;font-weight:700;color:#b9c9dc;margin-top:2px}
+.diffuser-form input{width:100%;min-width:0;border:1px solid #3a506b;background:#0c1725;color:#f5f8fc;border-radius:8px;padding:10px 11px;font:12px Arial;outline:none}
+.diffuser-form input:focus{border-color:#78a9dc;box-shadow:0 0 0 2px #78a9dc22}
+.diffuser-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.diffuser-actions button{border-radius:8px;padding:9px 12px;font-size:11px;font-weight:800;cursor:pointer}
+.diffuser-primary{background:#1b9b70;border:1px solid #27b987;color:white}
+.diffuser-stop{background:#34212a;border:1px solid #70404b;color:#ffb1bd}
+.diffuser-hint{font-size:10px;color:#8092a9;line-height:1.45;margin:3px 0 0}
+.active-stream-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:11px 13px;border:1px solid #345342;border-radius:10px;background:#10251f}
+.active-stream-card strong{font-size:12px}.active-stream-card p{font-size:10px;margin:3px 0 0}.active-stream-card a{font-size:11px;color:#9ce3c6;text-decoration:none}
+.home-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.home-tools-grid button{display:grid;gap:5px;text-align:left;padding:13px;border:1px solid #2a3e56;border-radius:11px;background:#142236;color:#edf4fc;cursor:pointer}
+.home-tools-grid button:hover{border-color:#668bb6;transform:translateY(-1px)}
+.home-tools-grid button span{font-size:18px}.home-tools-grid strong{font-size:11px}.home-tools-grid small{font-size:10px;color:#91a4bc}
+body.ftlive-light .diffuser-panel{background:#fff;border-color:#d0dbe8}
+body.ftlive-light .diffuser-copy p,body.ftlive-light .diffuser-form label,body.ftlive-light .diffuser-hint{color:#58677c}
+body.ftlive-light .diffuser-status,body.ftlive-light .diffuser-form input{background:#f2f6fb;color:#172235;border-color:#c5d2e1}
+body.ftlive-light .home-quicklinks button,body.ftlive-light .home-tools-grid button{background:#f5f8fc;color:#24354a;border-color:#d0dbe8}
+@media(max-width:680px){.diffuser-panel{grid-template-columns:1fr;gap:13px;padding:14px}.home-tools-grid{grid-template-columns:1fr}.home-dashboard{padding:17px 15px}.home-dashboard:after{font-size:34px;right:12px}.home-heading{max-width:82%}.active-stream-card{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -224,8 +334,10 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
    <button class="settings-action" type="button" onclick="disableFavoriteNotifications();toggleSettings(false)">Désactiver</button>
   </div>
   <div class="settings-option">
-   <strong>🔴 Ma diffusion — Toulouse FC / PSG</strong>
-   <p>Choisis un mode (lien HTTPS, Discord ou autre plateforme), colle l’adresse HTTPS puis démarre ou arrête la diffusion. FTLive accepte les liens HTTPS, mais l’affichage intégré dépend des règles du site source.</p>
+   <strong>🔴 Espace diffuseur</strong>
+   <p>Donne un titre à ta diffusion, ajoute une source autorisée puis démarre ou arrête le direct. L’intégration dépend des possibilités techniques et des règles du diffuseur.</p>
+   <label for="owner-stream-title">Nom de la diffusion</label>
+   <input id="owner-stream-title" type="text" maxlength="90" placeholder="Ex. : Aubagne – Orléans" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
    <strong>Mode de diffusion</strong>
    <div class="owner-stream-tabs" role="tablist" aria-label="Plateformes de diffusion">
     <button type="button" class="owner-stream-tab active" role="tab" aria-selected="true" data-mode="discord" onclick="setOwnerStreamMode('discord')">Discord</button>
@@ -283,8 +395,8 @@ footer{border-color:rgba(126,153,187,.18);color:#8292a8}
 </div>
 <main>
  <section id="home"><div id="home-content"></div></section>
- <section id="live" class="hidden"><h1>🔴 En direct</h1><p class="muted">Les rencontres dont l'horaire de diffusion a commencé apparaissent en premier.</p><div id="live-events"></div></section>
- <section id="upcoming" class="hidden"><h1>Matchs à venir</h1><p class="muted">Les prochaines rencontres avec leur compte à rebours.</p><div id="upcoming-events"></div></section>
+ <section id="live" class="hidden"><h1>🔴 En direct</h1><p class="muted">Les matchs apparaissent automatiquement selon leur statut et disparaissent lorsqu'ils sont terminés.</p><div id="live-events"></div></section>
+ <section id="upcoming" class="hidden"><h1>Matchs à venir</h1><p class="muted">Calendrier des prochaines rencontres de Ligue 1, chargé sur plusieurs mois et actualisé automatiquement. Horaires de Paris.</p><div id="upcoming-events"></div><p class="muted" style="font-size:12px">Calendrier Ligue 1 : données ESPN, actualisées périodiquement. Les horaires peuvent être modifiés par l’organisateur.</p></section>
  <section id="sports" class="hidden"><h1>Sports</h1><p class="muted">Choisis un sport pour voir ses matchs en direct et à venir.</p><div class="sports-grid" id="sports-grid"></div><div id="sport-results" class="hidden"><button class="back" onclick="backToSports()">← Tous les sports</button><h2 id="sport-title"></h2><div id="sport-events"></div></div></section>
  <section id="favorites" class="hidden"><h1>♥ Mes favoris</h1><p class="muted">Notifications de début de match, scores et buteurs uniquement pour tes favoris.</p><div class="detail" style="margin:14px 0;padding:16px"><p id="notification-status" class="muted">Les notifications sont désactivées.</p><button class="back" onclick="enableFavoriteNotifications()">🔔 Activer les notifications</button><button class="back" onclick="disableFavoriteNotifications()">Désactiver</button><p class="muted" style="font-size:12px">Autorise les notifications dans ton navigateur. Les alertes de score et de buteur nécessitent aussi une source de résultats en direct configurée.</p></div><div id="favorite-events"></div></section>
  <section id="details" class="hidden"><button class="back" onclick="goBack()">← Retour</button><div id="detail-content"></div></section>
@@ -301,7 +413,7 @@ const sports=[{name:"Football",icon:"⚽"},{name:"Rugby",icon:"🏉"},{name:"Spo
  // "scorers":[{"name":"Nom du buteur","team":"Équipe","minute":"32'"}]}] }
  // Laisser vide tant qu'aucun fournisseur/API fiable n'est configuré.
 const LIVE_DATA_ENDPOINT="";
-const events=[
+let events=[
  {id:"japan-france-7s-w-svns-cape-town-2026",sport:"Rugby",name:"Japon 7s F - France 7s F",competition:"SVNS South Africa Women · Cape Town · Poule B",date:"2026-12-05T09:52:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:""},
  {id:"france-canada-7s-w-svns-cape-town-2026",sport:"Rugby",name:"France 7s F - Canada 7s F",competition:"SVNS South Africa Women · Cape Town · Poule B",date:"2026-12-05T12:51:00+01:00",languages:["À confirmer"],officialUrl:"https://www.svns.com/en/match/38cc65f0-75d6-45ed-9883-0d938ff7df83",streamUrl:""},
  {id:"france-usa-7s-svns-cape-town-2026",sport:"Rugby",name:"France 7s - USA 7s",competition:"SVNS South Africa · Cape Town · Poule A",date:"2026-12-05T11:08:00+01:00",languages:["À confirmer"],officialUrl:"https://supersport.com/rugby/match/5c3eae78-dcfe-4bf6-9491-ec8833f83c7e",streamUrl:""},
@@ -315,8 +427,55 @@ const events=[
  {id:"dijon-sochaux-ligue2-2026",sport:"Football",name:"Dijon FCO - FC Sochaux-Montbéliard",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.fcsochaux.fr/match/dijon-vs-sochaux",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-2-4421425/dijon-vs-sochaux.html?icg=RlI",streamUrl:""},
  {id:"clermont-metz-ligue2-2026",sport:"Football",name:"Clermont Foot 63 - FC Metz",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.clermontfoot.com/cf63-fcm-retrouvailles-et-ambition",streamUrl:""},
  {id:"montpellier-nantes-ligue2-2026",sport:"Football",name:"Montpellier Hérault SC - FC Nantes",competition:"Ligue 2 BKT · 14e journée",date:"2026-12-04T20:00:00+01:00",languages:["Français"],officialUrl:"https://www.lfp.fr/article/montpellier-herault-sc-fc-nantes-avance-au-vendredi-4-decembre-a-20-h00",streamUrl:""},
- {id:"ligue1-toulouse-psg-2026",sport:"Football",name:"Toulouse FC - Paris Saint-Germain",competition:"Ligue 1 McDonald's · 13e journée",date:"2026-12-04T20:45:00+01:00",languages:["Français"],officialUrl:"https://ligue1.com/fr/articles/l1_article_6159-ou-et-quand-regarder-toulouse-psg-j13-l1-2627",streamUrl:""}
+ {id:"ligue1-toulouse-psg-2026",sport:"Football",name:"Toulouse FC - Paris Saint-Germain",competition:"Ligue 1 McDonald's · 13e journée",date:"2026-12-04T20:45:00+01:00",languages:["Français"],officialUrl:"https://ligue1.com/fr/articles/l1_article_6159-ou-et-quand-regarder-toulouse-psg-j13-l1-2627",streamUrl:""},
+ {id:"usl-dunkerque-red-star-l2-2026-12-05",sport:"Football",name:"USL Dunkerque - Red Star FC",competition:"Championnat de France · Ligue 2 BKT",date:"2026-12-05T14:00:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:"",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-2-4421426/usl-dunkerque-vs-red-star-fc-93.html?icg=RlI"},
+ {id:"fc-rouen-la-roche-national-2026-12-05",sport:"Football",name:"FC Rouen - La Roche-sur-Yon",competition:"Championnat National · 14e journée",date:"2026-12-05T14:45:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:"",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-3-4427286/fc-rouen-vs-la-roche-sur-yon.html?icg=RlI"},
+ {id:"fleury-bastia-national-2026-12-05",sport:"Football",name:"FC Fleury 91 - SC Bastia",competition:"Championnat National · 14e journée",date:"2026-12-05T14:45:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:"",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-3-4427287/fleury-merogis-us-vs-bastia.html?icg=RlI"},
+ {id:"concarneau-le-puy-national-2026-12-05",sport:"Football",name:"US Concarneau - Le Puy Foot 43 Auvergne",competition:"Championnat National · 14e journée",date:"2026-12-05T14:45:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:"",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-3-4427289/concarneau-vs-le-puy-foot-43-auvergne.html?icg=RlI"},
+ {id:"bourg-en-bresse-amiens-national-2026-12-05",sport:"Football",name:"Football Bourg-en-Bresse Péronnas 01 - Amiens SC",competition:"Championnat National · 14e journée",date:"2026-12-05T14:45:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:"",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-3-4427291/bresse-pronnas-01-vs-amiens.html?icg=RlI"},
+ {id:"aubagne-orleans-national-2026-12-05",sport:"Football",name:"SC Aubagne Air-Bel - US Orléans",competition:"Championnat National · 14e journée",date:"2026-12-05T14:45:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:"",externalWatchUrl:"https://nadia89bc.mp77g69ainei3gx2voxygen.ru/fr/football/french-ligue-3-4427292/aubagne-vs-us-orlans.html?icg=RlI"},
 ];
+const LIGUE1_API_BASE="https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard";
+let ligue1ScheduleLoaded=false;
+async function loadLigue1Schedule(){
+ const now=new Date(),months=[],requests=[];
+ // ESPN accepte un mois entier dans le paramètre dates : cela récupère
+ // les journées au-delà des 28 prochains jours.
+ for(let i=0;i<8;i++){
+  const d=new Date(now.getFullYear(),now.getMonth()+i,1);
+  const ym=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0");
+  months.push(ym);
+  requests.push(fetch(`${LIGUE1_API_BASE}?dates=${ym}&limit=1000`,{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null));
+ }
+ try{
+  const payloads=await Promise.all(requests),found=new Map();
+  payloads.forEach(payload=>{
+   (payload?.events||[]).forEach(item=>{
+    const comp=item.competitions?.[0],teams=comp?.competitors||[];
+    const home=teams.find(t=>t.homeAway==="home")?.team?.displayName;
+    const away=teams.find(t=>t.homeAway==="away")?.team?.displayName;
+    const date=item.date,matchStatus=item.status||{};
+    if(!home||!away||!date||new Date(date)<now)return;
+    const id="ligue1-espn-"+item.id;
+    found.set(id,{id,sport:"Football",name:`${home} - ${away}`,competition:"Ligue 1 · "+(item.season?.year||"Calendrier officiel"),date,
+     scheduleStatus:matchStatus.type?.name||"STATUS_SCHEDULED",
+     scheduleCompleted:!!matchStatus.type?.completed,
+     scheduleLive:!!matchStatus.type?.state&&matchStatus.type.state==="in",
+     score:teams.map(t=>`${t.team?.displayName||""} ${t.score??""}`).join(" · "),
+     languages:["À confirmer"],officialUrl:item.links?.[0]?.href||"",streamUrl:"",externalWatchUrl:""});
+   });
+  });
+  const apiEvents=[...found.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(apiEvents.length){
+   const keep=events.filter(e=>!(e.competition||"").toLowerCase().includes("ligue 1")||e.id==="ligue1-toulouse-psg-2026");
+   const apiIds=new Set(apiEvents.map(e=>e.id));
+   events=[...keep.filter(e=>!apiIds.has(e.id)),...apiEvents];
+   ligue1ScheduleLoaded=true;
+   removeFinishedMatches();
+   renderAll();
+  }
+ }catch(e){console.warn("Calendrier Ligue 1 indisponible",e)}
+}
 
 let currentPage="home",previousPage="home",selectedSport=null;
 const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
@@ -370,17 +529,28 @@ function normalizeOwnerStreamUrl(raw){
 async function saveOwnerStreamUrl(){
  const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value);
  if(url===null){document.getElementById("owner-stream-status").textContent="Adresse invalide : utilise un lien HTTPS complet.";return}
- const state={...getOwnerStream(),url,mode:getOwnerStreamMode()};field.value=url;await pushSharedOwnerStream(state);
+ const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
+ const state={...getOwnerStream(),title,url,mode:getOwnerStreamMode()};field.value=url;await pushSharedOwnerStream(state);
 }
 async function startOwnerStream(){
  const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value||getOwnerStream().url||"");
  if(!url){document.getElementById("owner-stream-status").textContent="Ajoute d’abord une adresse HTTPS valide.";return}
- const state={url,mode:getOwnerStreamMode(),active:true,updatedAt:Date.now()};field.value=url;await pushSharedOwnerStream(state);
+ const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
+ if(!title){const status=document.getElementById("home-owner-stream-status")||document.getElementById("owner-stream-status");if(status)status.textContent="Ajoute un nom à ta diffusion avant de démarrer.";return}
+ const state={...getOwnerStream(),title,url,mode:getOwnerStreamMode(),active:true,updatedAt:Date.now()};field.value=url;await pushSharedOwnerStream(state);
 }
 async function stopOwnerStream(){const state={...getOwnerStream(),active:false,updatedAt:Date.now()};await pushSharedOwnerStream(state)}
+function startOwnerStreamFromHome(){
+ const title=document.getElementById("home-owner-stream-title"),url=document.getElementById("home-owner-stream-url");
+ const settingsTitle=document.getElementById("owner-stream-title"),settingsUrl=document.getElementById("owner-stream-url");
+ if(settingsTitle)settingsTitle.value=title?.value||"";
+ if(settingsUrl)settingsUrl.value=url?.value||"";
+ startOwnerStream();
+}
 function updateOwnerStreamStatus(){
  const state=getOwnerStream(),status=document.getElementById("owner-stream-status"),field=document.getElementById("owner-stream-url");
  if(field&&document.activeElement!==field)field.value=state.url||"";
+ const titleField=document.getElementById("owner-stream-title");if(titleField&&document.activeElement!==titleField)titleField.value=state.title||"";
  setOwnerStreamMode(state.mode||"https");updateOwnerStreamModeHelp();
  if(status&&sharedDatabaseReady())status.textContent=state.active?"🔴 Diffusion active et partagée entre les appareils.":"Aucune diffusion partagée active.";
  else if(status)status.textContent="Base partagée à configurer pour synchroniser la diffusion entre les appareils.";
@@ -401,9 +571,11 @@ function toggleFavorite(id){favorites=isFavorite(id)?favorites.filter(x=>x!==id)
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function startTime(e){return new Date(e.date).getTime()}
 function endTime(e){return startTime(e)+3*60*60*1000}
-function status(e){if(isOwnerStreamActive(e))return "En direct · ma diffusion";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé (estimé)"}
-function liveEvents(){return events.filter(e=>Date.now()>=startTime(e)&&Date.now()<=endTime(e)).sort((a,b)=>startTime(a)-startTime(b))}
-function upcomingEvents(){return events.filter(e=>startTime(e)>Date.now()).sort((a,b)=>startTime(a)-startTime(b))}
+function isFinished(e){if(e.scheduleCompleted)return true;if(e.scheduleStatus&&/FINAL|FULL_TIME|COMPLETED|POST/i.test(e.scheduleStatus))return true;return Date.now()>endTime(e)&&!e.scheduleLive}
+function status(e){if(isFinished(e))return "Terminé";if(isOwnerStreamActive(e))return "En direct · ma diffusion";if(e.scheduleLive)return "En direct";if(e.scheduleStatus&&/STATUS_SCHEDULED|SCHEDULED|PRE/i.test(e.scheduleStatus))return "À venir";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé"}
+function liveEvents(){return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e)||(!e.scheduleStatus&&Date.now()>=startTime(e)&&Date.now()<=endTime(e)))).sort((a,b)=>startTime(a)-startTime(b))}
+function upcomingEvents(){return events.filter(e=>!isFinished(e)&&!e.scheduleLive&&startTime(e)>Date.now()).sort((a,b)=>startTime(a)-startTime(b))}
+function removeFinishedMatches(){const before=events.length;events=events.filter(e=>!isFinished(e));if(events.length!==before)renderAll()}
 function fmtDate(d){return new Date(d).toLocaleString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"})}
 function countdown(d){let ms=Math.max(0,new Date(d).getTime()-Date.now());let days=Math.floor(ms/86400000);ms%=86400000;let h=Math.floor(ms/3600000);ms%=3600000;let m=Math.floor(ms/60000);let s=Math.floor(ms%60000/1000);return (days?days+" j ":"")+String(h).padStart(2,"0")+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s"}
 function grouped(list){const map=new Map();list.forEach(e=>{const key=e.competition||"Autres rencontres";if(!map.has(key))map.set(key,[]);map.get(key).push(e)});return [...map.entries()]}
@@ -416,15 +588,24 @@ function renderHome(){
   <div class="home-stat"><strong>${up.length}</strong><span>À VENIR</span></div>
   <div class="home-stat"><strong>${favCount}</strong><span>FAVORIS</span></div>
  </div>`;
+ const stream=getOwnerStream();
+ const streamTitle=stream.title||"Aucune diffusion nommée";
  const intro=`<div class="home-dashboard">
-  <div class="home-kicker">FTLIVE · PROGRAMME SPORTIF</div>
-  <h1 class="home-heading">Le sport, simplement.</h1>
-  <p class="home-subtitle">Retrouve les rencontres en cours et les prochains rendez-vous, classés par compétition pour aller directement à l’essentiel.</p>
+  <div class="home-kicker">FTLIVE · CENTRE SPORTIF</div>
+  <h1 class="home-heading">Toute l’actualité du sport, au même endroit.</h1>
+  <p class="home-subtitle">Un programme clair, des rencontres classées par compétition et un espace diffuseur pour préparer tes directs.</p>
   ${stats}
+  <div class="home-quicklinks"><button onclick="showPage('live')">Voir les directs <span>↗</span></button><button onclick="showPage('upcoming')">Programme à venir <span>↗</span></button><button onclick="showPage('favorites')">Mes favoris <span>♡</span></button></div>
  </div>`;
+ const diffuserBlock=`<section class="home-section diffuser-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark diffuser-mark"></span>Espace diffuseur</h2><p class="home-section-note">Prépare une diffusion depuis ton ordinateur ou ton téléphone</p></div><span class="tag ${stream.active?"live":"upcoming"}">${stream.active?"● DIFFUSION ACTIVE":"EN ATTENTE DE PROGRAMME"}</span></div>
+  <div class="diffuser-panel"><div class="diffuser-copy"><span class="diffuser-eyebrow">RÉGIE FTLIVE</span><h3>Créer une diffusion</h3><p>Donne un titre à ton direct et ajoute le lien d’un lecteur ou d’une source autorisée à intégrer. Le titre sera affiché aux visiteurs.</p><div class="diffuser-status" id="home-owner-stream-status">${stream.active?"🔴 En cours : "+esc(streamTitle):"🕒 Diffusion en attente de programme · aucun direct prévu pour le moment"}</div></div>
+  <div class="diffuser-form"><label for="home-owner-stream-title">Nom de la diffusion</label><input id="home-owner-stream-title" type="text" maxlength="90" placeholder="Ex. : Aubagne – Orléans" value="${esc(stream.title||"")}"><label for="home-owner-stream-url">Lien de la source autorisée</label><input id="home-owner-stream-url" type="url" inputmode="url" placeholder="https://…" value="${esc(stream.url||"")}"><div class="diffuser-actions"><button class="diffuser-primary" type="button" onclick="startOwnerStreamFromHome()">${stream.active?"Mettre à jour la diffusion":"Démarrer la diffusion"}</button><button class="diffuser-stop" type="button" onclick="stopOwnerStream()">Arrêter</button></div><p class="diffuser-hint">Le partage d’écran/onglet nécessite un service de diffusion compatible. Une simple URL de page ne garantit pas un lecteur intégré.</p></div></div>
+  ${stream.active?`<div class="active-stream-card"><div><span class="live-dot"></span><strong>${esc(streamTitle)}</strong><p class="muted">Diffusion déclarée active</p></div><a href="${esc(stream.url||"#")}" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a></div>`:""}
+ </section>`;
  const liveBlock=live.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark live-mark"></span>En direct</h2><p class="home-section-note">Rencontres dont l’horaire de début est atteint</p></div></div>${groupsHTML(live)}</section>`:"";
  const upcomingBlock=up.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark"></span>Prochaines rencontres</h2><p class="home-section-note">Les événements à venir, regroupés par compétition</p></div></div>${groupsHTML(up)}</section>`:"";
- document.getElementById("home-content").innerHTML=intro+liveBlock+upcomingBlock+(!live.length&&!up.length?'<div class="empty">Aucune rencontre programmée pour le moment.</div>':"");
+ const extras=`<section class="home-section home-tools"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark"></span>Accès rapide</h2><p class="home-section-note">Les outils essentiels de FTLive</p></div></div><div class="home-tools-grid"><button onclick="showPage('sports')"><span>🏆</span><strong>Explorer les sports</strong><small>Football, rugby et plus</small></button><button onclick="showPage('favorites')"><span>♥</span><strong>Mes favoris</strong><small>Retrouver tes rencontres</small></button><button onclick="toggleSettings(true)"><span>⚙</span><strong>Personnaliser FTLive</strong><small>Apparence et notifications</small></button></div></section>`;
+ document.getElementById("home-content").innerHTML=intro+diffuserBlock+liveBlock+upcomingBlock+extras+(!live.length&&!up.length?'<div class="empty">Aucune rencontre programmée pour le moment.</div>':"");
 }
 function renderLive(){document.getElementById("live-events").innerHTML=groupsHTML(liveEvents())}
 function renderUpcoming(){document.getElementById("upcoming-events").innerHTML=groupsHTML(upcomingEvents())}
@@ -432,7 +613,7 @@ function renderSports(){document.getElementById("sports-grid").innerHTML=sports.
 function selectSport(name){selectedSport=name;document.getElementById("sports-grid").classList.add("hidden");document.getElementById("sport-results").classList.remove("hidden");document.getElementById("sport-title").textContent=name;const list=events.filter(e=>e.sport===name&&(status(e)!=="Terminé (estimé)"));document.getElementById("sport-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")])}
 function backToSports(){document.getElementById("sports-grid").classList.remove("hidden");document.getElementById("sport-results").classList.add("hidden")}
 function renderFavorites(){const list=events.filter(e=>isFavorite(e.id)&&status(e)!=="Terminé (estimé)");document.getElementById("favorite-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")]);const s=document.getElementById("notification-status");if(s)s.textContent=notificationEnabled?(("Notifications activées. ")+(LIVE_DATA_ENDPOINT?"Suivi des scores actif.":"Les alertes de score/buteur attendent la configuration d'une API de résultats en direct.")):"Les notifications sont désactivées."}
-function playerHTML(e){if(isOwnerStreamActive(e)){const s=getOwnerStream();return `<div class="player"><iframe src="${esc(s.url)}" title="Ma diffusion personnelle — Toulouse FC / PSG" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><p class="muted">Si le lecteur ne s’affiche pas, le site source bloque peut-être l’intégration.</p><a class="official-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Ouvrir ma diffusion dans un nouvel onglet ↗</a></div>`}if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`}
+function playerHTML(e){if(isOwnerStreamActive(e)){const s=getOwnerStream();return `<div class="player"><iframe src="${esc(s.url)}" title="${esc(s.title||'Diffusion FTLive')}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><p class="muted">Si le lecteur ne s’affiche pas, le site source bloque peut-être l’intégration.</p><a class="official-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Ouvrir ma diffusion dans un nouvel onglet ↗</a></div>`}if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`}
 function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}${e.externalWatchUrl?`<p><a class="watch-link" href="${esc(e.externalWatchUrl)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir le lien MadPlay77 ↗</a></p><p class="muted">Le lien s’ouvre sur le site externe. La vidéo n’est pas intégrée directement dans FTLive.</p>`:""}</div>`}
 
 async function enableFavoriteNotifications(){
@@ -521,10 +702,13 @@ document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()
 applySavedSettings();
 renderAll();
 checkFavoriteLiveUpdates();
-setInterval(()=>{renderAll();},1000);
+setInterval(()=>{removeFinishedMatches();renderAll();},30000);
 setInterval(checkFavoriteLiveUpdates,30000);
 try{ownerStreamCache=JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")||{}}catch(e){ownerStreamCache={}}
 updateOwnerStreamStatus();pullSharedOwnerStream();setInterval(pullSharedOwnerStream,5000);
+loadLigue1Schedule();setInterval(loadLigue1Schedule,5*60*1000);
 </script>
 </body>
 </html>
+
+
