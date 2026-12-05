@@ -1794,7 +1794,15 @@ function startTime(e){return new Date(e.date).getTime()}
 function endTime(e){return startTime(e)+(e.rollingLeague1?2*60*60*1000+45*60*1000:3*60*60*1000)}
 function isFinished(e){if(e.scheduleCompleted)return true;if(e.scheduleStatus&&/FINAL|FULL_TIME|COMPLETED|POST/i.test(e.scheduleStatus))return true;return Date.now()>endTime(e)&&!e.scheduleLive}
 function status(e){if(isFinished(e))return "Terminé";if(isOwnerStreamActive(e))return "En direct · ma diffusion";if(e.scheduleLive)return "En direct";if(e.scheduleStatus&&/STATUS_SCHEDULED|SCHEDULED|PRE/i.test(e.scheduleStatus))return "À venir";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé"}
-function liveEvents(){return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e)||(!e.scheduleStatus&&Date.now()>=startTime(e)&&Date.now()<=endTime(e)))).sort((a,b)=>startTime(a)-startTime(b))}
+function liveEvents(){
+ const stream=getOwnerStream();
+ if(stream.active&&stream.url){
+  const ownerEvent={id:OWNER_STREAM_EVENT_ID,sport:"Football",name:stream.title||"Ma diffusion",competition:"Ma diffusion FTLive",date:new Date(Number(stream.startedAt)||Date.now()).toISOString(),languages:["Direct"],officialUrl:"",externalWatchUrl:"",streamUrl:"",scheduleLive:true};
+  const index=events.findIndex(e=>e.id===OWNER_STREAM_EVENT_ID);
+  if(index>=0)events[index]={...events[index],...ownerEvent};else events.push(ownerEvent);
+ }
+ return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e)||(!e.scheduleStatus&&Date.now()>=startTime(e)&&Date.now()<=endTime(e)))).sort((a,b)=>startTime(a)-startTime(b))
+}
 let upcomingDisplayLimit=10;
 function upcomingEvents(){const now=Date.now(),limit=now+20*24*60*60*1000;return events.filter(e=>!isFinished(e)&&!e.scheduleLive&&startTime(e)>now&&(!e.rollingLeague1||startTime(e)<=limit)).sort((a,b)=>startTime(a)-startTime(b))}
 function removeFinishedMatches(){const before=events.length;events=events.filter(e=>!isFinished(e));if(events.length!==before)renderAll()}
