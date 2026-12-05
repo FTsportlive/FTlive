@@ -48,6 +48,10 @@ h1{font-size:25px}h2{font-size:20px}
 .competition-title{font-size:16px;color:#dce5f2;border-bottom:1px solid var(--border);padding:0 0 10px;margin:0 0 12px}
 .player{width:100%;aspect-ratio:16/9;background:#05080d;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;margin:18px 0;overflow:hidden}
 .player iframe,.player video{width:100%;height:100%;border:0}.player video{display:block;background:#000;object-fit:contain}
+.player-fullscreen-btn{display:block;width:100%;margin:10px 0 18px;padding:13px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#ftlive-hls-player:fullscreen{width:100vw;height:100vh;object-fit:contain;background:#000}
+#ftlive-hls-player:-webkit-full-screen{width:100vw;height:100vh;object-fit:contain;background:#000}
+@media(max-width:680px){.player{padding:0;border-radius:8px;min-height:190px}.player-fullscreen-btn{padding:15px}}
 .player-message{max-width:520px;color:var(--muted);line-height:1.5}
 .countdown{font-size:19px;font-weight:bold;color:#8fd7ff;margin:10px 0}
 footer{text-align:center;padding:25px;color:#78869b;border-top:1px solid var(--border)}
@@ -314,10 +318,7 @@ body.ftlive-light .broadcast-search-fields input{background:#fff;color:#172235;b
 body.ftlive-minimal-cards .event-card{background:var(--panel);box-shadow:none;border-radius:9px}
 body.ftlive-minimal-cards .event-card:hover{transform:none;box-shadow:none}
 body.ftlive-no-motion *,body.ftlive-no-motion *:before,body.ftlive-no-motion *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
-@media(max-width:480px){.broadcast-search-card{padding:17px}.broadcast-date-time-row{grid-template-columns:1fr 1fr}.broadcast-result{align-items:flex-start}.broadcast-result button{padding:7px 8px}}
-
-
-/* Réglages réellement appliqués à toute l'interface */
+@media(max-width:480px){.broadcast-search-card{padding:17px}.broadcast-date-time-row{grid-template-columns:1fr 1fr}.broadcast-result{align-items:flex-start}.broadcast-result button{padding:7px 8px}}/* Réglages réellement appliqués à toute l'interface */
 body.ftlive-light{background:#edf2f8!important;color:#172235!important}
 body.ftlive-light header,body.ftlive-light footer{background:#fff!important;color:#26354a}
 body.ftlive-light .home-heading,body.ftlive-light .hero-heading,body.ftlive-light .home-section-title,body.ftlive-light h1,body.ftlive-light h2,body.ftlive-light h3{color:#172235}
@@ -635,8 +636,7 @@ function normalizeOwnerStreamUrl(raw){
  if(!candidate)return null;try{const parsed=new URL(candidate);if(parsed.protocol!=="https:"||!parsed.hostname)return null;return parsed.href}catch(e){return null}
 }
 async function saveOwnerStreamUrl(){
- const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value);
- if(url===null){document.getElementById("owner-stream-status").textContent="Adresse invalide : utilise un lien HTTPS complet.";return}
+ const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value); if(url===null){document.getElementById("owner-stream-status").textContent="Adresse invalide : utilise un lien HTTPS complet.";return}
  const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
  const state={...getOwnerStream(),title,url,mode:getOwnerStreamMode()};field.value=url;await pushSharedOwnerStream(state);
 }
@@ -744,7 +744,7 @@ function selectSport(name){selectedSport=name;document.getElementById("sports-gr
 function backToSports(){document.getElementById("sports-grid").classList.remove("hidden");document.getElementById("sport-results").classList.add("hidden")}
 function renderFavorites(){const list=events.filter(e=>isFavorite(e.id)&&status(e)!=="Terminé (estimé)");document.getElementById("favorite-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")]);const s=document.getElementById("notification-status");if(s)s.textContent=notificationEnabled?(("Notifications activées. ")+(LIVE_DATA_ENDPOINT?"Suivi des scores actif.":"Les alertes de score/buteur attendent la configuration d'une API de résultats en direct.")):"Les notifications sont désactivées."}
 function playerHTML(e){
- if(isOwnerStreamActive(e))return `<div class="player"><video id="ftlive-hls-player" controls playsinline webkit-playsinline preload="metadata" poster=""></video></div><p class="muted">Si la lecture ne démarre pas, appuie sur ▶ dans le lecteur. La lecture automatique peut être bloquée par le navigateur.</p>`;
+ if(isOwnerStreamActive(e))return `<div class="player"><video id="ftlive-hls-player" controls playsinline webkit-playsinline preload="metadata" poster=""></video></div><button type="button" class="player-fullscreen-btn" onclick="enterOwnerStreamFullscreen()">⛶ Regarder en plein écran / paysage</button><p class="muted">Sur téléphone, le plein écran et le paysage sont activés si le navigateur l’autorise. Appuie sur ▶ pour lancer la vidéo.</p>`;
  if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;
  if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
  return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`;
@@ -760,12 +760,21 @@ function attachOwnerHlsPlayer(){
   video._ftliveHls=hls;
  }else{video.outerHTML='<div class="player-message">Ce navigateur ne prend pas en charge la lecture HLS. Essaie Chrome ou Safari à jour.</div>';}
 }
+async function enterOwnerStreamFullscreen(){
+ const video=document.getElementById("ftlive-hls-player");if(!video)return;
+ try{
+  if(video.webkitEnterFullscreen){video.webkitEnterFullscreen();}
+  else if(video.requestFullscreen){await video.requestFullscreen();}
+  else if(video.parentElement?.requestFullscreen){await video.parentElement.requestFullscreen();}
+ }catch(e){console.warn("Plein écran non autorisé par le navigateur",e)}
+ try{if(screen.orientation?.lock)await screen.orientation.lock("landscape")}catch(e){/* iOS et certains navigateurs refusent le verrouillage */}
+}
 function openOwnerStreamDetails(){
  const s=getOwnerStream();if(!s.active||!s.url)return;
  previousPage=currentPage;document.querySelectorAll("main>section").forEach(section=>section.classList.add("hidden"));
  document.getElementById("details").classList.remove("hidden");currentPage="details";
  document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag live">● EN DIRECT</span><h1>${esc(s.title||"Diffusion FTLive")}</h1><p class="muted">Diffusion en cours sur FTLive</p>${playerHTML({id:OWNER_STREAM_EVENT_ID})}<div class="detail-row"><strong>Statut</strong><p>🔴 Diffusion en cours</p></div><button class="back" onclick="goBack()">← Retour au programme</button></div>`;
- attachOwnerHlsPlayer();window.scrollTo({top:0,behavior:"smooth"});
+ attachOwnerHlsPlayer();window.scrollTo({top:0,behavior:"smooth"});if(window.matchMedia("(max-width: 680px)").matches){enterOwnerStreamFullscreen();}
 }
 function openDetails(id){if(id===OWNER_STREAM_EVENT_ID){openOwnerStreamDetails();return}const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date,e.allDay)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}${e.externalWatchUrl?`<p><a class="watch-link" href="${esc(e.externalWatchUrl)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir le lien MadPlay77 ↗</a></p><p class="muted">Le lien s’ouvre sur le site externe. La vidéo n’est pas intégrée directement dans FTLive.</p>`:""}</div>`;}
 
