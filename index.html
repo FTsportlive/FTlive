@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1019">
 <title>FTLive - Sports en direct</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
 :root{--bg:#0b1019;--panel:#151e2c;--panel2:#1d293a;--red:#e52d40;--text:#fff;--muted:#aab5c5;--border:#29374a;--green:#24c58a}
 *{box-sizing:border-box}
@@ -46,7 +47,7 @@ h1{font-size:25px}h2{font-size:20px}
 .competition-group{margin:0 0 24px}
 .competition-title{font-size:16px;color:#dce5f2;border-bottom:1px solid var(--border);padding:0 0 10px;margin:0 0 12px}
 .player{width:100%;aspect-ratio:16/9;background:#05080d;border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;margin:18px 0;overflow:hidden}
-.player iframe{width:100%;height:100%;border:0}
+.player iframe,.player video{width:100%;height:100%;border:0}.player video{display:block;background:#000;object-fit:contain}
 .player-message{max-width:520px;color:var(--muted);line-height:1.5}
 .countdown{font-size:19px;font-weight:bold;color:#8fd7ff;margin:10px 0}
 footer{text-align:center;padding:25px;color:#78869b;border-top:1px solid var(--border)}
@@ -404,16 +405,16 @@ body.ftlive-no-motion *,body.ftlive-no-motion *:before,body.ftlive-no-motion *:a
     <button type="button" class="owner-stream-tab" role="tab" aria-selected="false" data-mode="youtube" onclick="setOwnerStreamMode('youtube')">YouTube</button>
     <button type="button" class="owner-stream-tab" role="tab" aria-selected="false" data-mode="https" onclick="setOwnerStreamMode('https')">Tous les liens HTTPS</button>
    </div>
-   <p id="owner-stream-mode-help" class="settings-note">Colle une adresse HTTPS complète. FTLive essaiera de l’afficher dans le lecteur.</p>
-   <label for="owner-stream-url">Adresse HTTPS de la diffusion ou de la page</label>
-   <input id="owner-stream-url" type="text" inputmode="url" placeholder="https://..." style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
+   <p id="owner-stream-mode-help" class="settings-note">Colle l’URL du manifeste HLS Cloudflare (https://…/manifest/video.m3u8). Le lecteur sera compatible avec les navigateurs mobiles et ordinateurs.</p>
+   <label for="owner-stream-url">URL du manifeste HLS Cloudflare</label>
+   <input id="owner-stream-url" type="text" inputmode="url" placeholder="https://customer-....cloudflarestream.com/.../manifest/video.m3u8" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
    <div class="settings-row">
     <button class="settings-action" type="button" onclick="saveOwnerStreamUrl()">Enregistrer le lien</button>
     <button class="settings-action" type="button" onclick="startOwnerStream()">🔴 Démarrer ma diffusion</button>
     <button class="settings-action settings-danger" type="button" onclick="stopOwnerStream()">Arrêter</button>
    </div>
    <p id="owner-stream-status" class="settings-note">Aucune diffusion personnelle active sur cet appareil.</p>
-   <p class="settings-note">La diffusion est synchronisée entre les appareils dès que la base de données partagée FTLive est configurée. Certains sites peuvent toutefois bloquer leur affichage intégré.</p>
+   <p class="settings-note">Utilise l’URL du manifeste HLS Cloudflare, pas l’adresse RTMPS d’OBS. La synchronisation entre appareils nécessite aussi la configuration de la base partagée FTLive.</p>
    <button class="settings-action" type="button" onclick="lockAdminStream()">Se déconnecter de l’espace diffuseur</button>
    </div>
   </div>
@@ -585,7 +586,7 @@ async function loadLigue1Schedule(){
 }
 
 let currentPage="home",previousPage="home",selectedSport=null;
-const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
+const OWNER_STREAM_EVENT_ID = "ftlive-owner-broadcast";
 // CONFIGURATION REQUISE : créer une base Firebase Realtime Database et coller son URL ci-dessous.
 // Exemple : https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app
 const FTLIVE_SHARED_DATABASE_URL = "https://VOTRE-PROJET-default-rtdb.europe-west1.firebasedatabase.app";
@@ -626,7 +627,7 @@ function setOwnerStreamMode(mode){
 }
 function updateOwnerStreamModeHelp(){
  const mode=getOwnerStreamMode(),help=document.getElementById("owner-stream-mode-help");if(!help)return;
- const labels={discord:"Colle ton lien Discord. Certains liens s’ouvrent dans un nouvel onglet plutôt que dans le lecteur intégré.",youtube:"Colle le lien de ta diffusion YouTube. Un lien de lecteur intégré peut être nécessaire.",https:"Colle une adresse HTTPS complète. Si le site bloque l’intégration, FTLive proposera l’ouverture dans un nouvel onglet."};help.textContent=labels[mode]||labels.https;
+ const labels={discord:"Colle ton lien Discord. Certains liens s’ouvrent dans un nouvel onglet plutôt que dans le lecteur intégré.",youtube:"Colle le lien de ta diffusion YouTube. Un lien de lecteur intégré peut être nécessaire.",https:"Colle l’URL du manifeste HLS Cloudflare (https://…/manifest/video.m3u8)."};help.textContent=labels[mode]||labels.https;
 }
 function normalizeOwnerStreamUrl(raw){
  const value=String(raw||"").trim();if(!value)return "";
@@ -663,6 +664,8 @@ function updateOwnerStreamStatus(){
  else if(status)status.textContent="Base partagée à configurer pour synchroniser la diffusion entre les appareils.";
 }
 function isOwnerStreamActive(e){const s=getOwnerStream();return e.id===OWNER_STREAM_EVENT_ID&&!!s.active&&!!s.url}
+function ownerStreamEvent(){const s=getOwnerStream();if(!s.active||!s.url)return null;return {id:OWNER_STREAM_EVENT_ID,sport:"Diffusion FTLive",name:s.title||"Diffusion en direct",competition:s.competition||"Diffusion en direct",date:new Date().toISOString(),languages:["Flux en direct"],streamUrl:s.url,ownerStream:true}}
+
 
 function loadFavorites(){try{const v=JSON.parse(localStorage.getItem("ftlive-favorites")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 let favorites=loadFavorites();
@@ -678,9 +681,9 @@ function toggleFavorite(id){favorites=isFavorite(id)?favorites.filter(x=>x!==id)
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function startTime(e){return new Date(e.date).getTime()}
 function endTime(e){return startTime(e)+3*60*60*1000}
-function isFinished(e){if(e.scheduleCompleted)return true;if(e.scheduleStatus&&/FINAL|FULL_TIME|COMPLETED|POST/i.test(e.scheduleStatus))return true;return Date.now()>endTime(e)&&!e.scheduleLive}
-function status(e){if(isFinished(e))return "Terminé";if(isOwnerStreamActive(e))return "En direct · ma diffusion";if(e.scheduleLive)return "En direct";if(e.scheduleStatus&&/STATUS_SCHEDULED|SCHEDULED|PRE/i.test(e.scheduleStatus))return "À venir";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé"}
-function liveEvents(){return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e)||(!e.scheduleStatus&&Date.now()>=startTime(e)&&Date.now()<=endTime(e)))).sort((a,b)=>startTime(a)-startTime(b))}
+function isFinished(e){if(e.ownerStream&&isOwnerStreamActive(e))return false;if(e.scheduleCompleted)return true;if(e.scheduleStatus&&/FINAL|FULL_TIME|COMPLETED|POST/i.test(e.scheduleStatus))return true;return Date.now()>endTime(e)&&!e.scheduleLive}
+function status(e){if(isOwnerStreamActive(e))return "En direct · ma diffusion";if(isFinished(e))return "Terminé";if(e.scheduleLive)return "En direct";if(e.scheduleStatus&&/STATUS_SCHEDULED|SCHEDULED|PRE/i.test(e.scheduleStatus))return "À venir";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé"}
+function liveEvents(){const list=events.filter(e=>!isFinished(e)&&(e.scheduleLive||(!e.scheduleStatus&&Date.now()>=startTime(e)&&Date.now()<=endTime(e))));const own=ownerStreamEvent();if(own)list.unshift(own);return list.sort((a,b)=>startTime(a)-startTime(b))}
 let upcomingDisplayLimit=10;
 function upcomingEvents(){return events.filter(e=>!isFinished(e)&&!e.scheduleLive&&startTime(e)>Date.now()).sort((a,b)=>startTime(a)-startTime(b))}
 function removeFinishedMatches(){const before=events.length;events=events.filter(e=>!isFinished(e));if(events.length!==before)renderAll()}
@@ -728,7 +731,7 @@ function renderHome(){
  </div>`;
  const diffuserBlock=`<section class="home-section diffuser-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark diffuser-mark"></span>Espace diffuseur</h2><p class="home-section-note">État de la régie FTLive</p></div><span class="tag ${stream.active?"live":"upcoming"}">${stream.active?"● DIFFUSION ACTIVE":"EN ATTENTE DE PROGRAMME"}</span></div>
   <div class="diffuser-status public-diffuser-status" id="home-owner-stream-status">${stream.active?`🔴 Diffusion en cours : <strong>${esc(streamTitle)}</strong>`:'🕒 Diffusion en attente de programme · aucun direct prévu pour le moment'}</div>
-  ${stream.active&&stream.url?`<div class="active-stream-card"><div><span class="live-dot"></span><strong>${esc(streamTitle)}</strong><p class="muted">Diffusion déclarée active</p></div><a href="${esc(stream.url)}" target="_blank" rel="noopener noreferrer">Ouvrir la source ↗</a></div>`:''}
+  ${stream.active&&stream.url?`<button type="button" class="active-stream-card" style="width:100%;text-align:left;color:inherit;cursor:pointer" onclick="openOwnerStreamDetails()"><div><span class="live-dot"></span><strong>${esc(streamTitle)}</strong><p class="muted">🔴 Diffusion en cours · Cliquer pour regarder le direct</p></div><span class="tag live">▶ REGARDER</span></button>`:''}
  </section>`;
  const liveBlock=live.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark live-mark"></span>En direct</h2><p class="home-section-note">Les rencontres actuellement en cours</p></div></div>${groupsHTML(live)}</section>`:"";
  const upcomingBlock=up.length?`<section class="home-section"><div class="home-section-head"><div><h2 class="home-section-title"><span class="section-mark"></span>Prochaines rencontres</h2><p class="home-section-note">Une sélection des 3 prochains rendez-vous</p></div><button class="upcoming-more" onclick="showPage('upcoming')">Tout le programme ↗</button></div>${groupsHTML(up.slice(0,3))}</section>`:"";
@@ -740,8 +743,32 @@ function renderSports(){document.getElementById("sports-grid").innerHTML=sports.
 function selectSport(name){selectedSport=name;document.getElementById("sports-grid").classList.add("hidden");document.getElementById("sport-results").classList.remove("hidden");document.getElementById("sport-title").textContent=name;const list=events.filter(e=>(name==="Ligue 1"?(e.sport==="Football"&&(e.competition||"").toLowerCase().includes("ligue 1")):e.sport===name)&&(status(e)!=="Terminé (estimé)"));document.getElementById("sport-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")])}
 function backToSports(){document.getElementById("sports-grid").classList.remove("hidden");document.getElementById("sport-results").classList.add("hidden")}
 function renderFavorites(){const list=events.filter(e=>isFavorite(e.id)&&status(e)!=="Terminé (estimé)");document.getElementById("favorite-events").innerHTML=groupsHTML([...list.filter(e=>status(e).startsWith("En direct")),...list.filter(e=>status(e)==="À venir")]);const s=document.getElementById("notification-status");if(s)s.textContent=notificationEnabled?(("Notifications activées. ")+(LIVE_DATA_ENDPOINT?"Suivi des scores actif.":"Les alertes de score/buteur attendent la configuration d'une API de résultats en direct.")):"Les notifications sont désactivées."}
-function playerHTML(e){if(isOwnerStreamActive(e)){const s=getOwnerStream();return `<div class="player"><iframe src="${esc(s.url)}" title="${esc(s.title||'Diffusion FTLive')}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe><p class="muted">Si le lecteur ne s’affiche pas, le site source bloque peut-être l’intégration.</p><a class="official-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Ouvrir ma diffusion dans un nouvel onglet ↗</a></div>`}if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`}
-function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date,e.allDay)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}${e.externalWatchUrl?`<p><a class="watch-link" href="${esc(e.externalWatchUrl)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir le lien MadPlay77 ↗</a></p><p class="muted">Le lien s’ouvre sur le site externe. La vidéo n’est pas intégrée directement dans FTLive.</p>`:""}</div>`}
+function playerHTML(e){
+ if(isOwnerStreamActive(e))return `<div class="player"><video id="ftlive-hls-player" controls playsinline webkit-playsinline preload="metadata" poster=""></video></div><p class="muted">Si la lecture ne démarre pas, appuie sur ▶ dans le lecteur. La lecture automatique peut être bloquée par le navigateur.</p>`;
+ if(!status(e).startsWith("En direct"))return `<div class="player"><div class="player-message">📺 Le lecteur sera disponible au début du match si une diffusion officielle intégrable est configurée.</div></div>`;
+ if(e.streamUrl&&/^https:\/\//i.test(e.streamUrl))return `<div class="player"><iframe src="${esc(e.streamUrl)}" title="Diffusion autorisée de ${esc(e.name)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+ return `<div class="player"><div class="player-message"><strong>📺 Diffusion en direct</strong><p>Aucun flux vidéo officiel intégrable n'est encore configuré pour cette rencontre.</p><p>Le lecteur apparaîtra ici dès qu'une adresse fournie ou autorisée par le diffuseur sera disponible.</p></div></div>`;
+}
+function attachOwnerHlsPlayer(){
+ const video=document.getElementById("ftlive-hls-player"),url=getOwnerStream().url;
+ if(!video||!url)return;
+ if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=url;return;}
+ if(window.Hls&&Hls.isSupported()){
+  const hls=new Hls({liveSyncDurationCount:3,enableWorker:true});
+  hls.loadSource(url);hls.attachMedia(video);
+  hls.on(Hls.Events.ERROR,(_,data)=>{if(data&&data.fatal)console.warn("FTLive HLS:",data.type,data.details)});
+  video._ftliveHls=hls;
+ }else{video.outerHTML='<div class="player-message">Ce navigateur ne prend pas en charge la lecture HLS. Essaie Chrome ou Safari à jour.</div>';}
+}
+function openOwnerStreamDetails(){
+ const s=getOwnerStream();if(!s.active||!s.url)return;
+ previousPage=currentPage;document.querySelectorAll("main>section").forEach(section=>section.classList.add("hidden"));
+ document.getElementById("details").classList.remove("hidden");currentPage="details";
+ document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag live">● EN DIRECT</span><h1>${esc(s.title||"Diffusion FTLive")}</h1><p class="muted">Diffusion en cours sur FTLive</p>${playerHTML({id:OWNER_STREAM_EVENT_ID})}<div class="detail-row"><strong>Statut</strong><p>🔴 Diffusion en cours</p></div><button class="back" onclick="goBack()">← Retour au programme</button></div>`;
+ attachOwnerHlsPlayer();window.scrollTo({top:0,behavior:"smooth"});
+}
+function openDetails(id){if(id===OWNER_STREAM_EVENT_ID){openOwnerStreamDetails();return}const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date,e.allDay)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}${e.externalWatchUrl?`<p><a class="watch-link" href="${esc(e.externalWatchUrl)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir le lien MadPlay77 ↗</a></p><p class="muted">Le lien s’ouvre sur le site externe. La vidéo n’est pas intégrée directement dans FTLive.</p>`:""}</div>`;}
+
 
 async function enableFavoriteNotifications(){
  if(!("Notification" in window)){alert("Ce navigateur ne prend pas en charge les notifications.");return}
