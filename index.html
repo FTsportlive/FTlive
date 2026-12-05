@@ -1,98 +1,86 @@
-je veut que la diffusion sois sur le site pour tout les evenements de sport +
+C bizarre sur pc sa marche mais pas sur tel
 
-Je comprends ! 🏎️ Tu veux que les visiteurs de FTLive puissent regarder directement sur ton site tous les événements diffusés gratuitement sur SPORT+, sans devoir quitter FTLive pour ouvrir l'application CANAL+.
+Ah oui, c'est bizarre, mais c'est possible que le problème vienne de la version mobile de GitHub Pages ou du navigateur. Si le site fonctionne sur PC, c'est déjà un bon signe ! 👍
+On va vérifier 3 choses
 
-C'est bien l'objectif que tu souhaites : un seul site, avec les programmes et les lecteurs vidéo intégrés.
+1. Ouvre directement cette adresse sur ton téléphone :
+https://ftsportlive.github.io/FTlive/
 
-Il y a toutefois une condition importante : la gratuité de SPORT+ pour les spectateurs ne signifie pas que son flux vidéo peut être retransmis sur un autre site. Il faut une autorisation de CANAL+ pour redistribuer ou intégrer ses directs.
-Ce que je peux préparer pour FTLive
+2. Essaie en navigation privée ou avec un autre navigateur.
 
-    Un programme automatique des événements SPORT+.
+3. Vérifie que tu n'as pas une ancienne adresse enregistrée dans tes favoris.
+J'ai une question pour identifier le problème :
 
-    Une fiche pour chaque événement.
+Quel affichage as-tu sur ton téléphone ?
+Erreur 404 – Page not found
+Page blanche
+Le site charge sans s'ouvrir
+Autre erreur
 
-    Un lecteur intégré lorsque CANAL+ fournit un lecteur exportable et autorise son utilisation sur FTLive.
+Quel navigateur utilises-tu ?
+Google Chrome
+Safari
+Samsung Internet
+Autre
 
-    Sinon, un accès direct à la diffusion officielle.
+On va faire fonctionner FTLive aussi bien sur téléphone que sur ordinateur ! ⚽
+Pièce jointe utilisateur
+Pq j’ai sa
 
-Les conditions de CANAL+ précisent que l'intégration de leur lecteur dépend de la disponibilité de la fonction « Embed » et des autorisations nécessaires. 
-CANAL++1
+Ahhh, je vois exactement le problème maintenant ! 😅
 
-Pour avoir exactement ce que tu souhaites, il faudrait obtenir de CANAL+ une autorisation d'intégration ou de redistribution des directs SPORT+ sur FTLive. Je peux t'aider à préparer cette demande.
-donc je doit diffuser moi meme pour que les gens voit sur le site ?
+Ton site n'affiche pas une erreur 404. Il affiche directement le texte de notre ancienne conversation ChatGPT à la place de l'interface FTLive.
 
-Oui, exactement, si tu veux que les visiteurs regardent le flux directement dans FTLive, il faut une source vidéo autorisée qui alimente ton lecteur.
+Sur ta capture, on voit notamment :
 
-Mais attention, il y a deux possibilités :
-Option 1 – Tu diffuses toi-même avec OBS
+    « Bien sûr ! J'ai regroupé le code complet de FTLive… »
 
-    Tu ouvres une source vidéo que tu as le droit de retransmettre.
+    « Code intégral · 87 Ko »
 
-    OBS envoie le flux vers un serveur vidéo.
+    « Télécharger le code complet en TXT »
 
-    FTLive récupère le flux et affiche le lecteur.
+    Les explications sur Firebase et OBS.
 
-    Les visiteurs regardent depuis leur téléphone, PC ou tablette.
+Pourquoi ça arrive ?
 
-Option 2 – CANAL+ autorise l'intégration
+Tu as probablement copié le texte de ma réponse ou le fichier .txt dans ton index.html, au lieu d'y mettre le véritable code HTML.
+Comment corriger ça
 
-    CANAL+ fournit un lecteur ou un flux intégrable.
+    Ouvre ton dépôt : GitHub – FTLive.
 
-    FTLive affiche directement ce lecteur.
+    Ouvre le fichier index.html.
 
-    Tu n'as pas besoin de lancer OBS.
+    Clique sur le crayon pour le modifier.
 
-Attention : tu ne peux pas simplement reprendre ta diffusion personnelle CANAL+ avec OBS pour la retransmettre publiquement. Il faut une autorisation de redistribution de CANAL+.
+    Remplace son contenu par le véritable code HTML du fichier FTLive-code-complet-final.html.
 
-Mon conseil : gardons OBS pour tes propres contenus autorisés et prévoyons l'intégration officielle SPORT+ lorsqu'elle sera autorisée. ⚽
-fait moi tout les changements du debut a la fin le code en texte
-Réfléchi pendant 27s
+    Clique sur Commit changes.
 
-Bien sûr ! ⚽ J'ai regroupé le code complet de FTLive dans un seul fichier texte, de la première ligne jusqu'à la dernière, en conservant les modifications précédentes.
-Code complet FTLive
+Le bon fichier à utiliser
+
+FTLive-code-complet-final.html
+
+C'est celui-ci qu'il faut publier, pas le TXT.
+
+Récupérer le fichier HTML⁠
+
+Je te propose une solution encore plus simple : envoie-moi une capture de la liste des fichiers de ton dépôt GitHub. Je te dirai exactement lequel ouvrir et quoi remplacer, étape par étape. ❤️
+FTLive-code-complet-final.htmlHTML
+donne le code texte
+Réfléchi pendant 15s
+
+Bien sûr ! Voici le code complet FTLive en version texte, prêt à copier ou télécharger.
 
 FTLive-code-complet-final.txt
 
-Code intégral · 87 Ko
+87 Ko · Code HTML intégral
 Complet
 
-Télécharger le code complet en TXT⁠
+Télécharger le code TXT⁠
 
-Télécharger également le fichier HTML⁠
-Ce qui est regroupé
+Important : dans GitHub, colle le contenu de ce fichier dans index.html, pas le texte de ma réponse ChatGPT.
 
-    Accueil professionnel style chaîne sportive.
-
-    Navigation, onglets et recherche en trois critères.
-
-    Programmes Ligue 1, rugby et sports mécaniques.
-
-    10 programmes maximum par catégorie et affichage progressif.
-
-    Favoris et notifications.
-
-    Paramètres personnalisables et fonctionnels.
-
-    Espace administrateur avec mot de passe adminpsg.
-
-    Gestion des titres et des liens de diffusion.
-
-    État « En attente de programme ».
-
-    Matchs ajoutés précédemment.
-
-Important avant la mise en ligne
-
-J'ai vérifié la syntaxe JavaScript. Il reste toutefois trois éléments à configurer pour obtenir le fonctionnement complet souhaité :
-
-    L'adresse de la base Firebase partagée est encore à renseigner.
-
-    La connexion réelle OBS nécessite un serveur vidéo RTMP/HLS.
-
-    Les directs SPORT+ nécessitent une autorisation de retransmission ou une intégration officielle de CANAL+.
-
-Pour mettre le code sur GitHub : remplace ton ancien index.html par le nouveau fichier HTML, puis valide avec « Commit changes ».
-FTLive-code-complet-final.htmlHTML
+Le fichier commence bien par <!DOCTYPE html> et contient le véritable code du site FTLive.
 FTLive-code-complet-final.txtDocument
 <!DOCTYPE html>
 <html lang="fr">
