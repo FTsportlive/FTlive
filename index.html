@@ -884,6 +884,137 @@ button:active{transform:scale(.985)}
 .ft-motorsport-card a{display:inline-block;color:var(--accent,var(--text));font-weight:700;text-decoration:none;padding:8px 0}
 .ft-motorsport-card a:hover{text-decoration:underline}
 </style>
+
+<style id="ftlive-seasonal-themes">
+/* Thèmes événementiels FTLive : activés automatiquement aux dates prévues */
+body.ftlive-christmas{--red:#d52d45;--green:#28a66a;--accent:#d52d45;--accent-secondary:#35b879;--accent-soft:#173d32;--accent-glow:#12352c;background:radial-gradient(ellipse at 50% -18%,#214b3b 0%,#0b1718 53%)!important}
+body.ftlive-christmas .ft-header{background:rgba(7,25,20,.96);border-bottom-color:#286448}
+body.ftlive-christmas .logo{color:#f3f7f0}
+body.ftlive-christmas .logo:after{background:#d52d45;box-shadow:0 0 12px #d52d45}
+body.ftlive-christmas nav button.active{background:#b9233b;border-color:#b9233b;box-shadow:0 5px 18px #b9233b44}
+body.ftlive-christmas .event-card:hover,body.ftlive-christmas .sport-card:hover{border-color:#35b879}
+body.ftlive-christmas .seasonal-banner{background:linear-gradient(110deg,#123b2c,#1b563d 55%,#7d1d30);border-color:#3a805d}
+body.ftlive-newyear{--red:#e5b84b;--green:#43c9d5;--accent:#e5b84b;--accent-secondary:#55d5df;--accent-soft:#26364b;--accent-glow:#1b3444;background:radial-gradient(ellipse at 50% -18%,#263b61 0%,#0b1220 55%)!important}
+body.ftlive-newyear .ft-header{background:rgba(8,15,34,.97);border-bottom-color:#806b3c}
+body.ftlive-newyear .logo{color:#f4d98a}
+body.ftlive-newyear .logo:after{background:#55d5df;box-shadow:0 0 12px #55d5df}
+body.ftlive-newyear nav button.active{background:#9b762b;border-color:#e5b84b;color:#fff;box-shadow:0 5px 20px #e5b84b44}
+body.ftlive-newyear .event-card:hover,body.ftlive-newyear .sport-card:hover{border-color:#55d5df}
+body.ftlive-newyear .seasonal-banner{background:linear-gradient(110deg,#172b50,#354d7a 55%,#72582a);border-color:#b69751}
+.seasonal-banner{max-width:1180px;margin:12px auto 0;padding:11px 16px;border:1px solid;border-radius:12px;text-align:center;color:#fff;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 26px #0003}
+.seasonal-banner small{display:block;font-weight:500;opacity:.86;font-size:11px;margin-top:2px}
+@media(max-width:600px){.seasonal-banner{margin:9px 12px 0;padding:10px;font-size:13px}.seasonal-banner small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.seasonal-banner{scroll-behavior:auto}}
+.ftlive-theme-preview-tools{max-width:1180px;margin:10px auto 0;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;border:1px solid var(--border);border-radius:12px;background:rgba(10,18,29,.88)}
+.ftlive-theme-preview-tools strong{font-size:13px;color:var(--muted);margin-right:4px}
+.ftlive-theme-preview-tools button{border:1px solid var(--border);border-radius:999px;padding:8px 13px;background:var(--panel);color:var(--text);font-weight:700;cursor:pointer}
+.ftlive-theme-preview-tools button[aria-pressed="true"]{border-color:var(--accent,var(--red));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,var(--red)) 28%,transparent)}
+.ftlive-theme-preview-tools .preview-christmas{border-color:#26734c}
+.ftlive-theme-preview-tools .preview-newyear{border-color:#94763a}
+@media(max-width:600px){.ftlive-theme-preview-tools{margin:8px 10px;padding:9px;gap:7px}.ftlive-theme-preview-tools strong{width:100%;text-align:center}.ftlive-theme-preview-tools button{font-size:12px;padding:8px 10px}}
+
+/* FTLive — habillage saisonnier intégral : toutes les pages et composants */
+body.ftlive-christmas{
+ --bg:#061a14;--panel:#0d2b20;--panel2:#153b2d;--text:#f7fff8;--muted:#c0d8c8;--border:#286247;
+ color:var(--text)!important;background-color:#061a14!important;
+ background-image:radial-gradient(ellipse at 12% 0%,#174b32 0,transparent 38%),radial-gradient(ellipse at 88% 8%,#4b1724 0,transparent 32%),linear-gradient(180deg,#071d16,#06130f 70%,#102b20)!important;
+}
+body.ftlive-newyear{
+ --bg:#071326;--panel:#102440;--panel2:#1a3454;--text:#fff9e9;--muted:#c4d2e6;--border:#52658a;
+ color:var(--text)!important;background-color:#071326!important;
+ background-image:radial-gradient(ellipse at 15% 0%,#203e6b 0,transparent 38%),radial-gradient(ellipse at 88% 10%,#59451e 0,transparent 32%),linear-gradient(180deg,#08172c,#07101f 70%,#172746)!important;
+}
+body.ftlive-christmas:before,body.ftlive-newyear:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34;background-image:radial-gradient(circle at 12% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 72% 31%,#fff 0 1px,transparent 2px),radial-gradient(circle at 43% 73%,#fff 0 1px,transparent 2px),radial-gradient(circle at 91% 82%,#fff 0 1px,transparent 2px);background-size:190px 170px,230px 210px,270px 240px,310px 280px}
+body.ftlive-christmas:after{content:"❄  ✦  ❄  ✧  ❄";position:fixed;z-index:0;pointer-events:none;top:8px;left:0;right:0;text-align:center;letter-spacing:clamp(22px,8vw,110px);font-size:clamp(14px,2vw,24px);color:#eafff1;text-shadow:0 0 12px #9ee8bd;opacity:.42}
+body.ftlive-newyear:after{content:"✦  ✧  ✨  ✧  ✦";position:fixed;z-index:0;pointer-events:none;top:8px;left:0;right:0;text-align:center;letter-spacing:clamp(22px,8vw,110px);font-size:clamp(14px,2vw,24px);color:#ffe7a0;text-shadow:0 0 15px #e6b94d;opacity:.55}
+body.ftlive-christmas>* ,body.ftlive-newyear>*{position:relative;z-index:1}
+body.ftlive-christmas .ft-header,body.ftlive-christmas header{background:linear-gradient(110deg,#061b13f5,#123d2bf5,#32121df5)!important;border-bottom:1px solid #3a8059!important;box-shadow:0 8px 30px #020b08aa}
+body.ftlive-newyear .ft-header,body.ftlive-newyear header{background:linear-gradient(110deg,#07152af7,#172f53f7,#40351ff7)!important;border-bottom:1px solid #9a814b!important;box-shadow:0 8px 30px #020817aa}
+body.ftlive-christmas .header-tagline,body.ftlive-christmas .home-kicker{color:#b9edca!important}
+body.ftlive-newyear .header-tagline,body.ftlive-newyear .home-kicker{color:#f0d99c!important}
+body.ftlive-christmas .home-heading,body.ftlive-christmas h1,body.ftlive-christmas h2,body.ftlive-christmas h3,body.ftlive-christmas .competition-title{color:#f5fff6!important}
+body.ftlive-newyear .home-heading,body.ftlive-newyear h1,body.ftlive-newyear h2,body.ftlive-newyear h3,body.ftlive-newyear .competition-title{color:#fff3d1!important}
+body.ftlive-christmas .home-stat,body.ftlive-christmas .event-card,body.ftlive-christmas .sport-card,body.ftlive-christmas .detail,body.ftlive-christmas .empty,body.ftlive-christmas .language,body.ftlive-christmas .home-feature-card,body.ftlive-christmas .home-panel,body.ftlive-christmas .ft-card,body.ftlive-christmas .settings-card,body.ftlive-christmas .settings-option,body.ftlive-christmas .private-management-card,body.ftlive-christmas .private-admin-stat,body.ftlive-christmas .private-admin-top,body.ftlive-christmas .private-admin-tabs,body.ftlive-christmas .ft-motorsport-card,body.ftlive-christmas .ft-motorsport-intro,body.ftlive-christmas .ft-motorsport-note{background-color:#0d2b20!important;background-image:linear-gradient(145deg,#123b2b,#0a241b)!important;border-color:#286b49!important;color:#f5fff6!important;box-shadow:0 8px 25px #020d08aa}
+body.ftlive-newyear .home-stat,body.ftlive-newyear .event-card,body.ftlive-newyear .sport-card,body.ftlive-newyear .detail,body.ftlive-newyear .empty,body.ftlive-newyear .language,body.ftlive-newyear .home-feature-card,body.ftlive-newyear .home-panel,body.ftlive-newyear .ft-card,body.ftlive-newyear .settings-card,body.ftlive-newyear .settings-option,body.ftlive-newyear .private-management-card,body.ftlive-newyear .private-admin-stat,body.ftlive-newyear .private-admin-top,body.ftlive-newyear .private-admin-tabs,body.ftlive-newyear .ft-motorsport-card,body.ftlive-newyear .ft-motorsport-intro,body.ftlive-newyear .ft-motorsport-note{background-color:#102440!important;background-image:linear-gradient(145deg,#183657,#0c1e35)!important;border-color:#64769a!important;color:#fff9e9!important;box-shadow:0 8px 25px #020817aa}
+body.ftlive-christmas nav button,body.ftlive-christmas .header-tool,body.ftlive-christmas .settings-action,body.ftlive-christmas .settings-select,body.ftlive-christmas .back,body.ftlive-christmas .owner-stream-tab,body.ftlive-christmas .private-admin-actions button,body.ftlive-christmas .private-tab-button,body.ftlive-christmas .private-motif-button{background-color:#16452f!important;border-color:#39845b!important;color:#f5fff6!important}
+body.ftlive-newyear nav button,body.ftlive-newyear .header-tool,body.ftlive-newyear .settings-action,body.ftlive-newyear .settings-select,body.ftlive-newyear .back,body.ftlive-newyear .owner-stream-tab,body.ftlive-newyear .private-admin-actions button,body.ftlive-newyear .private-tab-button,body.ftlive-newyear .private-motif-button{background-color:#1b3659!important;border-color:#8b784d!important;color:#fff6dc!important}
+body.ftlive-christmas nav button.active,body.ftlive-christmas .owner-stream-tab.active,body.ftlive-christmas .private-tab-button.active{background:linear-gradient(120deg,#b5223b,#26794c)!important;border-color:#e34b58!important;color:white!important}
+body.ftlive-newyear nav button.active,body.ftlive-newyear .owner-stream-tab.active,body.ftlive-newyear .private-tab-button.active{background:linear-gradient(120deg,#8b6724,#247a91)!important;border-color:#e4c16a!important;color:white!important}
+body.ftlive-christmas input,body.ftlive-christmas textarea,body.ftlive-christmas select,body.ftlive-christmas .private-control-grid select,body.ftlive-christmas .owner-stream-tab:not(.active){background:#092319!important;color:#f5fff6!important;border-color:#34724e!important}
+body.ftlive-newyear input,body.ftlive-newyear textarea,body.ftlive-newyear select,body.ftlive-newyear .private-control-grid select,body.ftlive-newyear .owner-stream-tab:not(.active){background:#0b1c34!important;color:#fff9e9!important;border-color:#65799c!important}
+body.ftlive-christmas input::placeholder,body.ftlive-christmas textarea::placeholder{color:#a8cbb5!important}
+body.ftlive-newyear input::placeholder,body.ftlive-newyear textarea::placeholder{color:#b9c9df!important}
+body.ftlive-christmas footer{background:linear-gradient(90deg,#061b13,#123b29,#061b13)!important;border-top-color:#286b49!important;color:#c5e3ce!important}
+body.ftlive-newyear footer{background:linear-gradient(90deg,#07152a,#1b3456,#07152a)!important;border-top-color:#8a7548!important;color:#ead9ad!important}
+body.ftlive-christmas .tag.live{background:#762337!important;color:#ffe1e5!important}body.ftlive-christmas .tag.upcoming{background:#174d36!important;color:#d4f7df!important}
+body.ftlive-newyear .tag.live{background:#70402d!important;color:#ffe6bb!important}body.ftlive-newyear .tag.upcoming{background:#17465d!important;color:#d8f6ff!important}
+body.ftlive-christmas .live-dot{box-shadow:0 0 12px #ff5269}body.ftlive-newyear .live-dot{box-shadow:0 0 12px #e8c66b}
+body.ftlive-christmas .seasonal-banner{background:linear-gradient(100deg,#8d1d32,#c52e43 48%,#155c3a)!important;border:2px solid #e8b7a2!important;box-shadow:0 0 24px #d52d4566}
+body.ftlive-newyear .seasonal-banner{background:linear-gradient(100deg,#172e55,#765c2c 50%,#183b59)!important;border:2px solid #e8ca80!important;box-shadow:0 0 24px #e5b84b55}
+body.ftlive-christmas .ftlive-theme-preview-tools{background:linear-gradient(100deg,#0d3022,#381923)!important;border-color:#3b8057!important}
+body.ftlive-newyear .ftlive-theme-preview-tools{background:linear-gradient(100deg,#11294a,#473b22)!important;border-color:#8f794b!important}
+body.ftlive-christmas .ftlive-theme-preview-tools button,body.ftlive-newyear .ftlive-theme-preview-tools button{color:#fff!important}
+body.ftlive-christmas .player{border-color:#b52b42!important;box-shadow:0 0 18px #b52b4244}body.ftlive-newyear .player{border-color:#c49b43!important;box-shadow:0 0 18px #c49b4344}
+body.ftlive-christmas .private-admin-brand small{color:#9fe0b5!important}body.ftlive-newyear .private-admin-brand small{color:#f0d18a!important}
+@media(max-width:600px){body.ftlive-christmas:after,body.ftlive-newyear:after{letter-spacing:14px;font-size:13px}body.ftlive-christmas main,body.ftlive-newyear main{padding-top:18px}}
+
+/* Habillage festif renforcé : identité visuelle immédiatement reconnaissable */
+body.ftlive-christmas{
+ background-image:
+  radial-gradient(circle at 8% 12%,#f7fff0 0 1px,transparent 2px),
+  radial-gradient(circle at 84% 22%,#f7fff0 0 1px,transparent 2px),
+  radial-gradient(ellipse at 5% 0%,#236b43 0,transparent 34%),
+  radial-gradient(ellipse at 96% 8%,#7b2033 0,transparent 30%),
+  linear-gradient(180deg,#061a12 0%,#09271b 48%,#06150f 100%)!important;
+ background-size:150px 150px,190px 190px,auto,auto,auto!important;
+}
+body.ftlive-newyear{
+ background-image:
+  radial-gradient(circle at 14% 12%,#ffe8a6 0 1px,transparent 2px),
+  radial-gradient(circle at 82% 18%,#fff5d5 0 1px,transparent 2px),
+  radial-gradient(ellipse at 8% 0%,#234d83 0,transparent 36%),
+  radial-gradient(ellipse at 92% 6%,#82632b 0,transparent 32%),
+  linear-gradient(180deg,#06152c 0%,#102747 52%,#071326 100%)!important;
+ background-size:170px 170px,220px 220px,auto,auto,auto!important;
+}
+body.ftlive-christmas .ft-header,body.ftlive-christmas header{
+ background-image:linear-gradient(110deg,#052015f7 0%,#145234f5 48%,#5a1729f7 100%),repeating-linear-gradient(90deg,transparent 0 38px,#ffffff0b 39px 40px)!important;
+ border-bottom:2px solid #d5aa55!important;
+}
+body.ftlive-newyear .ft-header,body.ftlive-newyear header{
+ background-image:radial-gradient(circle at 12% 20%,#f7d98755 0 2px,transparent 3px),radial-gradient(circle at 88% 24%,#f7d98755 0 2px,transparent 3px),linear-gradient(110deg,#06142bf7,#18365df7 52%,#493719f7)!important;
+ border-bottom:2px solid #d9b45c!important;
+}
+body.ftlive-christmas .seasonal-banner{
+ position:relative;overflow:hidden;margin-top:16px!important;margin-bottom:12px!important;padding:20px 24px!important;
+ border:2px solid #f1d7a1!important;border-radius:18px!important;
+ background:linear-gradient(105deg,#7f172c 0%,#c42d43 38%,#17633d 72%,#0b3828 100%)!important;
+ box-shadow:0 0 0 4px #d4a84b22,0 0 32px #e33c4d66,inset 0 0 24px #fff2!important;
+ font-family:Georgia,serif;font-size:clamp(20px,3vw,30px);text-shadow:0 2px 5px #350813;
+}
+body.ftlive-christmas .seasonal-banner:before{content:"🎄  ❄  🎁";display:block;font-family:system-ui,sans-serif;font-size:clamp(20px,3vw,30px);letter-spacing:clamp(8px,2vw,24px);margin-bottom:5px}
+body.ftlive-christmas .seasonal-banner:after{content:"❄  ✨  ❄";display:block;font-family:system-ui,sans-serif;font-size:18px;letter-spacing:18px;margin-top:6px;color:#fff4d8}
+body.ftlive-newyear .seasonal-banner{
+ position:relative;overflow:hidden;margin-top:16px!important;margin-bottom:12px!important;padding:20px 24px!important;
+ border:2px solid #f5d98d!important;border-radius:18px!important;
+ background:radial-gradient(circle at 12% 50%,#f9d77b55 0 2px,transparent 3px),radial-gradient(circle at 88% 50%,#f9d77b55 0 2px,transparent 3px),linear-gradient(105deg,#081a39 0%,#183b69 34%,#725522 70%,#102c50 100%)!important;
+ box-shadow:0 0 0 4px #e4bd5b22,0 0 34px #e4bd5b77,inset 0 0 24px #fff2!important;
+ font-family:Georgia,serif;font-size:clamp(20px,3vw,30px);color:#fff1c4!important;text-shadow:0 2px 6px #000;
+}
+body.ftlive-newyear .seasonal-banner:before{content:"🎆  ✨  🥂";display:block;font-family:system-ui,sans-serif;font-size:clamp(20px,3vw,30px);letter-spacing:clamp(8px,2vw,24px);margin-bottom:5px}
+body.ftlive-newyear .seasonal-banner:after{content:"✨  🎇  ✨";display:block;font-family:system-ui,sans-serif;font-size:18px;letter-spacing:18px;margin-top:6px;color:#ffe8a6}
+body.ftlive-christmas .event-card,body.ftlive-christmas .home-panel,body.ftlive-christmas .home-feature-card,body.ftlive-christmas .ft-card,body.ftlive-christmas .sport-card,body.ftlive-christmas .settings-card,body.ftlive-christmas .private-management-card{border:1px solid #3b8c5c!important;box-shadow:0 7px 24px #020d08aa,0 0 12px #2b9b5b22!important}
+body.ftlive-newyear .event-card,body.ftlive-newyear .home-panel,body.ftlive-newyear .home-feature-card,body.ftlive-newyear .ft-card,body.ftlive-newyear .sport-card,body.ftlive-newyear .settings-card,body.ftlive-newyear .private-management-card{border:1px solid #a88a4d!important;box-shadow:0 7px 24px #020817aa,0 0 13px #d7b75a22!important}
+body.ftlive-christmas .nav-links button.active{background:linear-gradient(120deg,#b51f39,#17633d)!important;border:1px solid #e8c77d!important}
+body.ftlive-newyear .nav-links button.active{background:linear-gradient(120deg,#96702b,#1d5575)!important;border:1px solid #f0d68e!important}
+body.ftlive-christmas footer:before{content:"🎄  ✨  🎁  ❄  🎁  ✨  🎄";display:block;text-align:center;padding:10px;font-size:20px}
+body.ftlive-newyear footer:before{content:"🎆  ✨  🥂  ✨  🎇  ✨  🎆";display:block;text-align:center;padding:10px;font-size:20px}
+body.ftlive-christmas:after{content:"🎄  ❄  🎁  ✨  ❄  🎄";position:fixed;z-index:0;pointer-events:none;bottom:8px;top:auto;left:0;right:0;text-align:center;letter-spacing:clamp(8px,3vw,35px);font-size:clamp(16px,2vw,26px);color:#f7fff1;text-shadow:0 0 14px #b6f0ca;opacity:.65}
+body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-index:0;pointer-events:none;bottom:8px;top:auto;left:0;right:0;text-align:center;letter-spacing:clamp(8px,3vw,35px);font-size:clamp(16px,2vw,26px);color:#ffe8a6;text-shadow:0 0 16px #f3c75e;opacity:.72}
+@media(max-width:600px){body.ftlive-christmas .seasonal-banner,body.ftlive-newyear .seasonal-banner{padding:14px 10px!important;font-size:18px}body.ftlive-christmas .seasonal-banner:after,body.ftlive-newyear .seasonal-banner:after{letter-spacing:8px}}
+
+</style>
+
 </head>
 <body>
 <header class="ft-header">
@@ -2410,8 +2541,43 @@ function enhanceFTLiveEmptyStates(){
 function showPage(page){currentPage=page;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(page).classList.remove("hidden");document.querySelectorAll(".nav-links button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));if(page==="sports")backToSports();if(page==="private-space")restorePrivateSpaceSession();renderAll();window.scrollTo({top:0,behavior:"smooth"})}
 function goBack(){showPage(previousPage)}
 function renderAll(){syncRollingLeague1Schedule();renderHome();renderLive();renderUpcoming();renderSports();renderFavorites();renderPrivateBroadcasts();enhanceFTLiveEmptyStates()}
+
+let ftliveThemePreviewOverride="";
+function setFTLiveThemePreview(theme){
+ ftliveThemePreviewOverride=theme||"";
+ applyFTLiveSeasonalTheme();
+}
+function applyFTLiveSeasonalTheme(){
+ const params=new URLSearchParams(location.search);
+ const preview=ftliveThemePreviewOverride||params.get("ftlive-theme-preview")||"";
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const date={};parts.forEach(p=>{if(p.type!=="literal")date[p.type]=p.value});
+ const key=`${date.year}-${date.month}-${date.day}`;
+ let theme="",title="",subtitle="";
+ if(preview==="noel"||(!preview&&["2026-12-24","2026-12-25"].includes(key))){theme="christmas";title="🎄 Joyeux Noël sur FTLive 🎅";subtitle="Toute l’équipe FTLive vous souhaite de très belles fêtes !"}
+ else if(preview==="nouvel-an"||(!preview&&["2026-12-31","2027-01-01"].includes(key))){theme="newyear";title="✨ Bonne année sur FTLive ! 🥂";subtitle="Meilleurs vœux et plein de sport pour cette nouvelle année."}
+ document.body.classList.remove("ftlive-christmas","ftlive-newyear");
+ document.getElementById("ftlive-seasonal-banner")?.remove();
+ if(theme){
+  document.body.classList.add(theme==="christmas"?"ftlive-christmas":"ftlive-newyear");
+  const banner=document.createElement("div");banner.id="ftlive-seasonal-banner";banner.className="seasonal-banner";banner.setAttribute("role","status");
+  banner.innerHTML=`${title}<small>${subtitle}</small>`;
+  const header=document.querySelector(".ft-header, header");if(header)header.insertAdjacentElement("afterend",banner);
+ }
+ let tools=document.getElementById("ftlive-theme-preview-tools");
+ if(!tools){
+  tools=document.createElement("div");tools.id="ftlive-theme-preview-tools";tools.className="ftlive-theme-preview-tools";tools.setAttribute("aria-label","Aperçu des thèmes FTLive");
+  tools.innerHTML=`<strong>🎨 Aperçu des thèmes :</strong><button type="button" class="preview-christmas" onclick="setFTLiveThemePreview('noel')">🎄 Thème Noël</button><button type="button" class="preview-newyear" onclick="setFTLiveThemePreview('nouvel-an')">✨ Thème Jour de l’An</button><button type="button" onclick="setFTLiveThemePreview('')">↩ Thème automatique</button>`;
+  const header=document.querySelector(".ft-header, header");if(header)header.insertAdjacentElement("afterend",tools);
+ }
+ tools.querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed","false"));
+ const selected=preview==="noel"?tools.querySelector(".preview-christmas"):preview==="nouvel-an"?tools.querySelector(".preview-newyear"):null;
+ if(selected)selected.setAttribute("aria-pressed","true");
+}
+
 document.querySelectorAll(".nav-links button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 try{privateBroadcasts=loadPrivateBroadcasts();const ids=new Set(events.map(e=>e.id));privateBroadcasts.forEach(e=>{if(e&&e.id&&!ids.has(e.id))events.push(e)})}catch(e){}
+applyFTLiveSeasonalTheme();
 applySavedSettings();
 restoreAdminStreamSession();
 renderAll();
