@@ -1492,7 +1492,7 @@ let currentPage="home",previousPage="home",selectedSport=null;
 const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
 // CONFIGURATION REQUISE : créer une base Firebase Realtime Database et coller son URL ci-dessous.
 // Exemple : https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app
-const FTLIVE_SHARED_DATABASE_URL = "https://VOTRE-PROJET-default-rtdb.europe-west1.firebasedatabase.app";
+const FTLIVE_SHARED_DATABASE_URL = "https://ftlive-71eb7-default-rtdb.europe-west1.firebasedatabase.app";
 let ownerStreamCache={};
 let ownerStreamSyncReady=false;
 function sharedDatabaseReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)$/i.test(FTLIVE_SHARED_DATABASE_URL)&&!FTLIVE_SHARED_DATABASE_URL.includes("VOTRE-PROJET")}
