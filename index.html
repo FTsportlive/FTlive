@@ -9,7 +9,35 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1019">
-<title>FTLive - Sports en direct</title>
+<title>FTLive – Sport en direct, programmes et diffusions</title>
+<meta name="description" content="FTLive : retrouvez les programmes sportifs, les événements en direct et les diffusions. Toute l’actualité de vos directs sportifs au même endroit.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ftsportlive.github.io/FTlive/">
+<meta name="author" content="FTLive">
+<meta name="application-name" content="FTLive">
+<meta name="apple-mobile-web-app-title" content="FTLive">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='27' font-weight='900' fill='%23e63950'%3EFT%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="FTLive">
+<meta property="og:title" content="FTLive – Sport en direct">
+<meta property="og:description" content="Retrouvez les programmes sportifs, les événements en direct et les diffusions sur FTLive.">
+<meta property="og:url" content="https://ftsportlive.github.io/FTlive/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FTLive – Sport en direct">
+<meta name="twitter:description" content="Les programmes sportifs, événements en direct et diffusions sur FTLive.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "FTLive",
+  "alternateName": ["FTLive Sport", "FT Sport Live"],
+  "url": "https://ftsportlive.github.io/FTlive/",
+  "inLanguage": "fr-FR",
+  "description": "Plateforme de programmes sportifs, événements en direct et diffusions."
+}
+</script>
 <style>
 :root{--bg:#0b1019;--panel:#151e2c;--panel2:#1d293a;--red:#e52d40;--text:#fff;--muted:#aab5c5;--border:#29374a;--green:#24c58a}
 *{box-sizing:border-box}
@@ -1109,10 +1137,12 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
    <strong>🔴 Espace diffuseur</strong>
    <p>Accès réservé aux administrateurs autorisés.</p>
    <div id="admin-stream-lock" class="admin-stream-lock">
-    <label for="admin-stream-password">Mot de passe</label>
-    <input id="admin-stream-password" type="password" autocomplete="current-password" placeholder="Entre le mot de passe diffuseur" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
+    <label for="admin-stream-email">E-mail du compte administrateur Firebase</label>
+    <input id="admin-stream-email" type="email" autocomplete="username" placeholder="Ton adresse e-mail Firebase" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
+    <label for="admin-stream-password">Mot de passe Firebase</label>
+    <input id="admin-stream-password" type="password" autocomplete="current-password" placeholder="Mot de passe du compte Firebase" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
     <button class="settings-action" type="button" onclick="unlockAdminStream()">Accéder à l’espace diffuseur</button>
-    <p id="admin-stream-login-status" class="settings-note" aria-live="polite">Entre le mot de passe diffuseur pour afficher les commandes de diffusion.</p>
+    <p id="admin-stream-login-status" class="settings-note" aria-live="polite">Entre le mot de passe administrateur pour afficher les commandes de diffusion.</p>
    </div>
    <div id="admin-stream-controls" class="hidden">
    <p class="settings-note">Accès administrateur activé sur cet appareil.</p>
@@ -1624,6 +1654,8 @@ const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
 // CONFIGURATION REQUISE : créer une base Firebase Realtime Database et coller son URL ci-dessous.
 // Exemple : https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app
 const FTLIVE_SHARED_DATABASE_URL = "https://ftlive-71eb7-default-rtdb.europe-west1.firebasedatabase.app";
+const FTLIVE_FIREBASE_API_KEY = "AIzaSyAVzFZzug_Xucw5jc7xIiB-vNubwbiV-Q";
+const FTLIVE_ADMIN_UID = "wJXW39f8HuSq10df70MLq9vJij62";
 const FTLIVE_AUTH_TOKEN_KEY = "ftlive-firebase-admin-token";
 function getFtliveAdminToken(){try{return sessionStorage.getItem(FTLIVE_AUTH_TOKEN_KEY)||""}catch(e){return ""}}
 function withFtliveAdminAuth(url){const token=getFtliveAdminToken();return token?url+(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(token):url}
@@ -2351,30 +2383,33 @@ function clearPrivateEarningsReport(){
  savePrivateEarnings({sessions:[]});renderPrivateEarningsReport();
 }
 
-function unlockAdminStream(){
- const input=document.getElementById("admin-stream-password"),status=document.getElementById("admin-stream-login-status");
- if(!input)return;
- const password=input.value;
- if(password!=="adminpsg"){
-  if(status)status.textContent="Mot de passe incorrect.";
-  input.value="";input.focus();return;
- }
- try{sessionStorage.setItem("ftlive-admin-unlocked","yes")}catch(e){}
- document.getElementById("admin-stream-lock")?.classList.add("hidden");
- document.getElementById("admin-stream-controls")?.classList.remove("hidden");
- input.value="";
- if(status)status.textContent="Accès à l’espace diffuseur autorisé.";
- renderAdminMatchRequests();renderPrivateEarningsReport();
- pullSharedOwnerStream();
+async function unlockAdminStream(){
+ const input=document.getElementById("admin-stream-password"),email=document.getElementById("admin-stream-email"),status=document.getElementById("admin-stream-login-status");
+ if(!input||!email)return;
+ const mail=email.value.trim(),password=input.value;
+ if(!mail||!password){if(status)status.textContent="Saisis l’e-mail et le mot de passe de ton compte Firebase.";return}
+ if(status)status.textContent="Connexion sécurisée à Firebase…";
+ try{
+  const response=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(FTLIVE_FIREBASE_API_KEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:mail,password,returnSecureToken:true})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result?.error?.message||"Connexion Firebase refusée.");
+  if(result.localId!==FTLIVE_ADMIN_UID)throw new Error("Ce compte Firebase n’est pas l’administrateur autorisé.");
+  sessionStorage.setItem(FTLIVE_AUTH_TOKEN_KEY,result.idToken);
+  sessionStorage.setItem("ftlive-admin-unlocked","yes");
+  document.getElementById("admin-stream-lock")?.classList.add("hidden");
+  document.getElementById("admin-stream-controls")?.classList.remove("hidden");
+  input.value="";if(status)status.textContent="Accès administrateur Firebase autorisé.";renderAdminMatchRequests();renderPrivateEarningsReport();
+  await pullSharedOwnerStream();
+ }catch(e){if(status)status.textContent=e.message==="INVALID_LOGIN_CREDENTIALS"?"Identifiants Firebase incorrects.":e.message;input.value="";input.focus()}
 }
 function lockAdminStream(){
  try{sessionStorage.removeItem("ftlive-admin-unlocked");sessionStorage.removeItem(FTLIVE_AUTH_TOKEN_KEY)}catch(e){}
  document.getElementById("admin-stream-controls")?.classList.add("hidden");
  document.getElementById("admin-stream-lock")?.classList.remove("hidden");
- const status=document.getElementById("admin-stream-login-status");if(status)status.textContent="Session diffuseur fermée.";
+ const status=document.getElementById("admin-stream-login-status");if(status)status.textContent="Session administrateur fermée.";
 }
 function restoreAdminStreamSession(){
- try{if(sessionStorage.getItem("ftlive-admin-unlocked")==="yes"){document.getElementById("admin-stream-lock")?.classList.add("hidden");document.getElementById("admin-stream-controls")?.classList.remove("hidden");renderAdminMatchRequests();renderPrivateEarningsReport()}}catch(e){}
+ try{if(sessionStorage.getItem("ftlive-admin-unlocked")==="yes"&&getFtliveAdminToken()){document.getElementById("admin-stream-lock")?.classList.add("hidden");document.getElementById("admin-stream-controls")?.classList.remove("hidden");renderAdminMatchRequests();renderPrivateEarningsReport()}}catch(e){}
 }
 function toggleSettings(open){
  const panel=document.getElementById("settings-panel");if(!panel)return;
