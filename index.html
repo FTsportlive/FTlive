@@ -978,8 +978,10 @@ button:active{transform:scale(.985)}
    <strong>🔴 Espace diffuseur</strong>
    <p>Accès réservé aux administrateurs autorisés.</p>
    <div id="admin-stream-lock" class="admin-stream-lock">
-    <label for="admin-stream-password">Mot de passe admin</label>
-    <input id="admin-stream-password" type="password" autocomplete="current-password" placeholder="Saisir le mot de passe" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
+    <label for="admin-stream-email">E-mail du compte administrateur Firebase</label>
+    <input id="admin-stream-email" type="email" autocomplete="username" placeholder="Ton adresse e-mail Firebase" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
+    <label for="admin-stream-password">Mot de passe Firebase</label>
+    <input id="admin-stream-password" type="password" autocomplete="current-password" placeholder="Mot de passe du compte Firebase" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
     <button class="settings-action" type="button" onclick="unlockAdminStream()">Accéder à l’espace diffuseur</button>
     <p id="admin-stream-login-status" class="settings-note" aria-live="polite">Entre le mot de passe administrateur pour afficher les commandes de diffusion.</p>
    </div>
@@ -1493,6 +1495,11 @@ const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
 // CONFIGURATION REQUISE : créer une base Firebase Realtime Database et coller son URL ci-dessous.
 // Exemple : https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app
 const FTLIVE_SHARED_DATABASE_URL = "https://ftlive-71eb7-default-rtdb.europe-west1.firebasedatabase.app";
+const FTLIVE_FIREBASE_API_KEY = "AIzaSyAVzFZzug_Xucw5jc7xIiB-vNubwbiV-Q";
+const FTLIVE_ADMIN_UID = "wJXW39f8HuSq10df70MLq9vJij62";
+const FTLIVE_AUTH_TOKEN_KEY = "ftlive-firebase-admin-token";
+function getFtliveAdminToken(){try{return sessionStorage.getItem(FTLIVE_AUTH_TOKEN_KEY)||""}catch(e){return ""}}
+function withFtliveAdminAuth(url){const token=getFtliveAdminToken();return token?url+(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(token):url}
 let ownerStreamCache={};
 let ownerStreamSyncReady=false;
 function sharedDatabaseReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)$/i.test(FTLIVE_SHARED_DATABASE_URL)&&!FTLIVE_SHARED_DATABASE_URL.includes("VOTRE-PROJET")}
@@ -1719,7 +1726,7 @@ async function pushSharedOwnerStream(state){
   updateOwnerStreamStatus();return false;
  }
  try{
-  const response=await fetch(sharedStreamEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(state)});
+  const response=await fetch(withFtliveAdminAuth(sharedStreamEndpoint()),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(state)});
   if(!response.ok)throw new Error("save");
   ownerStreamSyncReady=true;updateOwnerStreamStatus();renderAll();return true;
  }catch(e){const status=document.getElementById("owner-stream-status");if(status)status.textContent="Impossible de synchroniser : vérifie la base de données FTLive.";return false}
@@ -1746,12 +1753,35 @@ async function saveOwnerStreamUrl(){
  const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
  const state={...getOwnerStream(),title,url,mode:getOwnerStreamMode()};field.value=url;await pushSharedOwnerStream(state);
 }
+function normalizeProgramTitle(value){
+ return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim();
+}
+function findProgramForOwnerStream(title){
+ const wanted=normalizeProgramTitle(title);
+ if(!wanted)return null;
+ return events.find(e=>normalizeProgramTitle(e.name)===wanted)
+  ||events.find(e=>normalizeProgramTitle(e.name).includes(wanted)||wanted.includes(normalizeProgramTitle(e.name)));
+}
+function ensureOwnerStreamProgram(title,previous,now){
+ let program=findProgramForOwnerStream(title);
+ if(program)return {...program};
+ const stableId="owner-program-"+normalizeProgramTitle(title).replace(/\\s+/g,"-").slice(0,70);
+ program=events.find(e=>e.id===stableId);
+ if(!program){
+  program={id:stableId,sport:"Football",name:title,competition:"Programme créé automatiquement · FTLive",date:new Date(now).toISOString(),languages:["Direct"],officialUrl:"",externalWatchUrl:"",streamUrl:"",scheduleLive:true,ownerCreated:true};
+  events.push(program);
+ }
+ return {...program};
+}
 async function startOwnerStream(){
  const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value||getOwnerStream().url||"");
  if(!url){document.getElementById("owner-stream-status").textContent="Ajoute d’abord une adresse HTTPS valide.";return}
  const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
  if(!title){const status=document.getElementById("home-owner-stream-status")||document.getElementById("owner-stream-status");if(status)status.textContent="Ajoute un nom à ta diffusion avant de démarrer.";return}
- const previous=getOwnerStream(),now=Date.now();const continuing=!!(previous.active&&previous.startedAt);const state={...previous,title,url,mode:getOwnerStreamMode(),active:true,startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now};field.value=url;await pushSharedOwnerStream(state);renderPrivateEarningsReport();
+ const previous=getOwnerStream(),now=Date.now(),continuing=!!(previous.active&&previous.startedAt);
+ const program=ensureOwnerStreamProgram(title,previous,now);
+ const state={...previous,title,url,mode:getOwnerStreamMode(),active:true,eventId:program.id,program:{...program,scheduleLive:true,date:program.date||new Date(now).toISOString()},startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now};
+ field.value=url;await pushSharedOwnerStream(state);renderPrivateEarningsReport();
 }
 async function stopOwnerStream(){
  const stopTime=Date.now();finalizePrivateEarningsSession(stopTime);const state={...getOwnerStream(),active:false,endedAt:stopTime,updatedAt:stopTime};
@@ -1776,7 +1806,7 @@ function updateOwnerStreamStatus(){
  if(status&&sharedDatabaseReady())status.textContent=state.active?"🔴 Diffusion active et partagée entre les appareils.":"Aucune diffusion partagée active.";
  else if(status)status.textContent="Base partagée à configurer pour synchroniser la diffusion entre les appareils.";
 }
-function isOwnerStreamActive(e){const s=getOwnerStream();return e.id===OWNER_STREAM_EVENT_ID&&!!s.active&&!!s.url}
+function isOwnerStreamActive(e){const s=getOwnerStream();return !!s.active&&!!s.url&&(e.id===(s.eventId||OWNER_STREAM_EVENT_ID)||e.id===OWNER_STREAM_EVENT_ID)}
 
 function loadFavorites(){try{const v=JSON.parse(localStorage.getItem("ftlive-favorites")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 let favorites=loadFavorites();
@@ -1797,9 +1827,18 @@ function status(e){if(isFinished(e))return "Terminé";if(isOwnerStreamActive(e))
 function liveEvents(){
  const stream=getOwnerStream();
  if(stream.active&&stream.url){
-  const ownerEvent={id:OWNER_STREAM_EVENT_ID,sport:"Football",name:stream.title||"Ma diffusion",competition:"Ma diffusion FTLive",date:new Date(Number(stream.startedAt)||Date.now()).toISOString(),languages:["Direct"],officialUrl:"",externalWatchUrl:"",streamUrl:"",scheduleLive:true};
-  const index=events.findIndex(e=>e.id===OWNER_STREAM_EVENT_ID);
-  if(index>=0)events[index]={...events[index],...ownerEvent};else events.push(ownerEvent);
+  const program=stream.program&&typeof stream.program==="object"?stream.program:null;
+  const eventId=stream.eventId||(program&&program.id)||OWNER_STREAM_EVENT_ID;
+  let index=events.findIndex(e=>e.id===eventId);
+  if(index<0&&program){
+   events.push({...program,id:eventId,name:program.name||stream.title||"Ma diffusion",date:program.date||new Date(Number(stream.startedAt)||Date.now()).toISOString(),scheduleLive:true});
+   index=events.length-1;
+  }
+  if(index>=0)events[index]={...events[index],...(program||{}),id:eventId,name:(program&&program.name)||stream.title||events[index].name,date:(program&&program.date)||events[index].date,scheduleLive:true};
+  else{
+   const ownerEvent={id:eventId,sport:"Football",name:stream.title||"Ma diffusion",competition:"Programme créé automatiquement · FTLive",date:new Date(Number(stream.startedAt)||Date.now()).toISOString(),languages:["Direct"],officialUrl:"",externalWatchUrl:"",streamUrl:"",scheduleLive:true,ownerCreated:true};
+   events.push(ownerEvent);
+  }
  }
  return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e)||(!e.scheduleStatus&&Date.now()>=startTime(e)&&Date.now()<=endTime(e)))).sort((a,b)=>startTime(a)-startTime(b))
 }
@@ -2185,24 +2224,33 @@ function clearPrivateEarningsReport(){
  savePrivateEarnings({sessions:[]});renderPrivateEarningsReport();
 }
 
-function unlockAdminStream(){
- const input=document.getElementById("admin-stream-password"),status=document.getElementById("admin-stream-login-status");
- if(!input)return;
- if(input.value===ADMIN_STREAM_PASSWORD){
-  try{sessionStorage.setItem("ftlive-admin-unlocked","yes")}catch(e){}
+async function unlockAdminStream(){
+ const input=document.getElementById("admin-stream-password"),email=document.getElementById("admin-stream-email"),status=document.getElementById("admin-stream-login-status");
+ if(!input||!email)return;
+ const mail=email.value.trim(),password=input.value;
+ if(!mail||!password){if(status)status.textContent="Saisis l’e-mail et le mot de passe de ton compte Firebase.";return}
+ if(status)status.textContent="Connexion sécurisée à Firebase…";
+ try{
+  const response=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(FTLIVE_FIREBASE_API_KEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:mail,password,returnSecureToken:true})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result?.error?.message||"Connexion Firebase refusée.");
+  if(result.localId!==FTLIVE_ADMIN_UID)throw new Error("Ce compte Firebase n’est pas l’administrateur autorisé.");
+  sessionStorage.setItem(FTLIVE_AUTH_TOKEN_KEY,result.idToken);
+  sessionStorage.setItem("ftlive-admin-unlocked","yes");
   document.getElementById("admin-stream-lock")?.classList.add("hidden");
   document.getElementById("admin-stream-controls")?.classList.remove("hidden");
-  input.value="";if(status)status.textContent="Accès autorisé.";renderAdminMatchRequests();renderPrivateEarningsReport();
- }else{if(status)status.textContent="Mot de passe incorrect. Réessaie.";input.value="";input.focus()}
+  input.value="";if(status)status.textContent="Accès administrateur Firebase autorisé.";renderAdminMatchRequests();renderPrivateEarningsReport();
+  await pullSharedOwnerStream();
+ }catch(e){if(status)status.textContent=e.message==="INVALID_LOGIN_CREDENTIALS"?"Identifiants Firebase incorrects.":e.message;input.value="";input.focus()}
 }
 function lockAdminStream(){
- try{sessionStorage.removeItem("ftlive-admin-unlocked")}catch(e){}
+ try{sessionStorage.removeItem("ftlive-admin-unlocked");sessionStorage.removeItem(FTLIVE_AUTH_TOKEN_KEY)}catch(e){}
  document.getElementById("admin-stream-controls")?.classList.add("hidden");
  document.getElementById("admin-stream-lock")?.classList.remove("hidden");
  const status=document.getElementById("admin-stream-login-status");if(status)status.textContent="Session administrateur fermée.";
 }
 function restoreAdminStreamSession(){
- try{if(sessionStorage.getItem("ftlive-admin-unlocked")==="yes"){document.getElementById("admin-stream-lock")?.classList.add("hidden");document.getElementById("admin-stream-controls")?.classList.remove("hidden");renderAdminMatchRequests();renderPrivateEarningsReport()}}catch(e){}
+ try{if(sessionStorage.getItem("ftlive-admin-unlocked")==="yes"&&getFtliveAdminToken()){document.getElementById("admin-stream-lock")?.classList.add("hidden");document.getElementById("admin-stream-controls")?.classList.remove("hidden");renderAdminMatchRequests();renderPrivateEarningsReport()}}catch(e){}
 }
 function toggleSettings(open){
  const panel=document.getElementById("settings-panel");if(!panel)return;
