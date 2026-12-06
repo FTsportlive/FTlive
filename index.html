@@ -9,35 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b1019">
-<title>FTLive – Sport en direct, programmes et diffusions</title>
-<meta name="description" content="FTLive : retrouvez les programmes sportifs, les événements en direct et les diffusions. Toute l’actualité de vos directs sportifs au même endroit.">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<link rel="canonical" href="https://ftsportlive.github.io/FTlive/">
-<meta name="author" content="FTLive">
-<meta name="application-name" content="FTLive">
-<meta name="apple-mobile-web-app-title" content="FTLive">
-<meta name="theme-color" content="#0b1220">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='27' font-weight='900' fill='%23e63950'%3EFT%3C/text%3E%3C/svg%3E">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="FTLive">
-<meta property="og:title" content="FTLive – Sport en direct">
-<meta property="og:description" content="Retrouvez les programmes sportifs, les événements en direct et les diffusions sur FTLive.">
-<meta property="og:url" content="https://ftsportlive.github.io/FTlive/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="FTLive – Sport en direct">
-<meta name="twitter:description" content="Les programmes sportifs, événements en direct et diffusions sur FTLive.">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "FTLive",
-  "alternateName": ["FTLive Sport", "FT Sport Live"],
-  "url": "https://ftsportlive.github.io/FTlive/",
-  "inLanguage": "fr-FR",
-  "description": "Plateforme de programmes sportifs, événements en direct et diffusions."
-}
-</script>
+<title>FTLive - Sports en direct</title>
 <style>
 :root{--bg:#0b1019;--panel:#151e2c;--panel2:#1d293a;--red:#e52d40;--text:#fff;--muted:#aab5c5;--border:#29374a;--green:#24c58a}
 *{box-sizing:border-box}
@@ -1137,12 +1109,10 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
    <strong>🔴 Espace diffuseur</strong>
    <p>Accès réservé aux administrateurs autorisés.</p>
    <div id="admin-stream-lock" class="admin-stream-lock">
-    <label for="admin-stream-email">E-mail du compte administrateur Firebase</label>
-    <input id="admin-stream-email" type="email" autocomplete="username" placeholder="Ton adresse e-mail Firebase" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
-    <label for="admin-stream-password">Mot de passe Firebase</label>
-    <input id="admin-stream-password" type="password" autocomplete="current-password" placeholder="Mot de passe du compte Firebase" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
+    <label for="admin-stream-password">Mot de passe</label>
+    <input id="admin-stream-password" type="password" autocomplete="current-password" placeholder="Entre le mot de passe diffuseur" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff" onkeydown="if(event.key==='Enter')unlockAdminStream()">
     <button class="settings-action" type="button" onclick="unlockAdminStream()">Accéder à l’espace diffuseur</button>
-    <p id="admin-stream-login-status" class="settings-note" aria-live="polite">Entre le mot de passe administrateur pour afficher les commandes de diffusion.</p>
+    <p id="admin-stream-login-status" class="settings-note" aria-live="polite">Entre le mot de passe diffuseur pour afficher les commandes de diffusion.</p>
    </div>
    <div id="admin-stream-controls" class="hidden">
    <p class="settings-note">Accès administrateur activé sur cet appareil.</p>
@@ -1654,15 +1624,21 @@ const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
 // CONFIGURATION REQUISE : créer une base Firebase Realtime Database et coller son URL ci-dessous.
 // Exemple : https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app
 const FTLIVE_SHARED_DATABASE_URL = "https://ftlive-71eb7-default-rtdb.europe-west1.firebasedatabase.app";
-const FTLIVE_FIREBASE_API_KEY = "AIzaSyAVzFZzug_Xucw5jc7xIiB-vNubwbiV-Q";
-const FTLIVE_ADMIN_UID = "wJXW39f8HuSq10df70MLq9vJij62";
-const FTLIVE_AUTH_TOKEN_KEY = "ftlive-firebase-admin-token";
-function getFtliveAdminToken(){try{return sessionStorage.getItem(FTLIVE_AUTH_TOKEN_KEY)||""}catch(e){return ""}}
-function withFtliveAdminAuth(url){const token=getFtliveAdminToken();return token?url+(url.includes("?")?"&":"?")+"auth="+encodeURIComponent(token):url}
+// URL du Worker Cloudflare dédié aux diffusions. À renseigner après son déploiement.
+const FTLIVE_STREAM_WORKER_URL = "https://REMPLACE-MOI.workers.dev";
+const FTLIVE_STREAM_TOKEN_KEY = "ftlive-stream-session-token";
+function getFtliveStreamToken(){try{return sessionStorage.getItem(FTLIVE_STREAM_TOKEN_KEY)||""}catch(e){return ""}}
+function streamWorkerReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.workers\.dev$/i.test(FTLIVE_STREAM_WORKER_URL)}
+async function authenticateFtliveWorker(password){
+ const response=await fetch(FTLIVE_STREAM_WORKER_URL.replace(/\/$/,"")+"/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.token)throw new Error(response.status===401?"Mot de passe incorrect.":(result.error||"Connexion refusée par le Worker."));
+ sessionStorage.setItem(FTLIVE_STREAM_TOKEN_KEY,result.token);return result.token;
+}
+function sharedDatabaseReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)$/i.test(FTLIVE_SHARED_DATABASE_URL)&&!FTLIVE_SHARED_DATABASE_URL.includes("VOTRE-PROJET")}
+function sharedStreamEndpoint(){return FTLIVE_STREAM_WORKER_URL.replace(/\/$/,"")+"/owner-stream"}
 let ownerStreamCache={};
 let ownerStreamSyncReady=false;
-function sharedDatabaseReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:firebasedatabase\.app|firebaseio\.com)$/i.test(FTLIVE_SHARED_DATABASE_URL)&&!FTLIVE_SHARED_DATABASE_URL.includes("VOTRE-PROJET")}
-function sharedStreamEndpoint(){return FTLIVE_SHARED_DATABASE_URL.replace(/\/$/,"")+"/ftlive/ownerStream.json"}
 function sharedRequestsEndpoint(){return FTLIVE_SHARED_DATABASE_URL.replace(/\/$/,"")+"/ftlive/matchRequests.json"}
 function sharedRequestedEventsEndpoint(){return FTLIVE_SHARED_DATABASE_URL.replace(/\/$/,"")+"/ftlive/requestedEvents.json"}
 
@@ -1866,29 +1842,31 @@ async function rejectMatchRequest(id){matchRequests=matchRequests.filter(r=>r.id
 
 function getOwnerStream(){return ownerStreamCache||{}}
 async function pullSharedOwnerStream(){
- if(!sharedDatabaseReady())return;
+ if(!streamWorkerReady())return;
  try{
   const response=await fetch(sharedStreamEndpoint(),{cache:"no-store"});
-  if(!response.ok)throw new Error("sync");
+  if(!response.ok)throw new Error("sync-read-"+response.status);
   const data=await response.json();ownerStreamCache=data&&typeof data==="object"?data:{};
   ownerStreamSyncReady=true;
-  if(!ownerStreamCache.url){try{ownerStreamCache=JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")||{}}catch(e){}}
+  try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(ownerStreamCache))}catch(e){}
   updateOwnerStreamStatus();renderAll();
- }catch(e){const status=document.getElementById("owner-stream-status");if(status)status.textContent="Synchronisation indisponible : vérifie la configuration de la base FTLive."}
+ }catch(e){console.warn("FTLive : lecture de la diffusion distante impossible",e);const status=document.getElementById("owner-stream-status");if(status)status.textContent="Synchronisation indisponible : vérifie le Worker Cloudflare FTLive."}
 }
 async function pushSharedOwnerStream(state){
  ownerStreamCache=state;
  try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(state))}catch(e){}
- if(!sharedDatabaseReady()){
+ if(!streamWorkerReady()){
   const status=document.getElementById("owner-stream-status");
-  if(status)status.textContent="Configuration de la base partagée nécessaire pour activer la diffusion sur tous les appareils.";
+  if(status)status.textContent="Configure le Worker Cloudflare de diffusion pour partager le direct entre les appareils.";
   updateOwnerStreamStatus();return false;
  }
+ const token=getFtliveStreamToken();
+ if(!token){const status=document.getElementById("owner-stream-status");if(status)status.textContent="Reconnecte-toi à l’espace diffuseur pour autoriser la diffusion.";return false}
  try{
-  const response=await fetch(withFtliveAdminAuth(sharedStreamEndpoint()),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(state)});
-  if(!response.ok)throw new Error("save");
+  const response=await fetch(sharedStreamEndpoint(),{method:"PUT",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(state)});
+  if(!response.ok)throw new Error("save-"+response.status);
   ownerStreamSyncReady=true;updateOwnerStreamStatus();renderAll();return true;
- }catch(e){const status=document.getElementById("owner-stream-status");if(status)status.textContent="Impossible de synchroniser : vérifie la base de données FTLive.";return false}
+ }catch(e){console.warn("FTLive : écriture de la diffusion distante impossible",e);const status=document.getElementById("owner-stream-status");if(status)status.textContent="La diffusion reste enregistrée sur cet appareil, mais le Worker Cloudflare refuse la synchronisation.";return false}
 }
 function getOwnerStreamMode(){return document.querySelector(".owner-stream-tab.active")?.dataset.mode||localStorage.getItem("ftlive-owner-stream-mode")||getOwnerStream().mode||"https"}
 function setOwnerStreamMode(mode){
@@ -1913,34 +1891,37 @@ async function saveOwnerStreamUrl(){
  const state={...getOwnerStream(),title,url,mode:getOwnerStreamMode()};field.value=url;await pushSharedOwnerStream(state);
 }
 function normalizeProgramTitle(value){
- return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim();
+ return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim();
 }
 function findProgramForOwnerStream(title){
  const wanted=normalizeProgramTitle(title);
  if(!wanted)return null;
- return events.find(e=>normalizeProgramTitle(e.name)===wanted)
-  ||events.find(e=>normalizeProgramTitle(e.name).includes(wanted)||wanted.includes(normalizeProgramTitle(e.name)));
+ // Seul un titre identique à un programme existant peut être diffusé.
+ return events.find(e=>normalizeProgramTitle(e.name)===wanted)||null;
 }
-function ensureOwnerStreamProgram(title,previous,now){
- let program=findProgramForOwnerStream(title);
- if(program)return {...program};
- const stableId="owner-program-"+normalizeProgramTitle(title).replace(/\\s+/g,"-").slice(0,70);
- program=events.find(e=>e.id===stableId);
- if(!program){
-  program={id:stableId,sport:"Football",name:title,competition:"Programme créé automatiquement · FTLive",date:new Date(now).toISOString(),languages:["Direct"],officialUrl:"",externalWatchUrl:"",streamUrl:"",scheduleLive:true,ownerCreated:true};
-  events.push(program);
- }
- return {...program};
+function ensureOwnerStreamProgram(title){
+ // Ne crée jamais de programme automatiquement.
+ const existing=findProgramForOwnerStream(title);
+ return existing?{...existing}:null;
 }
 async function startOwnerStream(){
  const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value||getOwnerStream().url||"");
- if(!url){document.getElementById("owner-stream-status").textContent="Ajoute d’abord une adresse HTTPS valide.";return}
+ const status=document.getElementById("owner-stream-status");
+ if(!url){if(status)status.textContent="Ajoute d’abord une adresse HTTPS valide.";return}
  const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
- if(!title){const status=document.getElementById("home-owner-stream-status")||document.getElementById("owner-stream-status");if(status)status.textContent="Ajoute un nom à ta diffusion avant de démarrer.";return}
+ if(!title){if(status)status.textContent="Saisis le titre exact d’un programme déjà créé.";return}
+ const program=ensureOwnerStreamProgram(title);
+ if(!program){const message="Aucun programme existant ne correspond exactement à ce titre. Crée d’abord le programme, puis recopie son titre.";if(status)status.textContent=message;const homeStatus=document.getElementById("home-owner-stream-status");if(homeStatus)homeStatus.textContent=message;return}
  const previous=getOwnerStream(),now=Date.now(),continuing=!!(previous.active&&previous.startedAt);
- const program=ensureOwnerStreamProgram(title,previous,now);
- const state={...previous,title,url,mode:getOwnerStreamMode(),active:true,eventId:program.id,program:{...program,scheduleLive:true,date:program.date||new Date(now).toISOString()},startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now};
- field.value=url;await pushSharedOwnerStream(state);renderPrivateEarningsReport();
+ const state={...previous,title:program.name,url,mode:getOwnerStreamMode(),active:true,eventId:program.id,program:{...program,scheduleLive:true},startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now};
+ field.value=url;
+ const synced=await pushSharedOwnerStream(state);
+ // La diffusion démarre sur cet appareil même si la synchronisation distante est indisponible.
+ ownerStreamCache=state;try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(state))}catch(e){}
+ renderAll();renderPrivateEarningsReport();
+ const finalMessage=synced?"🔴 Diffusion lancée et synchronisée sur le programme existant : "+program.name:"🔴 Diffusion lancée sur cet appareil : "+program.name+". Attention : le Worker Cloudflare refuse encore la synchronisation vers les autres appareils.";
+ if(status)status.textContent=finalMessage;
+ const homeStatus=document.getElementById("home-owner-stream-status");if(homeStatus)homeStatus.textContent=finalMessage;
 }
 async function stopOwnerStream(){
  const stopTime=Date.now();finalizePrivateEarningsSession(stopTime);const state={...getOwnerStream(),active:false,endedAt:stopTime,updatedAt:stopTime};
@@ -1962,8 +1943,8 @@ function updateOwnerStreamStatus(){
  if(field&&document.activeElement!==field)field.value=state.url||"";
  const titleField=document.getElementById("owner-stream-title");if(titleField&&document.activeElement!==titleField)titleField.value=state.title||"";
  setOwnerStreamMode(state.mode||"https");updateOwnerStreamModeHelp();
- if(status&&sharedDatabaseReady())status.textContent=state.active?"🔴 Diffusion active et partagée entre les appareils.":"Aucune diffusion partagée active.";
- else if(status)status.textContent="Base partagée à configurer pour synchroniser la diffusion entre les appareils.";
+ if(status&&streamWorkerReady())status.textContent=state.active?"🔴 Diffusion active et synchronisée entre les appareils.":"Worker de diffusion connecté. Aucune diffusion active.";
+ else if(status)status.textContent="Configure le Worker Cloudflare de diffusion pour synchroniser le direct entre les appareils.";
 }
 function isOwnerStreamActive(e){const s=getOwnerStream();return !!s.active&&!!s.url&&(e.id===(s.eventId||OWNER_STREAM_EVENT_ID)||e.id===OWNER_STREAM_EVENT_ID)}
 
@@ -2069,7 +2050,12 @@ function renderPrivateBroadcasts(){
  if(history)history.innerHTML=finished.map(e=>`<div class="private-scheduled-item"><strong>${esc(e.name)}</strong><small>${esc(e.competition)} · Créé le ${new Date(e.createdAt||startTime(e)).toLocaleString("fr-FR")} · ${fmtDate(e.date)}</small><span class="private-status">Terminée</span><div class="teaser-actions" style="margin-top:9px"><button type="button" onclick="openDetails('${esc(e.id)}')">Consulter</button><button type="button" onclick="deletePrivateBroadcast('${esc(e.id)}')">Supprimer de l’historique</button></div></div>`).join("")||'<p class="muted">Aucune diffusion terminée dans l’historique.</p>';
 }
 function deletePrivateBroadcast(id){if(!confirm("Supprimer définitivement cette diffusion de FTLive ?"))return;privateBroadcasts=loadPrivateBroadcasts().filter(e=>e.id!==id);events=events.filter(e=>e.id!==id);savePrivateBroadcasts();try{localStorage.setItem("ftlive-requested-events",JSON.stringify(events.filter(x=>x.privateScheduled||x.requestedByOwner)))}catch(e){}renderAll();renderPrivateBroadcasts()}
-function unlockPrivateSpace(){const input=document.getElementById("private-space-password"),status=document.getElementById("private-space-login-status");if(!input)return;if(input.value===ADMIN_STREAM_PASSWORD){try{sessionStorage.setItem("ftlive-private-space-unlocked","yes")}catch(e){}document.getElementById("private-space-lock")?.classList.add("hidden");document.getElementById("private-space-controls")?.classList.remove("hidden");input.value="";if(status)status.textContent="Accès autorisé.";renderPrivateBroadcasts();switchPrivateAdminTab("diffusion")}else{if(status)status.textContent="Mot de passe incorrect.";input.value="";input.focus()}}
+async function unlockPrivateSpace(){
+ const input=document.getElementById("private-space-password"),status=document.getElementById("private-space-login-status");if(!input)return;
+ if(!streamWorkerReady()){if(status)status.textContent="Le Worker Cloudflare de diffusion n’est pas encore configuré.";return}
+ try{await authenticateFtliveWorker(input.value);sessionStorage.setItem("ftlive-private-space-unlocked","yes");document.getElementById("private-space-lock")?.classList.add("hidden");document.getElementById("private-space-controls")?.classList.remove("hidden");input.value="";if(status)status.textContent="Accès autorisé.";renderPrivateBroadcasts();switchPrivateAdminTab("diffusion")}
+ catch(e){if(status)status.textContent=e.message||"Mot de passe incorrect.";input.value="";input.focus()}
+}
 function lockPrivateSpace(){try{sessionStorage.removeItem("ftlive-private-space-unlocked")}catch(e){}document.getElementById("private-space-controls")?.classList.add("hidden");document.getElementById("private-space-lock")?.classList.remove("hidden")}
 function restorePrivateSpaceSession(){try{if(sessionStorage.getItem("ftlive-private-space-unlocked")==="yes"){document.getElementById("private-space-lock")?.classList.add("hidden");document.getElementById("private-space-controls")?.classList.remove("hidden");renderPrivateBroadcasts();syncPrivateManagementControls()}}catch(e){}}
 
@@ -2296,9 +2282,6 @@ async function checkFavoriteLiveUpdates(){
  }catch(err){console.warn("FTLive : vérification des scores impossible",err)}
 }
 
-const ADMIN_STREAM_PASSWORD = "adminpsg";
-
-
 const PRIVATE_EARNINGS_BASE_RATE = 0.01;
 const PRIVATE_EARNINGS_VIEWER_RATE = 0.02;
 const PRIVATE_EARNINGS_KEY = "ftlive-private-earnings-v2";
@@ -2368,7 +2351,7 @@ function renderPrivateEarningsReport(){
  if(totalTime)totalTime.textContent=formatEarningsDuration(data.totalMs+data.activeMs);
  const audienceInput=document.getElementById("earnings-audience-count"),audienceStatus=document.getElementById("earnings-audience-status");
  if(audienceInput)audienceInput.textContent=String(data.audience);
- if(audienceStatus&& !sharedDatabaseReady())audienceStatus.textContent="Configure la base Firebase partagée pour activer le comptage automatique.";
+ if(audienceStatus&& !sharedDatabaseReady())audienceStatus.textContent="Le comptage détaillé utilise toujours la base Firebase partagée.";
  const history=document.getElementById("earnings-history");
  if(history){
   const sessions=data.report.sessions.slice().sort((a,b)=>b.endedAt-a.endedAt);
@@ -2384,32 +2367,32 @@ function clearPrivateEarningsReport(){
 }
 
 async function unlockAdminStream(){
- const input=document.getElementById("admin-stream-password"),email=document.getElementById("admin-stream-email"),status=document.getElementById("admin-stream-login-status");
- if(!input||!email)return;
- const mail=email.value.trim(),password=input.value;
- if(!mail||!password){if(status)status.textContent="Saisis l’e-mail et le mot de passe de ton compte Firebase.";return}
- if(status)status.textContent="Connexion sécurisée à Firebase…";
+ const input=document.getElementById("admin-stream-password"),status=document.getElementById("admin-stream-login-status");
+ if(!input)return;
+ const password=input.value;
+ if(!password){if(status)status.textContent="Saisis le mot de passe diffuseur.";return}
+ if(!streamWorkerReady()){
+  if(status)status.textContent="Le Worker Cloudflare de diffusion n’est pas encore configuré.";
+  return;
+ }
+ if(status)status.textContent="Vérification du mot de passe…";
  try{
-  const response=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+encodeURIComponent(FTLIVE_FIREBASE_API_KEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:mail,password,returnSecureToken:true})});
-  const result=await response.json();
-  if(!response.ok)throw new Error(result?.error?.message||"Connexion Firebase refusée.");
-  if(result.localId!==FTLIVE_ADMIN_UID)throw new Error("Ce compte Firebase n’est pas l’administrateur autorisé.");
-  sessionStorage.setItem(FTLIVE_AUTH_TOKEN_KEY,result.idToken);
+  await authenticateFtliveWorker(password);
   sessionStorage.setItem("ftlive-admin-unlocked","yes");
   document.getElementById("admin-stream-lock")?.classList.add("hidden");
   document.getElementById("admin-stream-controls")?.classList.remove("hidden");
-  input.value="";if(status)status.textContent="Accès administrateur Firebase autorisé.";renderAdminMatchRequests();renderPrivateEarningsReport();
-  await pullSharedOwnerStream();
- }catch(e){if(status)status.textContent=e.message==="INVALID_LOGIN_CREDENTIALS"?"Identifiants Firebase incorrects.":e.message;input.value="";input.focus()}
+  input.value="";if(status)status.textContent="Accès diffuseur autorisé.";
+  renderAdminMatchRequests();renderPrivateEarningsReport();await pullSharedOwnerStream();
+ }catch(e){if(status)status.textContent=e.message||"Impossible de vérifier le mot de passe.";input.value="";input.focus()}
 }
 function lockAdminStream(){
- try{sessionStorage.removeItem("ftlive-admin-unlocked");sessionStorage.removeItem(FTLIVE_AUTH_TOKEN_KEY)}catch(e){}
+ try{sessionStorage.removeItem("ftlive-admin-unlocked");sessionStorage.removeItem(FTLIVE_STREAM_TOKEN_KEY)}catch(e){}
  document.getElementById("admin-stream-controls")?.classList.add("hidden");
  document.getElementById("admin-stream-lock")?.classList.remove("hidden");
- const status=document.getElementById("admin-stream-login-status");if(status)status.textContent="Session administrateur fermée.";
+ const status=document.getElementById("admin-stream-login-status");if(status)status.textContent="Session diffuseur fermée.";
 }
 function restoreAdminStreamSession(){
- try{if(sessionStorage.getItem("ftlive-admin-unlocked")==="yes"&&getFtliveAdminToken()){document.getElementById("admin-stream-lock")?.classList.add("hidden");document.getElementById("admin-stream-controls")?.classList.remove("hidden");renderAdminMatchRequests();renderPrivateEarningsReport()}}catch(e){}
+ try{if(sessionStorage.getItem("ftlive-admin-unlocked")==="yes"&&getFtliveStreamToken()){document.getElementById("admin-stream-lock")?.classList.add("hidden");document.getElementById("admin-stream-controls")?.classList.remove("hidden");renderAdminMatchRequests();renderPrivateEarningsReport()}}catch(e){}
 }
 function toggleSettings(open){
  const panel=document.getElementById("settings-panel");if(!panel)return;
