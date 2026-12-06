@@ -893,6 +893,27 @@ body.ftlive-light .quick-broadcast-form input,body.ftlive-light .quick-broadcast
 @media(max-width:760px){.ft-page-intro{align-items:flex-start;flex-direction:column}.ft-page-actions{width:100%}.ft-page-actions button{flex:1}.ft-shortcuts{grid-template-columns:1fr}.live-controls{align-items:stretch}.live-search{width:100%}}
 @media(max-width:560px){.live-page-head,.upcoming-list-head{align-items:flex-start}.live-total,.upcoming-count{padding:7px 9px}.live-page-head h1,.upcoming-list-head h1{font-size:20px}.live-filter-row{width:100%}.live-filter{padding:7px 9px}.quick-broadcast-heading{flex-direction:column}.quick-broadcast-form{padding:10px}}
 
+
+/* FTLive — espace privé : disposition console inspirée de la dernière maquette */
+.ft-private-console{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+.ft-private-sidebar{position:sticky;top:12px;min-height:calc(100vh - 24px);padding:14px 10px;background:#07172b;border:1px solid #203752;border-radius:15px;display:flex;flex-direction:column;gap:7px}
+.ft-private-sidebrand{padding:10px 9px 18px;color:#f4f8ff;font-size:15px}.ft-private-sidebrand small{display:block;color:#9eb2c9;font-size:11px;margin-top:5px}
+.ft-private-nav,.ft-private-back{width:100%;text-align:left;padding:12px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:#e8f1fb;font-weight:700;font-size:12px;cursor:pointer}
+.ft-private-nav:hover,.ft-private-nav.active{background:linear-gradient(110deg,#087fc2,#04a9d2);color:white}
+.ft-private-back{margin-top:auto;border-color:#38516b}
+.ft-private-workspace{min-width:0}
+.ft-private-dashboard-head h1{margin:0 0 7px;font-size:clamp(21px,2.4vw,30px);color:#f4f8ff}
+.ft-private-dashboard-head p{margin:0 0 16px;color:#a8bdd3;font-size:13px}
+.ft-private-status-banner{margin:0 0 16px;padding:13px 16px;border:1px solid #087c70;border-radius:10px;background:#063c3a;color:#69e8c5;font-weight:700;font-size:13px}
+.ft-private-status-banner span{padding:0 12px;color:#8aaeb9}
+.ft-private-workspace .private-admin-top{margin-top:0}
+.ft-private-workspace .private-layout{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ft-private-workspace .private-layout> #ft-private-stream-list{grid-column:1/-1}
+.ft-private-workspace .private-admin-stats{scroll-margin-top:16px}
+.ft-private-workspace [id^="ft-private-"]{scroll-margin-top:16px}
+@media(max-width:900px){.ft-private-console{grid-template-columns:1fr}.ft-private-sidebar{position:relative;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ft-private-sidebrand{grid-column:1/-1}.ft-private-back{margin-top:0}.ft-private-workspace .private-layout{grid-template-columns:1fr}}
+@media(max-width:520px){.ft-private-sidebar{grid-template-columns:1fr 1fr}.ft-private-nav,.ft-private-back{font-size:11px;padding:10px 7px}}
+
 </style>
 <style id="ftlive-motorsport-styles">
 .ft-motorsport-intro,.ft-motorsport-note{margin:14px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
@@ -1035,6 +1056,7 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
 @media(max-width:600px){body.ftlive-christmas .seasonal-banner,body.ftlive-newyear .seasonal-banner{padding:14px 10px!important;font-size:18px}body.ftlive-christmas .seasonal-banner:after,body.ftlive-newyear .seasonal-banner:after{letter-spacing:8px}}
 
 </style>
+
 
 </head>
 <body>
@@ -1299,6 +1321,24 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
    <button class="private-action primary" type="button" onclick="unlockPrivateSpace()">Accéder à l’espace privé</button><p id="private-space-login-status" class="private-help" aria-live="polite"></p>
   </div>
   <div id="private-space-controls" class="hidden">
+   <div class="ft-private-console">
+    <aside class="ft-private-sidebar" aria-label="Navigation de l’espace privé">
+     <div class="ft-private-sidebrand">🔒 <strong>Espace privé</strong><small>Diffuseur FTLive</small></div>
+     <button class="ft-private-nav active" type="button" onclick="ftPrivateGo('ft-private-dashboard',this)">▦ Tableau de bord</button>
+     <button class="ft-private-nav" type="button" onclick="ftPrivateGo('ft-private-stream-list',this)">◉ Mes diffusions</button>
+     <button class="ft-private-nav" type="button" onclick="ftPrivateGo('ft-private-program-create',this)">▣ Programmes (à créer)</button>
+     <button class="ft-private-nav" type="button" onclick="ftPrivateGo('ft-private-quick-launch',this)">↗ Diffusion rapide</button>
+     <button class="ft-private-nav" type="button" onclick="ftPrivateGo('ft-private-reports',this)">▤ Rapports & statistiques</button>
+     <button class="ft-private-nav" type="button" onclick="ftPrivateGo('ft-private-requests',this)">✉ Demandes de matchs</button>
+     <button class="ft-private-nav" type="button" onclick="ftPrivateGo('ft-private-support',this)">⚑ Signalements</button>
+     <button class="ft-private-nav" type="button" onclick="ftPrivateGo('ft-private-settings',this)">⚙ Réglages</button>
+     <button class="ft-private-back" type="button" onclick="showPage('home')">← Retour au site</button>
+    </aside>
+    <div class="ft-private-workspace">
+     <div id="ft-private-dashboard" class="ft-private-dashboard">
+      <div class="ft-private-dashboard-head"><div><h1>🔒 ESPACE PRIVÉ — Espace diffuseur</h1><p>Gérez vos programmes, lancez vos diffusions, suivez vos statistiques et traitez les demandes.</p></div></div>
+      <div class="ft-private-status-banner">🔐 Accès administrateur activé <span> | </span> Console FTLive</div>
+     </div>
    <div class="private-admin-top">
     <div class="private-admin-brand"><small>FTLIVE · CONSOLE ADMINISTRATEUR</small><h2>Centre de contrôle</h2><p>Deux espaces distincts pour préparer les diffusions et piloter l’apparence du site.</p></div>
     <div class="private-admin-actions"><button type="button" onclick="switchPrivateAdminTab('diffusion')">＋ Nouvelle diffusion</button><button type="button" onclick="switchPrivateAdminTab('management')">⚙ Administration</button><button type="button" onclick="lockPrivateSpace()">🔒 Verrouiller</button></div>
@@ -1308,9 +1348,9 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
     <button id="private-tab-button-management" class="private-tab-button" type="button" role="tab" aria-selected="false" aria-controls="private-tab-management" onclick="switchPrivateAdminTab('management')">🛠 Panel de gestion</button>
    </div>
    <div id="private-tab-diffusion" class="private-tab-content" role="tabpanel" aria-labelledby="private-tab-button-diffusion">
-    <div class="private-admin-stats"><div class="private-admin-stat"><strong id="private-stat-upcoming">0</strong><span>Futures diffusions</span></div><div class="private-admin-stat"><strong id="private-stat-live">0</strong><span>Diffusions en cours</span></div><div class="private-admin-stat"><strong id="private-stat-finished">0</strong><span>Dans l’historique</span></div></div>
+    <div id="ft-private-reports" class="private-admin-stats"><div class="private-admin-stat"><strong id="private-stat-upcoming">0</strong><span>Futures diffusions</span></div><div class="private-admin-stat"><strong id="private-stat-live">0</strong><span>Diffusions en cours</span></div><div class="private-admin-stat"><strong id="private-stat-finished">0</strong><span>Dans l’historique</span></div></div>
 
-  <div class="live-page-head"><div><span class="live-eyebrow">FTLIVE · ESPACE DIFFUSEUR</span><h1>Préparer une future diffusion</h1><p class="muted">Crée ton programme à l’avance. Il reste dans « À venir » et passe automatiquement en direct à l’heure prévue.</p></div></div>
+  <div id="ft-private-program-create" class="live-page-head"><div><span class="live-eyebrow">FTLIVE · ESPACE DIFFUSEUR</span><h1>Préparer une future diffusion</h1><p class="muted">Crée ton programme à l’avance. Il reste dans « À venir » et passe automatiquement en direct à l’heure prévue.</p></div></div>
   <div class="private-layout">
    <div class="private-panel"><h2>＋ Nouvelle programmation</h2>
     <form id="private-broadcast-form" class="private-form" onsubmit="createPrivateBroadcast(event)">
@@ -1325,7 +1365,7 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
      <div class="full"><button class="private-action primary" type="submit">Créer le programme planifié</button><p class="private-help">Obligatoire : sport, titre, date et heure de début. Tous les autres champs sont facultatifs. Le programme est créé immédiatement, mais la diffusion ne démarre pas avant la date et l’heure indiquées. Le lecteur ne sera visible qu’au démarrage et si un lien vidéo autorisé est fourni.</p><p id="private-broadcast-feedback" class="muted" aria-live="polite"></p></div>
     </form>
    </div>
-   <div class="private-panel quick-broadcast-panel">
+   <div id="ft-private-quick-launch" class="private-panel quick-broadcast-panel">
     <div class="quick-broadcast-heading"><div><span class="live-eyebrow">FTLIVE · LANCEMENT IMMÉDIAT</span><h2>🔴 Diffusion rapide</h2><p class="private-help">Lance un direct sur un programme déjà créé. Le titre doit correspondre exactement à celui du programme enregistré dans FTLive : aucune nouvelle fiche ne sera créée ici.</p></div><span class="quick-broadcast-badge">MODE RAPIDE</span></div>
     <form class="private-form quick-broadcast-form" onsubmit="startQuickLinkedBroadcast(event)">
      <label class="full">Titre exact du programme existant<input id="quick-stream-title" type="text" list="quick-stream-program-options" maxlength="140" placeholder="Commence à saisir le titre du programme déjà créé…" autocomplete="off" required onfocus="refreshQuickProgramOptions()"><datalist id="quick-stream-program-options"></datalist></label>
@@ -1335,7 +1375,7 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
      <p id="quick-stream-feedback" class="private-help full" aria-live="polite"></p>
     </form>
    </div>
-   <div class="private-panel"><h2>📅 Futures diffusions et diffusions en cours</h2><div id="private-broadcast-list"></div><h2 style="margin-top:24px">🗂️ Historique des diffusions terminées</h2><p class="private-help">Les diffusions terminées restent ici jusqu’à leur suppression manuelle.</p><div id="private-broadcast-history"></div><p class="private-help">Les programmations sont enregistrées sur cet appareil. Pour les retrouver sur plusieurs appareils, une base partagée sécurisée sera nécessaire.</p><p class="private-help"><strong>Confidentialité :</strong> GitHub Pages est un site statique. Ce verrou est côté navigateur et ne constitue pas une authentification serveur forte.</p><button class="settings-action" type="button" onclick="lockPrivateSpace()">🔒 Verrouiller l’espace privé</button></div>
+   <div id="ft-private-stream-list" class="private-panel"><h2>📅 Futures diffusions et diffusions en cours</h2><div id="private-broadcast-list"></div><h2 style="margin-top:24px">🗂️ Historique des diffusions terminées</h2><p class="private-help">Les diffusions terminées restent ici jusqu’à leur suppression manuelle.</p><div id="private-broadcast-history"></div><p class="private-help">Les programmations sont enregistrées sur cet appareil. Pour les retrouver sur plusieurs appareils, une base partagée sécurisée sera nécessaire.</p><p class="private-help"><strong>Confidentialité :</strong> GitHub Pages est un site statique. Ce verrou est côté navigateur et ne constitue pas une authentification serveur forte.</p><button class="settings-action" type="button" onclick="lockPrivateSpace()">🔒 Verrouiller l’espace privé</button></div>
   </div>
    </div>
    <div id="private-tab-management" class="private-tab-content" role="tabpanel" aria-labelledby="private-tab-button-management" hidden>
@@ -1367,10 +1407,12 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
       <div class="private-management-actions"><button class="settings-action" type="button" onclick="resetAppearanceSettings();syncPrivateManagementControls()">Réinitialiser toute l’apparence</button><button class="settings-action" type="button" onclick="syncPrivateManagementControls()">Actualiser les réglages</button></div>
       <div id="private-management-feedback" class="private-admin-note" aria-live="polite">Les modifications s’appliquent immédiatement à toutes les rubriques de ce navigateur.</div>
      </section>
-     <section class="private-management-card"><h3>📨 Demandes des visiteurs</h3><p>Examiner les demandes de programmes reçues, puis créer ou refuser les propositions.</p><p id="admin-request-sync-note" class="private-help"></p><div id="admin-match-requests"></div></section>
-     <section class="private-management-card"><h3>🛟 Signalements & assistance</h3><p>Consulter les retours des visiteurs, marquer les problèmes traités et supprimer les signalements inutiles.</p><p id="admin-support-sync-note" class="private-help"></p><div class="private-management-actions"><button class="settings-action" type="button" onclick="openAdminSupportReports()">Charger les signalements</button></div><div id="admin-support-reports" class="hidden"></div></section>
+     <section id="ft-private-requests" class="private-management-card"><h3>📨 Demandes des visiteurs</h3><p>Examiner les demandes de programmes reçues, puis créer ou refuser les propositions.</p><p id="admin-request-sync-note" class="private-help"></p><div id="admin-match-requests"></div></section>
+     <section id="ft-private-support" class="private-management-card"><h3>🛟 Signalements & assistance</h3><p>Consulter les retours des visiteurs, marquer les problèmes traités et supprimer les signalements inutiles.</p><p id="admin-support-sync-note" class="private-help"></p><div class="private-management-actions"><button class="settings-action" type="button" onclick="openAdminSupportReports()">Charger les signalements</button></div><div id="admin-support-reports" class="hidden"></div></section>
      <section class="private-management-card"><h3>📡 Flux vidéo & suivi des diffusions</h3><p>Accède aux réglages de ta source vidéo, au démarrage et à l’arrêt de ta diffusion personnelle ainsi qu’au rapport privé des sessions.</p><div class="private-management-actions"><button class="settings-action" type="button" onclick="toggleSettings(true)">Ouvrir les commandes du flux et le rapport</button></div><div class="private-admin-note">Les commandes avancées de lecture et le rapport de session sont conservés dans le panneau technique des paramètres.</div></section>
      <section class="private-management-card"><h3>🔐 Sécurité & session</h3><p>Fermer l’accès privé lorsque tu as terminé. Pour une véritable confidentialité, une authentification côté serveur reste nécessaire : le mot de passe présent dans une page GitHub statique n’est pas un verrou de sécurité fort.</p><div class="private-management-actions"><button class="settings-action settings-danger" type="button" onclick="lockPrivateSpace()">Verrouiller l’espace privé</button></div></section>
+    </div>
+   </div>
     </div>
    </div>
   </div>
@@ -2670,5 +2712,23 @@ matchRequests=loadLocalMatchRequests();updateOwnerStreamStatus();pullSharedOwner
 loadLigue1Schedule();setInterval(loadLigue1Schedule,5*60*1000);
 refreshLiveMatchStats();setInterval(refreshLiveMatchStats,60000);
 </script>
-</body>
+
+<script>
+function ftPrivateGo(id,button){
+ var target=document.getElementById(id);
+ if(!target)return;
+ document.querySelectorAll('.ft-private-nav').forEach(function(b){b.classList.remove('active')});
+ if(button)button.classList.add('active');
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+ if(id==='ft-private-settings'){
+   var tab=document.getElementById('private-tab-button-management');
+   if(tab && typeof switchPrivateAdminTab==='function')switchPrivateAdminTab('management');
+ }
+ if(id==='ft-private-program-create' || id==='ft-private-quick-launch' || id==='ft-private-stream-list'){
+   var tab2=document.getElementById('private-tab-button-diffusion');
+   if(tab2 && typeof switchPrivateAdminTab==='function')switchPrivateAdminTab('diffusion');
+ }
+}
+</script>
+\n</body>
 </html>
