@@ -1625,7 +1625,7 @@ const OWNER_STREAM_EVENT_ID = "ligue1-toulouse-psg-2026";
 // Exemple : https://mon-projet-default-rtdb.europe-west1.firebasedatabase.app
 const FTLIVE_SHARED_DATABASE_URL = "https://ftlive-71eb7-default-rtdb.europe-west1.firebasedatabase.app";
 // URL du Worker Cloudflare dédié aux diffusions. À renseigner après son déploiement.
-const FTLIVE_STREAM_WORKER_URL = "https://REMPLACE-MOI.workers.dev";
+const FTLIVE_STREAM_WORKER_URL = "https://ftlive-stream-sync.tomychallet.workers.dev";
 const FTLIVE_STREAM_TOKEN_KEY = "ftlive-stream-session-token";
 function getFtliveStreamToken(){try{return sessionStorage.getItem(FTLIVE_STREAM_TOKEN_KEY)||""}catch(e){return ""}}
 function streamWorkerReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.workers\.dev$/i.test(FTLIVE_STREAM_WORKER_URL)}
