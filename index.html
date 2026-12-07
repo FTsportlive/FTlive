@@ -914,6 +914,22 @@ body.ftlive-light .quick-broadcast-form input,body.ftlive-light .quick-broadcast
 @media(max-width:900px){.ft-private-console{grid-template-columns:1fr}.ft-private-sidebar{position:relative;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ft-private-sidebrand{grid-column:1/-1}.ft-private-back{margin-top:0}.ft-private-workspace .private-layout{grid-template-columns:1fr}}
 @media(max-width:520px){.ft-private-sidebar{grid-template-columns:1fr 1fr}.ft-private-nav,.ft-private-back{font-size:11px;padding:10px 7px}}
 
+
+/* FTLive V4.1 — bouton et fenêtre des nouveautés */
+.whatsnew-tool{border-color:#315f82;background:linear-gradient(135deg,#12324b,#17466a);color:#eaf6ff}
+.whatsnew-tool:hover{background:linear-gradient(135deg,#194665,#1b5b87);border-color:#67b9f4}
+.whatsnew-badge{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#ed4659;color:#fff;font-size:10px;font-weight:900}
+.whatsnew-dialog{width:min(560px,calc(100vw - 28px));max-height:86vh;overflow:auto}
+.whatsnew-version{display:inline-flex;align-items:center;gap:7px;margin:2px 0 12px;padding:7px 11px;border:1px solid #28658a;border-radius:999px;background:#102e45;color:#9bd5ff;font-size:12px;font-weight:800}
+.whatsnew-content{color:var(--text);font-size:13px;line-height:1.65}
+.whatsnew-content h3{margin:16px 0 6px;color:#eef6ff;font-size:14px}
+.whatsnew-content p{margin:6px 0;color:#b8c8da}
+.whatsnew-content ul{margin:7px 0;padding-left:20px;color:#c5d3e2}
+.whatsnew-content li{margin:5px 0}
+.whatsnew-locations{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.whatsnew-locations span{padding:6px 9px;border:1px solid #304a66;border-radius:8px;background:#13243a;color:#cfe4fa;font-size:11px;font-weight:700}
+@media(max-width:680px){.whatsnew-tool{width:auto!important;min-width:36px;padding:0 8px!important}.whatsnew-tool em{display:inline!important;font-size:10px}.whatsnew-badge{min-width:15px;height:15px;font-size:9px}}
+
 </style>
 <style id="ftlive-motorsport-styles">
 .ft-motorsport-intro,.ft-motorsport-note{margin:14px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
@@ -1065,6 +1081,7 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
   <div class="header-brand"><div class="logo">FTLive</div><span class="header-tagline">Le sport en direct</span></div>
   <div class="header-actions" aria-label="Actions rapides">
    <button class="header-tool search-open-button" type="button" aria-label="Rechercher une diffusion" title="Rechercher" onclick="toggleBroadcastSearch(true)"><span aria-hidden="true">⌕</span><em>Rechercher</em></button>
+   <button class="header-tool whatsnew-tool" type="button" aria-label="Voir les nouveautés du site" title="Nouveautés de FTLive" onclick="toggleWhatsNew(true)"><span aria-hidden="true">✦</span><em>Nouveautés</em><b class="whatsnew-badge">1</b></button>
    <button class="header-tool report-tool" type="button" onclick="toggleSupportReport(true)" aria-label="Signaler un problème" title="Signaler un problème"><span aria-hidden="true">⚑</span><em>Signaler</em></button>
    <button class="header-tool settings-tool" type="button" aria-label="Ouvrir les paramètres" title="Paramètres" onclick="toggleSettings(true)"><span aria-hidden="true">⚙</span><em>Réglages</em></button>
   </div>
@@ -1115,6 +1132,32 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
   </div>
   <div class="broadcast-search-actions"><button class="settings-action" type="button" onclick="runBroadcastSearch()">Rechercher</button><button class="settings-action settings-danger" type="button" onclick="clearBroadcastSearch()">Effacer</button></div>
   <div id="broadcast-search-results" class="broadcast-search-results" aria-live="polite"><p class="muted">Renseigne un ou plusieurs critères pour rechercher une diffusion.</p></div>
+ </div>
+</div>
+
+<div id="whats-new-panel" class="settings-panel hidden" role="dialog" aria-modal="true" aria-labelledby="whats-new-title" onclick="if(event.target===this)toggleWhatsNew(false)">
+ <div class="settings-card whatsnew-dialog">
+  <div class="settings-card-head"><h2 id="whats-new-title">✦ Les nouveautés FTLive</h2><button class="settings-close" type="button" aria-label="Fermer" onclick="toggleWhatsNew(false)">×</button></div>
+  <div class="whatsnew-content">
+   <div class="whatsnew-version">VERSION DU SITE : V4.2</div>
+   <h3>Les annonces concernent uniquement la partie publique</h3>
+   <p>Le panneau « Nouveautés » sert à informer les visiteurs des changements qu’ils peuvent voir et utiliser sur le site public.</p>
+   <h3>Ce que cette mise à jour précise</h3>
+   <ul>
+    <li>Les nouveautés publiques importantes ou utiles sont annoncées ici avec leur numéro de version.</li>
+    <li>Chaque annonce présente un titre, un résumé des modifications et les onglets où les visiteurs peuvent retrouver les nouveautés.</li>
+    <li>Les modifications de l’espace privé ne sont jamais affichées dans les annonces destinées aux visiteurs.</li>
+   </ul>
+   <h3>Où retrouver les nouveautés publiques ?</h3>
+   <p>Les annonces peuvent renvoyer vers les rubriques accessibles aux visiteurs :</p>
+   <div class="whatsnew-locations"><span>Accueil</span><span>En direct</span><span>À venir</span><span>Sports</span><span>Favoris</span></div>
+   <p>Les changements réservés à l’espace privé restent confidentiels et ne figurent pas dans cet historique public.</p>
+   <details style="margin-top:16px;border-top:1px solid #304a66;padding-top:12px">
+    <summary style="cursor:pointer;color:#9bd5ff;font-weight:800">Annonce précédente — V4.1</summary>
+    <p>Ajout du bouton « Nouveautés » à côté de « Rechercher », avec une fenêtre présentant le numéro de version, le résumé des changements et les onglets concernés.</p>
+   </details>
+  </div>
+  <div class="settings-actions" style="margin-top:16px"><button class="settings-action" type="button" onclick="toggleWhatsNew(false)">J’ai compris</button></div>
  </div>
 </div>
 
@@ -2729,6 +2772,14 @@ function ftPrivateGo(id,button){
    if(tab2 && typeof switchPrivateAdminTab==='function')switchPrivateAdminTab('diffusion');
  }
 }
+
+function toggleWhatsNew(open){
+ const panel=document.getElementById('whats-new-panel');
+ if(!panel)return;
+ panel.classList.toggle('hidden',!open);
+ if(open){const close=panel.querySelector('.settings-close');if(close)close.focus();}
+}
+
 </script>
-\n</body>
+</body>
 </html>
