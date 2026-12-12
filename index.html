@@ -1169,7 +1169,13 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
  <div class="settings-card whatsnew-dialog">
   <div class="settings-card-head"><h2 id="whats-new-title">✦ Les nouveautés FTLive</h2><button class="settings-close" type="button" aria-label="Fermer" onclick="toggleWhatsNew(false)">×</button></div>
   <div class="whatsnew-content">
-   <div class="whatsnew-version">VERSION DU SITE : V4.9</div>
+   <div class="whatsnew-version">VERSION DU SITE : V4.11</div>
+   <h3>📅 Calendriers UEFA renforcés</h3>
+   <p>Le chargement automatique des programmes couvre maintenant aussi la Ligue des champions, en plus de la Ligue Europa, de la Coupe internationale et de l’Euro. Les calendriers sont actualisés périodiquement et les rencontres déjà présentes dans le calendrier de secours sont conservées si la source automatique ne les renvoie pas.</p>
+   <div class="whatsnew-locations"><span>Sports → Ligue des champions</span><span>Sports → Ligue Europa</span><span>À venir</span></div>
+   <h3>⚽ Calendrier de la Coupe internationale complété</h3>
+   <p>Les deux prochaines rencontres confirmées de la Coupe intercontinentale FIFA 2026 sont maintenant affichées dans la rubrique Coupe internationale et dans À venir : Palmeiras - Mamelodi Sundowns le 12 décembre à 18 h, puis la finale avec le Paris Saint-Germain le 16 décembre à 17 h (heure de Paris).</p>
+   <div class="whatsnew-locations"><span>Sports → Coupe internationale</span><span>À venir</span></div>
    <h3>🔥 Nouvelles ambiances PSG MAX et OM MAX</h3>
    <p>FTLive adopte trois identités supporters au choix : PSG MAX (bleu parisien et rouge), OM MAX (bleu ciel et blanc) et CLASSICO (mélange des deux univers). Les couleurs renforcées habillent le fond, l’en-tête, la navigation, les cartes de programmes et le lecteur.</p>
    <h3>Où changer l’ambiance ?</h3>
@@ -1185,6 +1191,8 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
     <li>V4.5 : calendriers élargis pour le football, le rugby et les sports mécaniques.</li>
     <li>V4.8 : ajout des 36 rencontres des journées 7 et 8 de la Ligue Europa 2026/27.</li>
     <li>V4.9 : ambiances supporters PSG MAX, OM MAX et CLASSICO, mémorisées sur chaque appareil.</li>
+    <li>V4.10 : ajout des deux prochaines rencontres confirmées de la Coupe intercontinentale FIFA 2026.</li>
+    <li>V4.11 : ajout du chargement automatique du calendrier UEFA Champions League dans la rubrique Ligue des champions.</li>
     <li>Les nouveautés publiques importantes ou utiles sont annoncées ici avec leur numéro de version.</li>
     <li>Chaque annonce présente un titre, un résumé des modifications et les onglets où les visiteurs peuvent retrouver les nouveautés.</li>
     <li>Les modifications de l’espace privé ne sont jamais affichées dans les annonces destinées aux visiteurs.</li>
@@ -1558,6 +1566,8 @@ const sports=[{name:"Ligue 1",icon:"⚽"},{name:"Ligue des champions",icon:"🏆
 // Sans connecteur autorisé, FTLive affiche les données comme indisponibles, jamais inventées.
 const LIVE_DATA_ENDPOINT="";
 let events=[
+ {id:"fifa-intercontinental-challenger-2026",sport:"Football",name:"Palmeiras - Mamelodi Sundowns",competition:"Coupe internationale · FIFA Challenger Cup 2026",date:"2026-12-12T18:00:00+01:00",homeTeam:"Palmeiras",awayTeam:"Mamelodi Sundowns",languages:["À confirmer"],officialUrl:"https://www.fifa.com/fr/tournaments/mens/intercontinentalcup/2026/articles/match-schedule-announced-qatar-2026",streamUrl:"",source:"FIFA"},
+ {id:"fifa-intercontinental-final-2026",sport:"Football",name:"Paris Saint-Germain - Vainqueur de la Challenger Cup",competition:"Coupe internationale · Finale FIFA 2026",date:"2026-12-16T17:00:00+01:00",homeTeam:"Paris Saint-Germain",awayTeam:"Vainqueur de la Challenger Cup",languages:["À confirmer"],officialUrl:"https://www.fifa.com/fr/tournaments/mens/intercontinentalcup/2026/articles/match-schedule-announced-qatar-2026",streamUrl:"",source:"FIFA"},
  {id:"japan-france-7s-w-svns-cape-town-2026",sport:"Rugby",name:"Japon 7s F - France 7s F",competition:"SVNS South Africa Women · Cape Town · Poule B",date:"2026-12-05T09:52:00+01:00",languages:["À confirmer"],officialUrl:"",streamUrl:""},
  {id:"france-canada-7s-w-svns-cape-town-2026",sport:"Rugby",name:"France 7s F - Canada 7s F",competition:"SVNS South Africa Women · Cape Town · Poule B",date:"2026-12-05T12:51:00+01:00",languages:["À confirmer"],officialUrl:"https://www.svns.com/en/match/38cc65f0-75d6-45ed-9883-0d938ff7df83",streamUrl:""},
  {id:"france-usa-7s-svns-cape-town-2026",sport:"Rugby",name:"France 7s - USA 7s",competition:"SVNS South Africa · Cape Town · Poule A",date:"2026-12-05T11:08:00+01:00",languages:["À confirmer"],officialUrl:"https://supersport.com/rugby/match/5c3eae78-dcfe-4bf6-9491-ec8833f83c7e",streamUrl:""},
@@ -1882,6 +1892,7 @@ async function loadLigue1Schedule(){
 // Calendriers automatiques des compétitions internationales via le scoreboard public ESPN.
 // Les programmes du prochain Euro apparaîtront dès leur publication par la source.
 const FTLIVE_AUTO_COMPETITIONS=[
+ {name:"Ligue des champions",slug:"uefa.champions",label:"UEFA Champions League"},
  {name:"Ligue Europa",slug:"uefa.europa",label:"UEFA Europa League"},
  {name:"Coupe internationale",slug:"fifa.intercontinental_cup",label:"Coupe intercontinentale de la FIFA"},
  {name:"Euro",slug:"uefa.euro",label:"UEFA Euro"}
