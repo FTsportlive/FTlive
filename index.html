@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b1019">
+<meta name="theme-color" content="#050d1c">
 <title>FTLive - Sports en direct</title>
 <style>
 :root{--bg:#0b1019;--panel:#151e2c;--panel2:#1d293a;--red:#e52d40;--text:#fff;--muted:#aab5c5;--border:#29374a;--green:#24c58a}
@@ -944,6 +944,35 @@ body.ftlive-light .quick-broadcast-form input,body.ftlive-light .quick-broadcast
 .ft-motorsport-card a:hover{text-decoration:underline}
 </style>
 
+<style id="ftlive-club-themes">
+/* FTLive V4.9 — identités supporters PSG MAX, OM MAX et Classico */
+body.ftlive-club-psg{--accent:#004170!important;--accent-secondary:#e31837!important;--accent-soft:#071d3b!important;--accent-glow:rgba(227,24,55,.48)!important;--bg:#050d1c;--panel:#0b1c34;--panel2:#102b4d;--border:#28517b;background-color:#050d1c!important;background-image:radial-gradient(ellipse at 12% 0%,#174b7c 0,transparent 42%),radial-gradient(ellipse at 92% 10%,#711b35 0,transparent 32%),linear-gradient(145deg,#050d1c,#09172b 55%,#140d1a)!important}
+body.ftlive-club-om{--accent:#00a6d6!important;--accent-secondary:#f4f8ff!important;--accent-soft:#075276!important;--accent-glow:rgba(0,166,214,.48)!important;--bg:#061522;--panel:#0b2638;--panel2:#103b53;--border:#26718e;background-color:#061522!important;background-image:radial-gradient(ellipse at 12% 0%,#087eaa 0,transparent 42%),radial-gradient(ellipse at 92% 10%,#dceefa 0,transparent 30%),linear-gradient(145deg,#061522,#092b40 58%,#071725)!important}
+body.ftlive-club-classico{--accent:#17408b!important;--accent-secondary:#00a6d6!important;--accent-soft:#12365b!important;--accent-glow:rgba(0,166,214,.42)!important;--bg:#071321;--panel:#0d2035;--panel2:#12324e;--border:#28628c;background-color:#071321!important;background-image:linear-gradient(115deg,rgba(0,65,112,.35) 0 49.5%,rgba(0,166,214,.24) 50.5% 100%),radial-gradient(ellipse at 50% 0%,#173a5d 0,transparent 62%),linear-gradient(180deg,#071321,#091522)!important}
+body.ftlive-club-psg:before,body.ftlive-club-om:before,body.ftlive-club-classico:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.13;background:repeating-linear-gradient(135deg,transparent 0 34px,rgba(255,255,255,.16) 35px 37px,transparent 38px 72px);}
+body.ftlive-club-psg:after{content:"PARIS  ✦  PSG"}body.ftlive-club-om:after{content:"MARSEILLE  ✦  OM"}body.ftlive-club-classico:after{content:"PARIS  ⚔  MARSEILLE"}
+body.ftlive-club-psg:after,body.ftlive-club-om:after,body.ftlive-club-classico:after{position:fixed;z-index:0;pointer-events:none;top:82px;right:-18px;transform:rotate(90deg) translateX(100%);transform-origin:top right;font-size:clamp(11px,1.3vw,16px);font-weight:1000;letter-spacing:5px;opacity:.16;color:#fff;text-shadow:0 0 18px var(--accent-secondary);white-space:nowrap}
+body.ftlive-club-psg>* ,body.ftlive-club-om>* ,body.ftlive-club-classico>*{position:relative;z-index:1}
+body.ftlive-club-psg .ft-header,body.ftlive-club-psg header{background:linear-gradient(105deg,#03152b 0%,#064778 48%,#8d1732 100%)!important;border-bottom:2px solid #e31837!important;box-shadow:0 10px 32px #00132dcc}
+body.ftlive-club-om .ft-header,body.ftlive-club-om header{background:linear-gradient(105deg,#04283c 0%,#008bbd 52%,#eaf7ff 100%)!important;border-bottom:2px solid #eaf7ff!important;box-shadow:0 10px 32px #001b2dcc}
+body.ftlive-club-classico .ft-header,body.ftlive-club-classico header{background:linear-gradient(105deg,#063c68 0%,#101d35 49%,#087da7 100%)!important;border-bottom:2px solid #00a6d6!important;box-shadow:0 10px 32px #00132dcc}
+body.ftlive-club-psg .logo,body.ftlive-club-om .logo,body.ftlive-club-classico .logo{color:#fff!important;text-shadow:0 0 18px #fff5}
+body.ftlive-club-psg nav button.active{background:linear-gradient(110deg,#004170 0%,#17408b 58%,#e31837 100%)!important;border-color:#e31837!important;box-shadow:0 0 22px #e3183766!important}
+body.ftlive-club-om nav button.active{background:linear-gradient(110deg,#006e9d,#00a6d6 58%,#eaf7ff)!important;border-color:#eaf7ff!important;color:#03243a!important;box-shadow:0 0 22px #00a6d666!important}
+body.ftlive-club-classico nav button.active{background:linear-gradient(110deg,#17408b 0%,#142b49 50%,#00a6d6 100%)!important;border-color:#00a6d6!important;box-shadow:0 0 22px #00a6d655!important}
+body.ftlive-club-psg .event-card,body.ftlive-club-psg .sport-card,body.ftlive-club-psg .home-panel,body.ftlive-club-psg .home-stat{border-color:#24517d;box-shadow:0 9px 26px #00102b88}
+body.ftlive-club-om .event-card,body.ftlive-club-om .sport-card,body.ftlive-club-om .home-panel,body.ftlive-club-om .home-stat{border-color:#26718e;box-shadow:0 9px 26px #001b2b88}
+body.ftlive-club-classico .event-card,body.ftlive-club-classico .sport-card,body.ftlive-club-classico .home-panel,body.ftlive-club-classico .home-stat{border-color:#28628c;box-shadow:0 9px 26px #001b2b88}
+body.ftlive-club-psg .event-card{background:linear-gradient(125deg,#0d2b4c 0%,#0a1a30 62%,#291323 100%)!important;border-top:3px solid #e31837!important}
+body.ftlive-club-om .event-card{background:linear-gradient(125deg,#0b3c55 0%,#0b2638 62%,#d9eff8 180%)!important;border-top:3px solid #00a6d6!important}
+body.ftlive-club-classico .event-card{background:linear-gradient(115deg,#0d2d50 0%,#0b1d32 52%,#0b4058 100%)!important;border-top:3px solid #00a6d6!important}
+body.ftlive-club-psg .home-kicker:before{background:linear-gradient(90deg,#004170 0 55%,#e31837 55% 100%)!important}
+body.ftlive-club-om .home-kicker:before{background:linear-gradient(90deg,#00a6d6 0 55%,#f4f8ff 55% 100%)!important}
+body.ftlive-club-classico .home-kicker:before{background:linear-gradient(90deg,#17408b 0 50%,#00a6d6 50% 100%)!important}
+body.ftlive-club-psg .player{border:2px solid #e31837!important;box-shadow:0 0 24px #e3183744!important}body.ftlive-club-om .player{border:2px solid #00a6d6!important;box-shadow:0 0 24px #00a6d644!important}body.ftlive-club-classico .player{border:2px solid #00a6d6!important;box-shadow:0 0 24px #17408b66!important}
+@media(max-width:600px){body.ftlive-club-psg:after,body.ftlive-club-om:after,body.ftlive-club-classico:after{top:72px;font-size:10px;letter-spacing:3px}}
+</style>
+
 <style id="ftlive-seasonal-themes">
 /* Thèmes événementiels FTLive : activés automatiquement aux dates prévues */
 body.ftlive-christmas{--red:#d52d45;--green:#28a66a;--accent:#d52d45;--accent-secondary:#35b879;--accent-soft:#173d32;--accent-glow:#12352c;background:radial-gradient(ellipse at 50% -18%,#214b3b 0%,#0b1718 53%)!important}
@@ -1140,7 +1169,11 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
  <div class="settings-card whatsnew-dialog">
   <div class="settings-card-head"><h2 id="whats-new-title">✦ Les nouveautés FTLive</h2><button class="settings-close" type="button" aria-label="Fermer" onclick="toggleWhatsNew(false)">×</button></div>
   <div class="whatsnew-content">
-   <div class="whatsnew-version">VERSION DU SITE : V4.6</div>
+   <div class="whatsnew-version">VERSION DU SITE : V4.9</div>
+   <h3>🔥 Nouvelles ambiances PSG MAX et OM MAX</h3>
+   <p>FTLive adopte trois identités supporters au choix : PSG MAX (bleu parisien et rouge), OM MAX (bleu ciel et blanc) et CLASSICO (mélange des deux univers). Les couleurs renforcées habillent le fond, l’en-tête, la navigation, les cartes de programmes et le lecteur.</p>
+   <h3>Où changer l’ambiance ?</h3>
+   <div class="whatsnew-locations"><span>Réglages → Personnalisation avancée</span><span>Ambiance supporters</span></div>
    <h3>Nouveaux onglets de compétitions</h3>
    <p>Trois rubriques sportives sont maintenant disponibles : Ligue Europa, Coupe internationale et Euro. Les programmes correspondants sont regroupés dans leur rubrique lorsqu’ils sont enregistrés avec un intitulé de compétition reconnu.</p>
    <h3>Où retrouver les programmes ?</h3>
@@ -1150,7 +1183,8 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
    <h3>Ce que cette mise à jour précise</h3>
    <ul>
     <li>V4.5 : calendriers élargis pour le football, le rugby et les sports mécaniques.</li>
-    <li>V4.6 : ajout des 36 rencontres des journées 7 et 8 de la Ligue des champions 2026/27, avec horaires officiels.</li>
+    <li>V4.8 : ajout des 36 rencontres des journées 7 et 8 de la Ligue Europa 2026/27.</li>
+    <li>V4.9 : ambiances supporters PSG MAX, OM MAX et CLASSICO, mémorisées sur chaque appareil.</li>
     <li>Les nouveautés publiques importantes ou utiles sont annoncées ici avec leur numéro de version.</li>
     <li>Chaque annonce présente un titre, un résumé des modifications et les onglets où les visiteurs peuvent retrouver les nouveautés.</li>
     <li>Les modifications de l’espace privé ne sont jamais affichées dans les annonces destinées aux visiteurs.</li>
@@ -1300,6 +1334,15 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
     </select>
     <button class="settings-action" type="button" onclick="resetAccentColor()">↺ Couleurs PSG par défaut</button>
    </div>
+   <div class="settings-row" style="margin-top:12px">
+    <label for="club-theme-setting">Ambiance supporters</label>
+    <select id="club-theme-setting" class="settings-select" onchange="setClubTheme(this.value)">
+     <option value="psg">🔵🔴 PSG MAX — Paris, bleu et rouge</option>
+     <option value="om">🔵⚪ OM MAX — Marseille, bleu ciel et blanc</option>
+     <option value="classico">⚔️ CLASSICO — PSG × OM</option>
+    </select>
+   </div>
+   <p class="settings-note">Choisis une identité club : couleurs renforcées, ambiance stade, bordures lumineuses et habillage des cartes. Le mode Classico mélange les deux univers.</p>
    <div class="settings-row" style="margin-top:10px">
     <label for="motion-setting">Animations</label>
     <select id="motion-setting" class="settings-select" onchange="setMotion(this.value)">
@@ -1557,6 +1600,59 @@ let events=[
  {id:"f1-bahrain-2027",sport:"Sports mécaniques",name:"Grand Prix de Bahreïn",competition:"Formule 1 · Grand Prix 2027",date:"2027-03-12T00:00:00+03:00",allDay:true,languages:["À confirmer"],officialUrl:"https://www.formula1.com/en/racing/2027",streamUrl:""},
  {id:"formula-e-sao-paulo-2027",sport:"Sports mécaniques",name:"E-Prix de São Paulo",competition:"Formula E · Saison 2026-2027",date:"2027-03-13T00:00:00-03:00",allDay:true,languages:["À confirmer"],officialUrl:"https://www.fiaformulae.com/en/calendar",streamUrl:""},
 ];
+
+
+// Calendrier de secours officiel UEFA Europa League 2026/27.
+// Ces rencontres restent dans le tableau commun même si le flux ESPN est indisponible.
+const FTLIVE_EUROPA_OFFICIAL_FIXTURES = [
+  ["2027-01-21T18:45:00+01:00","Beşiktaş","Union SG"],
+  ["2027-01-21T18:45:00+01:00","Ararat-Armenia","Celje"],
+  ["2027-01-21T18:45:00+01:00","Ferencváros","Juventus"],
+  ["2027-01-21T18:45:00+01:00","Jagiellonia","Lyon"],
+  ["2027-01-21T18:45:00+01:00","Lillestrøm","Bournemouth"],
+  ["2027-01-21T18:45:00+01:00","N.E.C. Nijmegen","Benfica"],
+  ["2027-01-21T18:45:00+01:00","Olympiacos","Hoffenheim"],
+  ["2027-01-21T18:45:00+01:00","Real Sociedad","Viktoria Plzeň"],
+  ["2027-01-21T18:45:00+01:00","Sturm Graz","OFI Crete"],
+  ["2027-01-21T21:00:00+01:00","AZ Alkmaar","GNK Dinamo"],
+  ["2027-01-21T21:00:00+01:00","Leverkusen","Salzburg"],
+  ["2027-01-21T21:00:00+01:00","Celtic","Marseille"],
+  ["2027-01-21T21:00:00+01:00","Crystal Palace","Sparta Praha"],
+  ["2027-01-21T21:00:00+01:00","Hapoel Beer-Sheva","Celta"],
+  ["2027-01-21T21:00:00+01:00","Lech Poznań","Torreense"],
+  ["2027-01-21T21:00:00+01:00","Levski Sofia","Milan"],
+  ["2027-01-21T21:00:00+01:00","Anderlecht","Sunderland"],
+  ["2027-01-21T21:00:00+01:00","Rennes","Omonia"],
+  ["2027-01-28T21:00:00+01:00","Milan","Ararat-Armenia"],
+  ["2027-01-28T21:00:00+01:00","Sparta Praha","Rennes"],
+  ["2027-01-28T21:00:00+01:00","Bournemouth","Hapoel Beer-Sheva"],
+  ["2027-01-28T21:00:00+01:00","Salzburg","Crystal Palace"],
+  ["2027-01-28T21:00:00+01:00","Viktoria Plzeň","Jagiellonia"],
+  ["2027-01-28T21:00:00+01:00","GNK Dinamo","Sturm Graz"],
+  ["2027-01-28T21:00:00+01:00","Juventus","Real Sociedad"],
+  ["2027-01-28T21:00:00+01:00","Celje","N.E.C. Nijmegen"],
+  ["2027-01-28T21:00:00+01:00","OFI Crete","Lech Poznań"],
+  ["2027-01-28T21:00:00+01:00","Marseille","Anderlecht"],
+  ["2027-01-28T21:00:00+01:00","Lyon","Leverkusen"],
+  ["2027-01-28T21:00:00+01:00","Omonia","Beşiktaş"],
+  ["2027-01-28T21:00:00+01:00","Union SG","Celtic"],
+  ["2027-01-28T21:00:00+01:00","Celta","Lillestrøm"],
+  ["2027-01-28T21:00:00+01:00","Torreense","Olympiacos"],
+  ["2027-01-28T21:00:00+01:00","Benfica","AZ Alkmaar"],
+  ["2027-01-28T21:00:00+01:00","Sunderland","Levski Sofia"],
+  ["2027-01-28T21:00:00+01:00","Hoffenheim","Ferencváros"]
+];
+(function addEuropaFallbackFixtures(){
+ const known=new Set(events.map(e=>e.id));
+ FTLIVE_EUROPA_OFFICIAL_FIXTURES.forEach((m,index)=>{
+  const date=m[0],home=m[1],away=m[2];
+  const id=`ftlive-uel-2026-27-${date.slice(0,10)}-${index+1}`;
+  if(known.has(id))return;
+  events.push({id,sport:"Football",name:`${home} - ${away}`,homeTeam:home,awayTeam:away,
+   competition:`Ligue Europa · UEFA Europa League · ${date.startsWith("2027-01-21")?"Journée 7":"Journée 8"}`,
+   date,languages:["À confirmer"],officialUrl:"https://fr.uefa.com/uefaeuropaleague/fixtures-results/",streamUrl:"",source:"UEFA"});
+ });
+})();
 
 // Calendrier officiel Ligue 1 2026/2027 — programmation publiée par la LFP.
 // Les rencontres sont injectées dans le programme lorsqu'elles entrent dans la fenêtre glissante de 20 jours.
@@ -2336,7 +2432,7 @@ function liveEvents(){
  return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e))).sort((a,b)=>startTime(a)-startTime(b))
 }
 let upcomingDisplayLimit=10;
-function upcomingEvents(){const now=Date.now(),limit=now+20*24*60*60*1000;return events.filter(e=>!isFinished(e)&&!e.scheduleLive&&startTime(e)>now&&(!e.rollingLeague1||startTime(e)<=limit)).sort((a,b)=>startTime(a)-startTime(b))}
+function upcomingEvents(){const now=Date.now(),limit=now+60*24*60*60*1000;return events.filter(e=>!isFinished(e)&&!e.scheduleLive&&startTime(e)>now&&(!e.rollingLeague1||startTime(e)<=limit)).sort((a,b)=>startTime(a)-startTime(b))}
 function removeFinishedMatches(){const before=events.length;events=events.filter(e=>!isFinished(e));if(events.length!==before)renderAll()}
 function fmtDate(d,allDay=false){return new Date(d).toLocaleString("fr-FR",allDay?{weekday:"long",day:"2-digit",month:"long",year:"numeric",timeZone:"Europe/Paris"}:{weekday:"long",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Paris"})}
 function countdown(d){let ms=Math.max(0,new Date(d).getTime()-Date.now());let days=Math.floor(ms/86400000);ms%=86400000;let h=Math.floor(ms/3600000);ms%=3600000;let m=Math.floor(ms/60000);let s=Math.floor(ms%60000/1000);return (days?days+" j ":"")+String(h).padStart(2,"0")+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s"}
@@ -2804,6 +2900,7 @@ function applySavedSettings(){
  setDensity(localStorage.getItem("ftlive-density")||"normal");
  setTextSize(localStorage.getItem("ftlive-text-size")||"normal");
  setAccentColor(localStorage.getItem("ftlive-accent")||"psg");
+ setClubTheme(localStorage.getItem("ftlive-club-theme")||"psg");
  setMotion(localStorage.getItem("ftlive-motion")||"on");
  setCardStyle(localStorage.getItem("ftlive-card-style")||"standard");
  setBackgroundStyle(localStorage.getItem("ftlive-background")||"stadium");
@@ -2832,6 +2929,16 @@ function setAccentColor(color){
 }
 function resetAccentColor(){
  setAccentColor("psg");
+}
+function setClubTheme(theme){
+ const value=["psg","om","classico"].includes(theme)?theme:"psg";
+ document.body.classList.remove("ftlive-club-psg","ftlive-club-om","ftlive-club-classico");
+ document.body.classList.add("ftlive-club-"+value);
+ const palettes={psg:"psg",om:"blue",classico:"psg"};
+ setAccentColor(palettes[value]);
+ const select=document.getElementById("club-theme-setting");if(select)select.value=value;
+ saveSetting("ftlive-club-theme",value);
+ showSettingsFeedback(value==="psg"?"Ambiance PSG MAX activée : bleu parisien, rouge, stade et cartes renforcées.":value==="om"?"Ambiance OM MAX activée : bleu ciel, blanc, stade et cartes renforcées.":"Ambiance CLASSICO activée : identité PSG et OM réunies.");
 }
 function setMotion(value){
  const v=value==="off"?"off":"on";
@@ -2866,11 +2973,11 @@ function setDisplayMode(value){
 }
 
 function resetAppearanceSettings(){
- ["ftlive-appearance","ftlive-density","ftlive-text-size","ftlive-accent","ftlive-motion","ftlive-card-style","ftlive-background","ftlive-sport-style","ftlive-display"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
- setAppearance("dark");setDensity("normal");setTextSize("normal");setAccentColor("psg");setMotion("on");setCardStyle("standard");setBackgroundStyle("stadium");setSportStyle("auto");setDisplayMode("grid");
- const values={"density-setting":"normal","text-setting":"normal","accent-setting":"psg","motion-setting":"on","cards-setting":"standard","background-setting":"stadium","sport-style-setting":"auto","display-setting":"grid"};
+ ["ftlive-appearance","ftlive-density","ftlive-text-size","ftlive-accent","ftlive-club-theme","ftlive-motion","ftlive-card-style","ftlive-background","ftlive-sport-style","ftlive-display"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+ setAppearance("dark");setDensity("normal");setTextSize("normal");setAccentColor("psg");setClubTheme("psg");setMotion("on");setCardStyle("standard");setBackgroundStyle("stadium");setSportStyle("auto");setDisplayMode("grid");
+ const values={"density-setting":"normal","text-setting":"normal","accent-setting":"psg","club-theme-setting":"psg","motion-setting":"on","cards-setting":"standard","background-setting":"stadium","sport-style-setting":"auto","display-setting":"grid"};
  Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.value=value});
- showSettingsFeedback("Apparence réinitialisée : thème sombre, couleurs PSG bleu et rouge, texte normal et cartes standard.");
+ showSettingsFeedback("Apparence réinitialisée : thème sombre, ambiance PSG MAX, texte normal et cartes standard.");
 }
 function toggleBroadcastSearch(open){
  const panel=document.getElementById("broadcast-search-panel");panel.classList.toggle("hidden",!open);
