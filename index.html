@@ -930,6 +930,7 @@ body.ftlive-light .quick-broadcast-form input,body.ftlive-light .quick-broadcast
 .whatsnew-locations span{padding:6px 9px;border:1px solid #304a66;border-radius:8px;background:#13243a;color:#cfe4fa;font-size:11px;font-weight:700}
 @media(max-width:680px){.whatsnew-tool{width:auto!important;min-width:36px;padding:0 8px!important}.whatsnew-tool em{display:inline!important;font-size:10px}.whatsnew-badge{min-width:15px;height:15px;font-size:9px}}
 
+.event-card-actions{display:inline-flex;align-items:center;gap:8px}.event-delete-button{border:1px solid #a94452;background:#3a1821;color:#ffb8c2;border-radius:8px;min-width:34px;min-height:32px;cursor:pointer;font-size:15px}.event-delete-button:hover{background:#622333}
 </style>
 <style id="ftlive-motorsport-styles">
 .ft-motorsport-intro,.ft-motorsport-note{margin:14px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text)}
@@ -1425,7 +1426,7 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
      <p id="quick-stream-feedback" class="private-help full" aria-live="polite"></p>
     </form>
    </div>
-   <div id="ft-private-stream-list" class="private-panel"><h2>📅 Futures diffusions et diffusions en cours</h2><div id="private-broadcast-list"></div><h2 style="margin-top:24px">🗂️ Historique des diffusions terminées</h2><p class="private-help">Les diffusions terminées restent ici jusqu’à leur suppression manuelle.</p><div id="private-broadcast-history"></div><p class="private-help">Les programmations sont enregistrées sur cet appareil. Pour les retrouver sur plusieurs appareils, une base partagée sécurisée sera nécessaire.</p><p class="private-help"><strong>Confidentialité :</strong> GitHub Pages est un site statique. Ce verrou est côté navigateur et ne constitue pas une authentification serveur forte.</p><button class="settings-action" type="button" onclick="lockPrivateSpace()">🔒 Verrouiller l’espace privé</button></div>
+   <div id="ft-private-stream-list" class="private-panel"><h2>📅 Futures diffusions et diffusions en cours</h2><div id="private-broadcast-list"></div><h2 style="margin-top:24px">🗂️ Historique des diffusions terminées</h2><p class="private-help">Les diffusions terminées restent ici jusqu’à leur suppression manuelle.</p><div id="private-broadcast-history"></div><p id="private-broadcast-sync-status" class="private-help">Les diffusions sont synchronisées entre appareils après connexion à ton espace privé.</p><p class="private-help"><strong>Confidentialité :</strong> GitHub Pages est un site statique. Ce verrou est côté navigateur et ne constitue pas une authentification serveur forte.</p><button class="settings-action" type="button" onclick="lockPrivateSpace()">🔒 Verrouiller l’espace privé</button></div>
   </div>
    </div>
    <div id="private-tab-management" class="private-tab-content" role="tabpanel" aria-labelledby="private-tab-button-management" hidden>
@@ -1944,6 +1945,27 @@ function sharedDatabaseReady(){return /^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(
 function sharedStreamEndpoint(){return FTLIVE_STREAM_WORKER_URL.replace(/\/$/,"")+"/owner-stream"}
 let ownerStreamCache={};
 let ownerStreamSyncReady=false;
+const PRIVATE_BROADCASTS_ENDPOINT=FTLIVE_STREAM_WORKER_URL.replace(/\/$/,"")+"/owner-broadcasts";
+let privateBroadcastsSyncReady=false;
+async function pullSharedPrivateBroadcasts(){
+ const token=getFtliveStreamToken();if(!token||!streamWorkerReady())return false;
+ try{
+  const r=await fetch(PRIVATE_BROADCASTS_ENDPOINT,{headers:{"Authorization":"Bearer "+token},cache:"no-store"});
+  if(!r.ok)throw new Error("read-"+r.status);
+  const data=await r.json(),remote=Array.isArray(data)?data:[],local=loadPrivateBroadcasts();const merged=new Map([...local,...remote].map(item=>[item.id,item]));privateBroadcasts=[...merged.values()];privateBroadcastsSyncReady=true;
+  events=events.filter(e=>!e.privateScheduled&&!e.createdByOwner);
+  try{localStorage.setItem(PRIVATE_BROADCASTS_KEY,JSON.stringify(privateBroadcasts))}catch(e){}
+  privateBroadcasts.forEach(item=>{const i=events.findIndex(e=>e.id===item.id);if(i>=0)events[i]={...events[i],...item};else events.push(item)});
+  if(JSON.stringify(privateBroadcasts)!==JSON.stringify(remote))await pushSharedPrivateBroadcasts();
+  renderAll();renderPrivateBroadcasts();return true;
+ }catch(e){console.warn("FTLive : lecture des diffusions partagées impossible",e);privateBroadcastsSyncReady=false;return false}
+}
+async function pushSharedPrivateBroadcasts(){
+ try{localStorage.setItem(PRIVATE_BROADCASTS_KEY,JSON.stringify(privateBroadcasts))}catch(e){}
+ const token=getFtliveStreamToken();if(!token||!streamWorkerReady())return false;
+ try{const r=await fetch(PRIVATE_BROADCASTS_ENDPOINT,{method:"PUT",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(privateBroadcasts)});if(!r.ok)throw new Error("write-"+r.status);privateBroadcastsSyncReady=true;return true}
+ catch(e){console.warn("FTLive : enregistrement des diffusions partagées impossible",e);privateBroadcastsSyncReady=false;return false}
+}
 function sharedRequestsEndpoint(){return FTLIVE_SHARED_DATABASE_URL.replace(/\/$/,"")+"/ftlive/matchRequests.json"}
 function sharedRequestedEventsEndpoint(){return FTLIVE_SHARED_DATABASE_URL.replace(/\/$/,"")+"/ftlive/requestedEvents.json"}
 
@@ -2336,7 +2358,7 @@ function card(e){
   <div class="event-top"><span class="sport-label"><span class="sport-label-icon">${sportIcon}</span>${esc(e.sport)}</span><span class="tag ${live?"live":"upcoming"}">${live?"● EN DIRECT":"À VENIR"}</span></div>
   <h3>${esc(e.name)}</h3><p class="muted">${esc(e.competition)}</p>
   ${live?(e.liveData?`<div class="live-score-inline"><small>● SCORE EN DIRECT</small><strong>${esc(String(e.liveData.homeScore??"—"))} - ${esc(String(e.liveData.awayScore??"—"))}</strong><small>${esc(e.liveData.clock||"EN DIRECT")}</small></div>`:'<p class="live-caption">● En direct · score en attente de confirmation</p>'):`<p class="event-date">◷ ${fmtDate(e.date,e.allDay)}</p><p class="countdown" data-countdown="${esc(e.id)}">${countdown(e.date)}</p>`}
-  <div class="event-bottom"><span class="language-mini">🌐 ${e.languages.length} langue(s)</span><button class="heart ${isFavorite(e.id)?"saved":""}" aria-label="Favori" onclick="event.stopPropagation();toggleFavorite('${esc(e.id)}')">${isFavorite(e.id)?"♥":"♡"}</button></div>
+  <div class="event-bottom"><span class="language-mini">🌐 ${(e.languages||[]).length} langue(s)</span><span class="event-card-actions">${(e.privateScheduled||e.createdByOwner)&&sessionStorage.getItem("ftlive-private-space-unlocked")==="yes"?`<button class="event-delete-button" type="button" title="Supprimer ce programme" aria-label="Supprimer ce programme" onclick="event.stopPropagation();deletePrivateBroadcast('${esc(e.id)}')">🗑</button>`:""}<button class="heart ${isFavorite(e.id)?"saved":""}" aria-label="Favori" onclick="event.stopPropagation();toggleFavorite('${esc(e.id)}')">${isFavorite(e.id)?"♥":"♡"}</button></span></div>
  </article>`;
 }
 function groupsHTML(list){if(!list.length)return '<div class="empty">Aucun programme programmé pour le moment.</div>';return grouped(list).map(([name,items])=>`<div class="competition-group"><h3 class="competition-title">${esc(name)}</h3><div class="event-list">${items.map(card).join("")}</div></div>`).join("")}
@@ -2363,7 +2385,7 @@ const PRIVATE_BROADCASTS_KEY="ftlive-private-scheduled-broadcasts-v1";
 function loadPrivateBroadcasts(){try{const v=JSON.parse(localStorage.getItem(PRIVATE_BROADCASTS_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 let privateBroadcasts=loadPrivateBroadcasts();
 function savePrivateBroadcasts(){try{localStorage.setItem(PRIVATE_BROADCASTS_KEY,JSON.stringify(privateBroadcasts))}catch(e){alert("Stockage local saturé : impossible d'enregistrer ce programme sur cet appareil.")}}
-function createPrivateBroadcast(ev){
+async function createPrivateBroadcast(ev){
  ev.preventDefault();const sport=document.getElementById("private-sport").value,title=document.getElementById("private-title").value.trim(),competition=document.getElementById("private-competition").value.trim(),date=document.getElementById("private-date").value,time=document.getElementById("private-time").value,feedback=document.getElementById("private-broadcast-feedback");
  const effectiveDate=date||(()=>{const now=new Date();return now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")})();const start=new Date(effectiveDate+"T"+time+":00");if(!sport||!title||!time||Number.isNaN(start.getTime())){feedback.textContent="Indique au minimum le sport, le titre et l’heure de début.";return}if(start.getTime()<=Date.now()){feedback.textContent="Choisis une heure future (ou une date future).";return}const finalCompetition=competition||sport;
  const url=document.getElementById("private-stream-url").value.trim(),trailerRaw=document.getElementById("private-trailer-url").value.trim();if(url&&!/^https:\/\//i.test(url)){feedback.textContent="Le lien du lecteur doit commencer par https://";return}
@@ -2374,27 +2396,28 @@ function createPrivateBroadcast(ev){
  const now=Date.now();
  const e=existing?{...existing,sport,competition:finalCompetition,date:start.toISOString(),languages:document.getElementById("private-language").value.trim().split(",").map(x=>x.trim()).filter(Boolean),description:document.getElementById("private-description").value.trim(),streamUrl:url||existing.streamUrl||"",trailerUrl:trailerUrl||existing.trailerUrl||"",privateScheduled:true,createdByOwner:true,allDay:false,updatedAt:now}:{id:"private-"+now+"-"+Math.random().toString(36).slice(2,7),name:title,sport,competition:finalCompetition,date:start.toISOString(),languages:document.getElementById("private-language").value.trim().split(",").map(x=>x.trim()).filter(Boolean),description:document.getElementById("private-description").value.trim(),streamUrl:url,trailerUrl,privateScheduled:true,createdByOwner:true,createdAt:now,allDay:false};
  if(existing){const index=events.findIndex(item=>item.id===existing.id);if(index>=0)events[index]=e;feedback.textContent="Programme existant mis à jour : « "+e.name+" ». Aucun doublon n’a été créé.";}else{events.push(e);feedback.textContent="Programme créé ! Il apparaîtra dans À venir et passera automatiquement en direct à l'heure prévue.";}
- privateBroadcasts=loadPrivateBroadcasts().filter(item=>item.id!==e.id);privateBroadcasts.push(e);savePrivateBroadcasts();try{localStorage.setItem("ftlive-requested-events",JSON.stringify(events.filter(x=>x.privateScheduled||x.requestedByOwner)))}catch(err){}
+ privateBroadcasts=privateBroadcasts.filter(item=>item.id!==e.id);privateBroadcasts.push(e);savePrivateBroadcasts();const shared=await pushSharedPrivateBroadcasts();try{localStorage.setItem("ftlive-requested-events",JSON.stringify(events.filter(x=>x.privateScheduled||x.requestedByOwner)))}catch(err){}
+ if(!shared)feedback.textContent+=" Synchronisation distante indisponible : la diffusion est enregistrée sur cet appareil uniquement.";else feedback.textContent+=" Diffusion synchronisée sur tes appareils.";
  document.getElementById("private-broadcast-form").reset();renderAll();renderPrivateBroadcasts();
 }
 function renderPrivateBroadcasts(){
  updatePrivateAdminStats();
+ const syncLabel=document.getElementById("private-broadcast-sync-status");if(syncLabel)syncLabel.textContent=privateBroadcastsSyncReady?"✓ Diffusions synchronisées : cette liste est partagée avec tes autres appareils.":"⚠ Synchronisation non confirmée. Connecte-toi avec le Worker pour charger et partager les diffusions.";
  const box=document.getElementById("private-broadcast-list"),history=document.getElementById("private-broadcast-history");if(!box)return;
- privateBroadcasts=loadPrivateBroadcasts();
  const active=privateBroadcasts.filter(e=>!isFinished(e)).sort((a,b)=>startTime(a)-startTime(b));
  const finished=privateBroadcasts.filter(e=>isFinished(e)).sort((a,b)=>(b.createdAt||startTime(b))-(a.createdAt||startTime(a)));
  box.innerHTML=active.map(e=>`<div class="private-scheduled-item"><strong>${esc(e.name)}</strong><small>${esc(e.competition)} · ${fmtDate(e.date)}</small><span class="private-status ${status(e)==="À venir"?"wait":""}">${esc(status(e))}</span><div class="teaser-actions" style="margin-top:9px"><button type="button" onclick="openDetails('${esc(e.id)}')">Voir le programme</button><button type="button" onclick="deletePrivateBroadcast('${esc(e.id)}')">Supprimer</button></div></div>`).join("")||'<p class="muted">Aucune future diffusion ou diffusion en cours.</p>';
  if(history)history.innerHTML=finished.map(e=>`<div class="private-scheduled-item"><strong>${esc(e.name)}</strong><small>${esc(e.competition)} · Créé le ${new Date(e.createdAt||startTime(e)).toLocaleString("fr-FR")} · ${fmtDate(e.date)}</small><span class="private-status">Terminée</span><div class="teaser-actions" style="margin-top:9px"><button type="button" onclick="openDetails('${esc(e.id)}')">Consulter</button><button type="button" onclick="deletePrivateBroadcast('${esc(e.id)}')">Supprimer de l’historique</button></div></div>`).join("")||'<p class="muted">Aucune diffusion terminée dans l’historique.</p>';
 }
-function deletePrivateBroadcast(id){if(!confirm("Supprimer définitivement cette diffusion de FTLive ?"))return;privateBroadcasts=loadPrivateBroadcasts().filter(e=>e.id!==id);events=events.filter(e=>e.id!==id);savePrivateBroadcasts();try{localStorage.setItem("ftlive-requested-events",JSON.stringify(events.filter(x=>x.privateScheduled||x.requestedByOwner)))}catch(e){}renderAll();renderPrivateBroadcasts()}
+async function deletePrivateBroadcast(id){if(!confirm("Supprimer définitivement cette diffusion de FTLive sur tous tes appareils ?"))return;privateBroadcasts=privateBroadcasts.filter(e=>e.id!==id);events=events.filter(e=>e.id!==id);savePrivateBroadcasts();const shared=await pushSharedPrivateBroadcasts();try{localStorage.setItem("ftlive-requested-events",JSON.stringify(events.filter(x=>x.privateScheduled||x.requestedByOwner)))}catch(e){}renderAll();renderPrivateBroadcasts();const note=document.getElementById("private-broadcast-feedback");if(note)note.textContent=shared?"Diffusion supprimée sur tous tes appareils.":"Suppression locale effectuée, mais la synchronisation a échoué. Reconnecte-toi puis réessaie."}
 async function unlockPrivateSpace(){
  const input=document.getElementById("private-space-password"),status=document.getElementById("private-space-login-status");if(!input)return;
  if(!streamWorkerReady()){if(status)status.textContent="Le Worker Cloudflare de diffusion n’est pas encore configuré.";return}
- try{await authenticateFtliveWorker(input.value);sessionStorage.setItem("ftlive-private-space-unlocked","yes");document.getElementById("private-space-lock")?.classList.add("hidden");document.getElementById("private-space-controls")?.classList.remove("hidden");input.value="";if(status)status.textContent="Accès autorisé.";renderPrivateBroadcasts();switchPrivateAdminTab("diffusion")}
+ try{await authenticateFtliveWorker(input.value);sessionStorage.setItem("ftlive-private-space-unlocked","yes");document.getElementById("private-space-lock")?.classList.add("hidden");document.getElementById("private-space-controls")?.classList.remove("hidden");input.value="";if(status)status.textContent="Accès autorisé. Chargement des diffusions partagées…";await pullSharedPrivateBroadcasts();if(status)status.textContent=privateBroadcastsSyncReady?"Accès autorisé · diffusions synchronisées.":"Accès autorisé · synchronisation indisponible, données locales affichées.";renderPrivateBroadcasts();switchPrivateAdminTab("diffusion")}
  catch(e){if(status)status.textContent=e.message||"Mot de passe incorrect.";input.value="";input.focus()}
 }
 function lockPrivateSpace(){try{sessionStorage.removeItem("ftlive-private-space-unlocked")}catch(e){}document.getElementById("private-space-controls")?.classList.add("hidden");document.getElementById("private-space-lock")?.classList.remove("hidden")}
-function restorePrivateSpaceSession(){try{if(sessionStorage.getItem("ftlive-private-space-unlocked")==="yes"){document.getElementById("private-space-lock")?.classList.add("hidden");document.getElementById("private-space-controls")?.classList.remove("hidden");renderPrivateBroadcasts();syncPrivateManagementControls()}}catch(e){}}
+function restorePrivateSpaceSession(){try{if(sessionStorage.getItem("ftlive-private-space-unlocked")==="yes"){document.getElementById("private-space-lock")?.classList.add("hidden");document.getElementById("private-space-controls")?.classList.remove("hidden");renderPrivateBroadcasts();pullSharedPrivateBroadcasts();syncPrivateManagementControls()}}catch(e){}}
 
 function switchPrivateAdminTab(tab){
  const value=tab==='management'?'management':'diffusion';
@@ -2986,5 +3009,3 @@ function toggleWhatsNew(open){
 </script>
 </body>
 </html>
-
-
