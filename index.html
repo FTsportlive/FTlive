@@ -1101,6 +1101,16 @@ body.ftlive-christmas:after{content:"🎄  ❄  🎁  ✨  ❄  🎄";position:f
 body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-index:0;pointer-events:none;bottom:8px;top:auto;left:0;right:0;text-align:center;letter-spacing:clamp(8px,3vw,35px);font-size:clamp(16px,2vw,26px);color:#ffe8a6;text-shadow:0 0 16px #f3c75e;opacity:.72}
 @media(max-width:600px){body.ftlive-christmas .seasonal-banner,body.ftlive-newyear .seasonal-banner{padding:14px 10px!important;font-size:18px}body.ftlive-christmas .seasonal-banner:after,body.ftlive-newyear .seasonal-banner:after{letter-spacing:8px}}
 
+
+/* Compteur de gains et chronomètre de diffusion */
+.earnings-live-stat{background:linear-gradient(145deg,#172b40,#102033);border-color:#31516b}
+.earnings-live-stat>span{font-size:11px;font-weight:800;letter-spacing:.35px}
+.earnings-live-stat #earnings-current{font-size:clamp(25px,5vw,32px);color:#65dfb0;font-variant-numeric:tabular-nums;margin:9px 0 3px}
+.earnings-live-clock{font-size:clamp(21px,4vw,27px);font-weight:800;letter-spacing:1.5px;font-variant-numeric:tabular-nums;color:#eaf3ff;margin:3px 0 7px}
+.earnings-live-stat.is-live .earnings-live-clock{color:#ff8292}
+.earnings-live-stat.is-live .earnings-live-clock:before{content:"●";font-size:10px;color:#ff5269;vertical-align:middle;margin-right:8px}
+.earnings-live-stat small{font-size:11px}
+@media(max-width:520px){.earnings-live-stat{padding:11px}.earnings-live-clock{letter-spacing:1px}}
 </style>
 
 
@@ -1279,7 +1289,7 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
      <small id="earnings-audience-status">Comptage automatique indisponible : la base partagée doit être configurée.</small>
     </div>
     <div class="earnings-summary-grid">
-     <div class="earnings-stat"><span>En cours</span><strong id="earnings-current">0,00 €</strong><small id="earnings-current-time">Aucune diffusion active</small></div>
+     <div class="earnings-stat earnings-live-stat"><span>💶 Gains de la diffusion</span><strong id="earnings-current">0,00 €</strong><div class="earnings-live-clock" id="earnings-live-clock" role="timer" aria-live="off">00:00:00</div><small id="earnings-current-time">En attente du lancement</small></div>
      <div class="earnings-stat"><span>Total cumulé</span><strong id="earnings-total">0,00 €</strong><small id="earnings-total-time">0 minute</small></div>
     </div>
     <div class="earnings-report-actions">
@@ -2775,6 +2785,10 @@ function formatEarningsDuration(ms){
  const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
  return h+" h "+String(m).padStart(2,"0")+" min "+String(s).padStart(2,"0")+" s";
 }
+function formatEarningsClock(ms){
+ const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+ return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
 function earningsRateForAudience(count){return count>0?count*PRIVATE_EARNINGS_VIEWER_RATE:PRIVATE_EARNINGS_BASE_RATE}
 function getEarningsSegments(stream,now){
  const segments=Array.isArray(stream.earningsSegments)?stream.earningsSegments.slice():[];
@@ -2823,6 +2837,10 @@ function renderPrivateEarningsReport(){
  const current=document.getElementById("earnings-current"),currentTime=document.getElementById("earnings-current-time");
  const total=document.getElementById("earnings-total"),totalTime=document.getElementById("earnings-total-time");
  if(current)current.textContent=euroAmount(data.activeAmount);
+ const liveClock=document.getElementById("earnings-live-clock"),liveCard=liveClock?.closest(".earnings-live-stat"),stream=getOwnerStream();
+ if(liveClock)liveClock.textContent=stream.active&&Number(stream.startedAt)>0?formatEarningsClock(Date.now()-Number(stream.startedAt)):"00:00:00";
+ if(liveCard)liveCard.classList.toggle("is-live",!!stream.active);
+ if(currentTime)currentTime.textContent=stream.active?"Chronomètre depuis le lancement":"En attente du lancement";
  if(currentTime)currentTime.textContent=data.activeMs?formatEarningsDuration(data.activeMs):"Aucune diffusion active";
  if(total)total.textContent=euroAmount(data.totalAmount+data.activeAmount);
  if(totalTime)totalTime.textContent=formatEarningsDuration(data.totalMs+data.activeMs);
@@ -3089,6 +3107,7 @@ restoreAdminStreamSession();
 renderAll();
 checkFavoriteLiveUpdates();
 setInterval(()=>{removeFinishedMatches();renderAll();},30000);
+setInterval(renderPrivateEarningsReport,1000);
 setInterval(checkFavoriteLiveUpdates,30000);
 try{ownerStreamCache=JSON.parse(localStorage.getItem("ftlive-owner-stream")||"{}")||{}}catch(e){ownerStreamCache={}}
 try{const savedRequested=JSON.parse(localStorage.getItem("ftlive-requested-events")||"[]");if(Array.isArray(savedRequested)){const known=new Set(events.map(e=>e.id));savedRequested.forEach(e=>{if(e&&e.id&&!known.has(e.id))events.push(e)})}}catch(e){}
