@@ -1290,8 +1290,9 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
    </div>
    <div id="admin-stream-controls" class="hidden">
    <p class="settings-note">Accès administrateur activé sur cet appareil.</p>
-   <label for="owner-stream-title">Nom de la diffusion</label>
-   <input id="owner-stream-title" type="text" maxlength="90" placeholder="Ex. : Aubagne – Orléans" style="display:block;width:100%;margin:8px 0;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
+   <label for="owner-stream-program">Programme déjà créé à associer au direct</label>
+   <select id="owner-stream-program" class="settings-select" style="display:block;width:100%;margin:8px 0" onchange="selectOwnerStreamProgram()"><option value="">Chargement des programmes…</option></select>
+   <input id="owner-stream-title" type="hidden">
    <strong>Mode de diffusion</strong>
    <div class="owner-stream-tabs" role="tablist" aria-label="Plateformes de diffusion">
     <button type="button" class="owner-stream-tab active" role="tab" aria-selected="true" data-mode="discord" onclick="setOwnerStreamMode('discord')">Discord</button>
@@ -2413,6 +2414,22 @@ async function saveOwnerStreamUrl(){
  const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
  const state={...getOwnerStream(),title,url,mode:getOwnerStreamMode()};field.value=url;await pushSharedOwnerStream(state);
 }
+function renderOwnerStreamProgramOptions(){
+ const select=document.getElementById("owner-stream-program");if(!select)return;
+ const current=getOwnerStream();
+ const candidates=events.filter(e=>!e.privateScheduled&&!e.createdByOwner&&!isFinished(e)).sort((a,b)=>startTime(a)-startTime(b));
+ select.innerHTML='<option value="">— Choisir un programme existant —</option>'+candidates.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' · '+esc(e.competition||e.sport||"Programme")+'</option>').join("");
+ const selected=candidates.find(e=>e.id===current.eventId);
+ if(selected)select.value=selected.id;
+ else if(current.title){const match=candidates.find(e=>normalizeProgramTitle(e.name)===normalizeProgramTitle(current.title));if(match)select.value=match.id}
+ selectOwnerStreamProgram();
+}
+function selectOwnerStreamProgram(){
+ const select=document.getElementById("owner-stream-program"),title=document.getElementById("owner-stream-title");
+ if(!select||!title)return;
+ const program=events.find(e=>e.id===select.value);
+ title.value=program?program.name:"";
+}
 function normalizeProgramTitle(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim();
 }
@@ -2431,10 +2448,9 @@ async function startOwnerStream(){
  const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value||getOwnerStream().url||"");
  const status=document.getElementById("owner-stream-status");
  if(!url){if(status)status.textContent="Ajoute d’abord une adresse HTTPS valide.";return}
- const title=(document.getElementById("home-owner-stream-title")?.value||document.getElementById("owner-stream-title")?.value||getOwnerStream().title||"").trim();
- if(!title){if(status)status.textContent="Saisis le titre exact d’un programme déjà créé.";return}
- const program=ensureOwnerStreamProgram(title);
- if(!program){const message="Aucun programme existant ne correspond exactement à ce titre. Crée d’abord le programme, puis recopie son titre.";if(status)status.textContent=message;const homeStatus=document.getElementById("home-owner-stream-status");if(homeStatus)homeStatus.textContent=message;return}
+ const selectedId=document.getElementById("owner-stream-program")?.value||getOwnerStream().eventId||"";
+ const program=events.find(e=>e.id===selectedId&&!e.privateScheduled&&!e.createdByOwner&&!isFinished(e));
+ if(!program){const message="Choisis un programme existant dans la liste avant de démarrer le direct.";if(status)status.textContent=message;const homeStatus=document.getElementById("home-owner-stream-status");if(homeStatus)homeStatus.textContent=message;return}
  const previous=getOwnerStream(),now=Date.now(),continuing=!!(previous.active&&previous.startedAt);
  const state={...previous,title:program.name,url,mode:getOwnerStreamMode(),active:true,eventId:program.id,program:{...program,scheduleLive:true},startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now};
  field.value=url;
@@ -3001,7 +3017,7 @@ async function unlockAdminStream(){
   document.getElementById("admin-stream-lock")?.classList.add("hidden");
   document.getElementById("admin-stream-controls")?.classList.remove("hidden");
   input.value="";if(status)status.textContent="Accès diffuseur autorisé.";
-  renderAdminMatchRequests();renderPrivateEarningsReport();await pullSharedOwnerStream();
+  renderAdminMatchRequests();renderPrivateEarningsReport();renderOwnerStreamProgramOptions();await pullSharedOwnerStream();renderOwnerStreamProgramOptions();
  }catch(e){if(status)status.textContent=e.message||"Impossible de vérifier le mot de passe.";input.value="";input.focus()}
 }
 function lockAdminStream(){
