@@ -440,6 +440,23 @@ body.ftlive-light[data-background="pitch"],body.ftlive-light[data-background="tr
 @media(max-width:420px){.earnings-audience-row{align-items:stretch;flex-direction:column}.earnings-audience-row input{width:100%}}
 
 
+.ftlive-live-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,.8fr);gap:14px;align-items:stretch;margin:12px 0}
+.ftlive-live-main{min-width:0}
+.ftlive-exact-viewers{display:flex;align-items:center;gap:7px;margin-top:10px;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);font-size:13px}
+.ftlive-exact-viewers strong{font-size:20px;color:var(--accent,var(--red));font-variant-numeric:tabular-nums}
+.ftlive-live-chat{display:flex;flex-direction:column;min-width:0;min-height:390px;max-height:560px;border:1px solid var(--border);border-radius:12px;background:var(--panel);overflow:hidden}
+.ftlive-chat-head{display:flex;flex-direction:column;gap:3px;padding:12px;border-bottom:1px solid var(--border)}
+.ftlive-chat-head span,.ftlive-chat-form small{font-size:11px;color:var(--muted)}
+.ftlive-chat-messages{display:flex;flex:1;flex-direction:column;gap:8px;overflow:auto;padding:12px;min-height:200px}
+.ftlive-chat-message{padding:8px 10px;border-radius:9px;background:var(--panel2);overflow-wrap:anywhere}
+.ftlive-chat-message strong{display:block;font-size:12px;margin-bottom:3px}
+.ftlive-chat-message p{margin:0;font-size:13px;white-space:pre-wrap}
+.ftlive-chat-message time{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.ftlive-chat-form{padding:10px;border-top:1px solid var(--border);display:grid;gap:7px}
+.ftlive-chat-form input{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px}
+.ftlive-chat-form>div{display:flex;gap:6px}
+.ftlive-chat-form button{border:0;border-radius:8px;background:var(--accent,var(--red));color:white;padding:0 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+@media(max-width:760px){.ftlive-live-layout{grid-template-columns:1fr}.ftlive-live-chat{min-height:300px;max-height:420px}}
 .live-player-shell{display:block;height:auto;aspect-ratio:auto;padding:10px;text-align:left}
 .live-player-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:9px}
 .live-viewer-pill,.live-quality-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--panel2);border-radius:999px;padding:7px 10px;font-size:12px}
@@ -2201,7 +2218,7 @@ async function publishFtlivePresence(){
  const id=getFtlivePresenceId();
  const endpoint=sharedPresenceEndpoint()+"/"+encodeURIComponent(id)+".json";
  const liveDetails=document.getElementById("details");
- const livePlayerVisible=!!(liveDetails&&!liveDetails.classList.contains("hidden")&&document.getElementById("ftlive-live-player"));
+ const livePlayerVisible=!!(liveDetails&&!liveDetails.classList.contains("hidden")&&document.getElementById("ftlive-player-stage"));
  if(!stream.active||!livePlayerVisible||document.visibilityState!=="visible"){
   try{await fetch(endpoint,{method:"DELETE",keepalive:true})}catch(e){}
   return;
@@ -2209,6 +2226,43 @@ async function publishFtlivePresence(){
  try{
   await fetch(endpoint,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({lastSeen:Date.now(),streamStartedAt:Number(stream.startedAt)||0})});
  }catch(e){console.warn("FTLive : présence spectateur non synchronisée",e)}
+}
+const FTLIVE_CHAT_POLL_MS=5000;
+let ftliveChatTimer=null,ftliveChatLastStream="";
+function ftliveChatEndpoint(){const stream=getOwnerStream();return sharedDatabaseReady()?FTLIVE_SHARED_DATABASE_URL.replace(/\/$/,"")+"/ftlive/chat/"+encodeURIComponent(String(stream.startedAt||"inactive"))+".json":""}
+function renderFtliveChat(records){
+ const box=document.getElementById("ftlive-chat-messages");if(!box)return;
+ const entries=Object.entries(records||{}).filter(([,m])=>m&&typeof m.text==="string").sort((a,b)=>(Number(a[1].createdAt)||0)-(Number(b[1].createdAt)||0)).slice(-100);
+ box.innerHTML=entries.length?entries.map(([id,m])=>'<div class="ftlive-chat-message"><strong>'+esc(String(m.name||"Spectateur").slice(0,24))+'</strong><p>'+esc(String(m.text).slice(0,300))+'</p><time>'+new Date(Number(m.createdAt)||Date.now()).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</time></div>').join(""):'<p class="muted">Aucun message pour le moment. Lance la conversation !</p>';
+ box.scrollTop=box.scrollHeight;
+}
+async function loadFtliveChat(){
+ const box=document.getElementById("ftlive-chat-messages");if(!box)return;
+ if(!sharedDatabaseReady()){box.innerHTML='<p class="muted">Chat indisponible : la base Firebase partagée doit être configurée.</p>';return}
+ try{const response=await fetch(ftliveChatEndpoint(),{cache:"no-store"});if(!response.ok)throw new Error("chat-read");renderFtliveChat(await response.json()||{})}
+ catch(e){box.innerHTML='<p class="muted">Impossible de charger le chat. Vérifie les règles d’accès Firebase.</p>'}
+}
+async function sendFtliveChatMessage(event){
+ event.preventDefault();
+ const nameInput=document.getElementById("ftlive-chat-name"),textInput=document.getElementById("ftlive-chat-text"),status=document.getElementById("ftlive-chat-status");
+ const name=String(nameInput?.value||"Spectateur").trim().slice(0,24)||"Spectateur",message=String(textInput?.value||"").trim().slice(0,300);
+ if(!message)return;
+ if(!sharedDatabaseReady()){if(status)status.textContent="Chat indisponible : Firebase n’est pas configuré.";return}
+ const button=event.currentTarget?.querySelector('button[type="submit"]');if(button)button.disabled=true;
+ try{
+  const response=await fetch(ftliveChatEndpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,text:message,createdAt:Date.now()})});
+  if(!response.ok)throw new Error("chat-write");
+  if(textInput)textInput.value="";
+  if(status)status.textContent="Message envoyé.";
+  await loadFtliveChat();
+ }catch(e){if(status)status.textContent="Message non envoyé : vérifie les règles d’écriture Firebase."}
+ finally{if(button)button.disabled=false}
+}
+function startFtliveChat(){
+ if(ftliveChatTimer)clearInterval(ftliveChatTimer);
+ if(!document.getElementById("ftlive-chat-messages"))return;
+ ftliveChatLastStream=String(getOwnerStream().startedAt||"");
+ loadFtliveChat();ftliveChatTimer=setInterval(()=>{if(document.getElementById("ftlive-chat-messages"))loadFtliveChat();else{clearInterval(ftliveChatTimer);ftliveChatTimer=null}},FTLIVE_CHAT_POLL_MS);
 }
 async function toggleLiveFullscreen(){
  const player=document.getElementById("ftlive-live-player");
@@ -2717,7 +2771,23 @@ function playerHTML(e){
  }
  if(isOwnerStreamActive(e)){
   const s=getOwnerStream();
-  return `<div class="live-player-toolbar"><span class="live-viewer-pill">👁 <strong id="live-player-viewers">0</strong> spectateur(s)</span><span class="live-quality-pill">Qualité selon le flux disponible</span></div>${waitingPlayerHTML(s.title||"Ma diffusion",s.url,s.url,"owner") }<p class="muted player-quality-note">La qualité dépend du flux fourni par la source et de la connexion. FTLive ne transforme pas un flux HD en véritable 4K.</p>`;
+  return `<div class="ftlive-live-layout">
+   <div class="ftlive-live-main">
+    <div class="live-player-toolbar"><span class="live-quality-pill">🔴 EN DIRECT</span><span class="live-quality-pill">Qualité selon le flux disponible</span></div>
+    ${waitingPlayerHTML(s.title||"Ma diffusion",s.url,s.url,"owner")}
+    <div class="ftlive-exact-viewers">👁 <strong id="live-player-viewers">—</strong> <span>personnes regardent cette diffusion</span></div>
+    <p class="muted player-quality-note">La qualité dépend du flux fourni par la source et de la connexion.</p>
+   </div>
+   <aside class="ftlive-live-chat" aria-label="Chat en direct">
+    <div class="ftlive-chat-head"><strong>💬 Chat du direct</strong><span>Messages en direct</span></div>
+    <div id="ftlive-chat-messages" class="ftlive-chat-messages" aria-live="polite"><p class="muted">Chargement du chat…</p></div>
+    <form class="ftlive-chat-form" onsubmit="sendFtliveChatMessage(event)">
+     <input id="ftlive-chat-name" maxlength="24" placeholder="Ton pseudo" aria-label="Ton pseudo" value="Spectateur">
+     <div><input id="ftlive-chat-text" maxlength="300" placeholder="Écris un message…" aria-label="Message" required><button type="submit">Envoyer</button></div>
+     <small id="ftlive-chat-status">Respecte les autres spectateurs.</small>
+    </form>
+   </aside>
+  </div>`;
  }
  if(!status(e).startsWith("En direct")){
   return waitingPlayerHTML(e.name,"",e.externalWatchUrl,"event");
@@ -2748,7 +2818,7 @@ function ftlivePlayerLoaded(){
  const note=document.getElementById("ftlive-player-loading");
  if(note)note.textContent="Le lecteur est chargé. Si la vidéo ne démarre pas, utilise le lien d’ouverture de la source.";
 }
-function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}${(status(e).startsWith("En direct")||e.espnEventId)?liveScorePanelHTML(e):""}${competitionInsightsHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date,e.allDay)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}${e.externalWatchUrl?`<p><a class="watch-link" href="${esc(e.externalWatchUrl)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir le lien MadPlay77 ↗</a></p><p class="muted">Le lien s’ouvre sur le site externe. La vidéo n’est pas intégrée directement dans FTLive.</p>`:""}</div>`;if(e.espnEventId)loadESPNMatchStats(e.id)}
+function openDetails(id){const e=events.find(x=>x.id===id);if(!e)return;previousPage=currentPage;document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById("details").classList.remove("hidden");currentPage="details";const langs=e.languages.map(l=>`<div class="language"><span>${esc(l)}</span><span class="tag">Langue indiquée · à confirmer</span></div>`).join("");document.getElementById("detail-content").innerHTML=`<div class="detail"><span class="tag">${esc(e.sport)}</span><span class="tag ${status(e).startsWith("En direct")?"live":"upcoming"}">${esc(status(e))}</span><h1>${esc(e.name)}</h1><p class="muted">${esc(e.competition)}</p>${playerHTML(e)}${(status(e).startsWith("En direct")||e.espnEventId)?liveScorePanelHTML(e):""}${competitionInsightsHTML(e)}<div class="detail-row"><strong>📅 Date et heure</strong><p>${fmtDate(e.date,e.allDay)}</p>${status(e)==="À venir"?`<p class="countdown">${countdown(e.date)}</p>`:""}</div><div class="detail-row"><strong>⏱️ Statut</strong><p>${esc(status(e))}</p></div><div class="detail-row"><strong>♥ Favoris</strong><p><button class="back" onclick="toggleFavorite('${esc(e.id)}');openDetails('${esc(e.id)}')">${isFavorite(e.id)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button></p></div><h2>🌍 Langues</h2><div class="language-list">${langs||'<p class="muted">Non renseignées.</p>'}</div>${e.officialUrl?`<p><a href="${esc(e.officialUrl)}" target="_blank" rel="noopener noreferrer">Informations officielles sur le match ↗</a></p>`:""}${e.externalWatchUrl?`<p><a class="watch-link" href="${esc(e.externalWatchUrl)}" target="_blank" rel="noopener noreferrer">▶ Ouvrir le lien MadPlay77 ↗</a></p><p class="muted">Le lien s’ouvre sur le site externe. La vidéo n’est pas intégrée directement dans FTLive.</p>`:""}</div>`;if(isOwnerStreamActive(e)){startFtliveChat();publishFtlivePresence();refreshFtliveViewerCount()}if(e.espnEventId)loadESPNMatchStats(e.id)}
 
 async function enableFavoriteNotifications(){
  if(!("Notification" in window)){alert("Ce navigateur ne prend pas en charge les notifications.");return}
