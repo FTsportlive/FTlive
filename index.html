@@ -1104,6 +1104,19 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
 </style>
 
 
+<style id="ftlive-mobile-screen-share">
+.ft-mobile-share-box{margin-top:14px;padding:14px;border:1px solid #28618a;border-radius:12px;background:linear-gradient(145deg,#102b43,#0c1d30)}
+.ft-mobile-share-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ft-mobile-share-head strong{font-size:14px;color:#eaf6ff}.ft-mobile-share-head span{font-size:10px;font-weight:800;color:#8fd7ff;border:1px solid #32658a;border-radius:999px;padding:5px 8px}
+.ft-mobile-share-box>p{margin:8px 0 11px}.ft-mobile-share-box label{display:grid;gap:6px;margin:9px 0;font-size:11px;font-weight:700;color:#c5d8e9}
+.ft-mobile-share-box input{width:100%;min-width:0;padding:10px;border:1px solid #36516b;border-radius:8px;background:#0a1928;color:#fff;font:12px Arial}
+.ft-mobile-share-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ft-mobile-share-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.ft-mobile-share-actions button:disabled{opacity:.45;cursor:not-allowed}.ft-screen-preview{display:none;width:100%;max-height:220px;object-fit:contain;background:#02070c;border-radius:9px;margin-top:12px}
+.ft-screen-preview.is-visible{display:block}body.ftlive-light .ft-mobile-share-box{background:#f4f8fc;border-color:#c5d2e1}
+body.ftlive-light .ft-mobile-share-head strong,body.ftlive-light .ft-mobile-share-box label{color:#263b53}
+body.ftlive-light .ft-mobile-share-box input{background:#fff;color:#172235;border-color:#c5d2e1}
+@media(max-width:620px){.ft-mobile-share-fields{grid-template-columns:1fr}.ft-mobile-share-actions button{flex:1 1 100%;min-height:44px}}
+</style>
 </head>
 <body>
 <header class="ft-header">
@@ -1475,6 +1488,21 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
      <label>Lien de la diffusion<input id="quick-stream-url" type="url" placeholder="https://…" required></label>
      <div class="full quick-broadcast-actions"><button class="private-action primary" type="submit">▶ Lancer sur ce programme</button><span class="private-help">Le direct sera rattaché au programme existant grâce à son titre exact.</span></div>
      <p id="quick-stream-feedback" class="private-help full" aria-live="polite"></p>
+     <div class="full ft-mobile-share-box">
+      <div class="ft-mobile-share-head"><strong>📱 Partager l’écran du téléphone</strong><span>Android · sans caméra</span></div>
+      <p class="private-help">Choisis un programme existant ou saisis un nouveau titre pour créer un direct libre. Le partage utilise le sélecteur d’écran Android et Cloudflare Stream WebRTC.</p>
+      <label class="full">Titre du direct<input id="ft-screen-title" type="text" maxlength="140" placeholder="Titre du programme existant ou nouveau direct"></label>
+      <div class="ft-mobile-share-fields">
+       <label>Adresse de diffusion Cloudflare (WHIP)<input id="ft-screen-whip" type="url" inputmode="url" placeholder="https://…/webRTC/publish" autocomplete="off"></label>
+       <label>Adresse de lecture Cloudflare (WHEP)<input id="ft-screen-whep" type="url" inputmode="url" placeholder="https://…/webRTC/play" autocomplete="off"></label>
+      </div>
+      <div class="ft-mobile-share-actions">
+       <button class="private-action primary" type="button" id="ft-screen-start" onclick="startFtliveScreenShare()">▣ Partager mon écran</button>
+       <button class="private-action" type="button" id="ft-screen-stop" onclick="stopFtliveScreenShare()" disabled>■ Arrêter le direct</button>
+      </div>
+      <p id="ft-screen-feedback" class="private-help full" aria-live="polite">Les deux adresses WHIP et WHEP sont disponibles dans les réglages de ton Live Input Cloudflare Stream.</p>
+      <video id="ft-screen-preview" class="ft-screen-preview" autoplay muted playsinline></video>
+     </div>
     </form>
    </div>
    <div id="ft-private-stream-list" class="private-panel"><h2>📅 Futures diffusions et diffusions en cours</h2><div id="private-broadcast-list"></div><h2 style="margin-top:24px">🗂️ Historique des diffusions terminées</h2><p class="private-help">Les diffusions terminées restent ici jusqu’à leur suppression manuelle.</p><div id="private-broadcast-history"></div><p id="private-broadcast-sync-status" class="private-help">Les diffusions sont synchronisées entre appareils après connexion à ton espace privé.</p><p class="private-help"><strong>Confidentialité :</strong> GitHub Pages est un site statique. Ce verrou est côté navigateur et ne constitue pas une authentification serveur forte.</p><button class="settings-action" type="button" onclick="lockPrivateSpace()">🔒 Verrouiller l’espace privé</button></div>
@@ -2281,6 +2309,10 @@ async function pullSharedOwnerStream(){
   const response=await fetch(sharedStreamEndpoint(),{cache:"no-store"});
   if(!response.ok)throw new Error("sync-read-"+response.status);
   const data=await response.json();ownerStreamCache=data&&typeof data==="object"?data:{};
+  if(ownerStreamCache.active&&ownerStreamCache.program&&ownerStreamCache.program.id){
+   const sharedProgram=ownerStreamCache.program,idx=events.findIndex(e=>e.id===sharedProgram.id);
+   if(idx>=0)events[idx]={...events[idx],...sharedProgram};else events.push({...sharedProgram});
+  }
   ownerStreamSyncReady=true;
   try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(ownerStreamCache))}catch(e){}
   updateOwnerStreamStatus();renderAll();
@@ -2406,6 +2438,74 @@ async function startQuickLinkedBroadcast(event){
  renderAll();
  renderPrivateBroadcasts();
 }
+
+let ftScreenShareStream=null,ftScreenSharePeer=null,ftScreenShareResourceUrl="",ftWhepPeer=null;
+function setFtScreenFeedback(message,isError=false){const el=document.getElementById("ft-screen-feedback");if(el){el.textContent=message;el.style.color=isError?"#ff9baa":""}}
+function validFtCloudflareUrl(value,suffix){try{const u=new URL(String(value||"").trim());return u.protocol==="https:"&&/cloudflarestream\.com$/i.test(u.hostname)&&u.pathname.endsWith(suffix)?u.href:""}catch(e){return ""}}
+async function negotiateFtWhip(pc,url){
+ const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+ const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/sdp"},body:offer.sdp});
+ if(!response.ok)throw new Error("Cloudflare a refusé la connexion WHIP ("+response.status+"). Vérifie l’adresse de diffusion.");
+ const answer=await response.text();await pc.setRemoteDescription({type:"answer",sdp:answer});
+ const location=response.headers.get("Location");if(location)ftScreenShareResourceUrl=new URL(location,url).href;
+}
+async function startFtliveScreenShare(){
+ const title=(document.getElementById("ft-screen-title")?.value||"").trim();
+ const whip=validFtCloudflareUrl(document.getElementById("ft-screen-whip")?.value,"/webRTC/publish");
+ const whep=validFtCloudflareUrl(document.getElementById("ft-screen-whep")?.value,"/webRTC/play");
+ const start=document.getElementById("ft-screen-start"),stop=document.getElementById("ft-screen-stop");
+ if(!title){setFtScreenFeedback("Saisis le titre du programme ou du direct libre.",true);return}
+ if(!whip||!whep){setFtScreenFeedback("Renseigne les deux URL Cloudflare Stream : WHIP pour envoyer l’écran et WHEP pour le regarder.",true);return}
+ if(!navigator.mediaDevices||typeof navigator.mediaDevices.getDisplayMedia!=="function"){setFtScreenFeedback("Ce navigateur ne propose pas le partage d’écran web (getDisplayMedia). Essaie un navigateur Android compatible. Aucune caméra ne sera activée.",true);return}
+ if(!window.isSecureContext){setFtScreenFeedback("Le partage d’écran nécessite une page HTTPS sécurisée.",true);return}
+ if(start)start.disabled=true;
+ try{
+  setFtScreenFeedback("Ouverture du sélecteur Android… Choisis l’écran entier ou une application.");
+  const capture=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:30,max:30}},audio:true});ftScreenShareStream=capture;
+  const preview=document.getElementById("ft-screen-preview");if(preview){preview.srcObject=capture;preview.classList.add("is-visible")}
+  const pc=new RTCPeerConnection();ftScreenSharePeer=pc;
+  capture.getTracks().forEach(track=>{pc.addTrack(track,capture);track.addEventListener("ended",()=>{if(ftScreenSharePeer===pc)stopFtliveScreenShare()},{once:true})});
+  setFtScreenFeedback("Connexion à Cloudflare Stream…");await negotiateFtWhip(pc,whip);
+  let program=findProgramForOwnerStream(title);const now=Date.now();
+  if(!program){program={id:"mobile-live-"+now+"-"+Math.random().toString(36).slice(2,7),sport:"Autre",name:title,competition:"Direct libre · FTLive",date:new Date(now).toISOString(),languages:["À confirmer"],officialUrl:"",streamUrl:"",scheduleLive:true,ownerCreated:true,createdByOwner:true,privateScheduled:true,allDay:false};events.push(program)}
+  else{program={...program,scheduleLive:true};const i=events.findIndex(e=>e.id===program.id);if(i>=0)events[i]=program}
+  const state={...getOwnerStream(),title:program.name,url:"",whepUrl:whep,mode:"webrtc",active:true,eventId:program.id,program:{...program},startedAt:now,updatedAt:now,source:"android-screen"};
+  const synced=await pushSharedOwnerStream(state);ownerStreamCache=state;try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(state))}catch(e){}
+  if(stop)stop.disabled=false;
+  setFtScreenFeedback(synced?"🔴 Partage d’écran en direct et synchronisé sur FTLive !":"🔴 Partage lancé sur cet appareil, mais la synchronisation du Worker a échoué. Vérifie ta connexion administrateur.",!synced);
+  renderAll();if(typeof renderPrivateBroadcasts==="function")renderPrivateBroadcasts();
+ }catch(error){
+  console.error("FTLive screen share:",error);
+  if(ftScreenShareStream){ftScreenShareStream.getTracks().forEach(t=>t.stop());ftScreenShareStream=null}
+  if(ftScreenSharePeer){ftScreenSharePeer.close();ftScreenSharePeer=null}
+  if(start)start.disabled=false;
+  setFtScreenFeedback(error?.name==="NotAllowedError"?"Partage annulé ou autorisation refusée. Relance et autorise la capture d’écran.":(error?.message||"Impossible de démarrer le partage d’écran."),true);
+ }
+}
+async function stopFtliveScreenShare(){
+ const pc=ftScreenSharePeer,resource=ftScreenShareResourceUrl;
+ if(ftScreenShareStream){ftScreenShareStream.getTracks().forEach(t=>t.stop());ftScreenShareStream=null}
+ if(pc){pc.getSenders().forEach(s=>{try{s.track?.stop()}catch(e){}});pc.close();ftScreenSharePeer=null}
+ if(resource){fetch(resource,{method:"DELETE"}).catch(()=>{});ftScreenShareResourceUrl=""}
+ const now=Date.now(),state={...getOwnerStream(),active:false,endedAt:now,updatedAt:now};await pushSharedOwnerStream(state);
+ const start=document.getElementById("ft-screen-start"),stop=document.getElementById("ft-screen-stop"),preview=document.getElementById("ft-screen-preview");
+ if(start)start.disabled=false;if(stop)stop.disabled=true;if(preview){preview.pause();preview.srcObject=null;preview.classList.remove("is-visible")}
+ setFtScreenFeedback("Le partage d’écran est arrêté.");renderAll();
+}
+async function startFtliveWhepPlayer(){
+ const state=getOwnerStream(),url=state.whepUrl,video=document.getElementById("ftlive-whep-video"),note=document.getElementById("ftlive-whep-loading");if(!url||!video)return;
+ try{
+  if(note)note.textContent="Connexion au direct…";if(ftWhepPeer){ftWhepPeer.close();ftWhepPeer=null}
+  const pc=new RTCPeerConnection();ftWhepPeer=pc;const incoming=new MediaStream();video.srcObject=incoming;
+  pc.addTransceiver("video",{direction:"recvonly"});pc.addTransceiver("audio",{direction:"recvonly"});
+  pc.ontrack=e=>{if(e.streams&&e.streams[0])video.srcObject=e.streams[0];else incoming.addTrack(e.track);video.play().catch(()=>{})};
+  const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/sdp"},body:offer.sdp});if(!response.ok)throw new Error("Le lecteur Cloudflare a répondu "+response.status+".");
+  await pc.setRemoteDescription({type:"answer",sdp:await response.text()});await video.play().catch(()=>{});
+  const poster=document.getElementById("ftlive-whep-poster");if(poster)poster.style.display="none";if(note)note.textContent="Direct connecté.";
+ }catch(e){if(note)note.textContent=e.message||"Impossible de charger le direct.";console.warn("FTLive WHEP:",e)}
+}
+
 function updateOwnerStreamStatus(){
  const state=getOwnerStream(),status=document.getElementById("owner-stream-status"),field=document.getElementById("owner-stream-url");
  if(field&&document.activeElement!==field)field.value=state.url||"";
@@ -2414,7 +2514,7 @@ function updateOwnerStreamStatus(){
  if(status&&streamWorkerReady())status.textContent=state.active?"🔴 Diffusion active et synchronisée entre les appareils.":"Worker de diffusion connecté. Aucune diffusion active.";
  else if(status)status.textContent="Configure le Worker Cloudflare de diffusion pour synchroniser le direct entre les appareils.";
 }
-function isOwnerStreamActive(e){const s=getOwnerStream();return !!s.active&&!!s.url&&(e.id===(s.eventId||OWNER_STREAM_EVENT_ID)||e.id===OWNER_STREAM_EVENT_ID)}
+function isOwnerStreamActive(e){const s=getOwnerStream();return !!s.active&&!!(s.url||s.whepUrl)&&(e.id===(s.eventId||OWNER_STREAM_EVENT_ID)||e.id===OWNER_STREAM_EVENT_ID)}
 
 function loadFavorites(){try{const v=JSON.parse(localStorage.getItem("ftlive-favorites")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 let favorites=loadFavorites();
@@ -2682,6 +2782,9 @@ function playerHTML(e){
  }
  if(isOwnerStreamActive(e)){
   const s=getOwnerStream();
+  if(s.whepUrl){
+   return `<div class="live-player-toolbar"><span class="live-viewer-pill">🔴 DIRECT</span><span class="live-quality-pill">Cloudflare Stream · WebRTC</span></div><div class="player player-waiting player-ready" id="ftlive-whep-stage"><video id="ftlive-whep-video" controls autoplay playsinline style="width:100%;height:100%;background:#000;object-fit:contain"></video><div class="poster-copy" id="ftlive-whep-poster"><h2>${esc(s.title||"Direct FTLive")}</h2><p>Le direct est prêt. Appuie pour lancer le lecteur si nécessaire.</p><button class="player-start-button" type="button" onclick="startFtliveWhepPlayer()">▶ Regarder le direct</button><span class="player-loading-note" id="ftlive-whep-loading" aria-live="polite"></span></div></div>`;
+  }
   return `<div class="live-player-toolbar"><span class="live-viewer-pill">👁 <strong id="live-player-viewers">0</strong> spectateur(s)</span><span class="live-quality-pill">Qualité selon le flux disponible</span></div>${waitingPlayerHTML(s.title||"Ma diffusion",s.url,s.url,"owner") }<p class="muted player-quality-note">La qualité dépend du flux fourni par la source et de la connexion. FTLive ne transforme pas un flux HD en véritable 4K.</p>`;
  }
  if(!status(e).startsWith("En direct")){
