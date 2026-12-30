@@ -2943,7 +2943,7 @@ function renderPrivateEarningsReport(){
   }).join(""):'<p class="muted">Aucune diffusion terminée enregistrée.</p>';
  }
 }
-function clearPrivateEarningsReport(){
+// Actualise en direct le chronomètre et le montant de la session en cours.\nsetInterval(renderPrivateEarningsReport,1000);\nfunction clearPrivateEarningsReport(){
  if(!confirm("Effacer tout l’historique privé des diffusions ? Cette action est définitive sur cet appareil."))return;
  savePrivateEarnings({sessions:[]});renderPrivateEarningsReport();
 }
