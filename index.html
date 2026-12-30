@@ -938,6 +938,18 @@ body.ftlive-light .quick-broadcast-form input,body.ftlive-light .quick-broadcast
 .whatsnew-badge{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:20px;background:#ed4659;color:#fff;font-size:10px;font-weight:900}
 .whatsnew-dialog{width:min(560px,calc(100vw - 28px));max-height:86vh;overflow:auto}
 .whatsnew-version{display:inline-flex;align-items:center;gap:7px;margin:2px 0 12px;padding:7px 11px;border:1px solid #28658a;border-radius:999px;background:#102e45;color:#9bd5ff;font-size:12px;font-weight:800}
+.whatsnew-dialog{width:min(480px,calc(100vw - 28px));max-height:78vh}
+.whatsnew-content{font-size:13px;line-height:1.45}
+.whatsnew-content .whatsnew-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.whatsnew-item strong{display:block;color:var(--text);font-size:13px}
+.whatsnew-item p{margin:4px 0;color:var(--muted)}
+.whatsnew-item small{font-size:11px;color:var(--muted)}
+.whatsnew-history{margin-top:10px;padding-top:9px;border-top:1px solid var(--border);font-size:12px}
+.whatsnew-history summary{cursor:pointer;color:var(--text);font-weight:700}
+.whatsnew-history p{margin:8px 0 0;color:var(--muted)}
+.whatsnew-actions{margin-top:12px}
+.whatsnew-actions .settings-action{width:100%;min-height:40px}
+.whatsnew-badge.is-dismissed{display:none}
 .whatsnew-content{color:var(--text);font-size:13px;line-height:1.65}
 .whatsnew-content h3{margin:16px 0 6px;color:#eef6ff;font-size:14px}
 .whatsnew-content p{margin:6px 0;color:#b8c8da}
@@ -1207,45 +1219,13 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
  <div class="settings-card whatsnew-dialog">
   <div class="settings-card-head"><h2 id="whats-new-title">✦ Les nouveautés FTLive</h2><button class="settings-close" type="button" aria-label="Fermer" onclick="toggleWhatsNew(false)">×</button></div>
   <div class="whatsnew-content">
-   <div class="whatsnew-version">VERSION DU SITE : V4.11</div>
-   <h3>📅 Calendriers UEFA renforcés</h3>
-   <p>Le chargement automatique des programmes couvre maintenant aussi la Ligue des champions, en plus de la Ligue Europa, de la Coupe internationale et de l’Euro. Les calendriers sont actualisés périodiquement et les rencontres déjà présentes dans le calendrier de secours sont conservées si la source automatique ne les renvoie pas.</p>
-   <div class="whatsnew-locations"><span>Sports → Ligue des champions</span><span>Sports → Ligue Europa</span><span>À venir</span></div>
-   <h3>⚽ Calendrier de la Coupe internationale complété</h3>
-   <p>Les deux prochaines rencontres confirmées de la Coupe intercontinentale FIFA 2026 sont maintenant affichées dans la rubrique Coupe internationale et dans À venir : Palmeiras - Mamelodi Sundowns le 12 décembre à 18 h, puis la finale avec le Paris Saint-Germain le 16 décembre à 17 h (heure de Paris).</p>
-   <div class="whatsnew-locations"><span>Sports → Coupe internationale</span><span>À venir</span></div>
-   <h3>🔥 Nouvelles ambiances PSG MAX et OM MAX</h3>
-   <p>FTLive adopte trois identités supporters au choix : PSG MAX (bleu parisien et rouge), OM MAX (bleu ciel et blanc) et CLASSICO (mélange des deux univers). Les couleurs renforcées habillent le fond, l’en-tête, la navigation, les cartes de programmes et le lecteur.</p>
-   <h3>Où changer l’ambiance ?</h3>
-   <div class="whatsnew-locations"><span>Réglages → Personnalisation avancée</span><span>Ambiance supporters</span></div>
-   <h3>Nouveaux onglets de compétitions</h3>
-   <p>Trois rubriques sportives sont maintenant disponibles : Ligue Europa, Coupe internationale et Euro. Les programmes correspondants sont regroupés dans leur rubrique lorsqu’ils sont enregistrés avec un intitulé de compétition reconnu.</p>
-   <h3>Où retrouver les programmes ?</h3>
-   <div class="whatsnew-locations"><span>Sports → Ligue Europa</span><span>Sports → Coupe internationale</span><span>Sports → Euro</span><span>À venir</span></div>
-   <h3>Les annonces concernent uniquement la partie publique</h3>
-   <p>Le panneau « Nouveautés » sert à informer les visiteurs des changements qu’ils peuvent voir et utiliser sur le site public.</p>
-   <h3>Ce que cette mise à jour précise</h3>
-   <ul>
-    <li>V4.5 : calendriers élargis pour le football, le rugby et les sports mécaniques.</li>
-    <li>V4.8 : ajout des 36 rencontres des journées 7 et 8 de la Ligue Europa 2026/27.</li>
-    <li>V4.9 : ambiances supporters PSG MAX, OM MAX et CLASSICO, mémorisées sur chaque appareil.</li>
-    <li>V4.10 : ajout des deux prochaines rencontres confirmées de la Coupe intercontinentale FIFA 2026.</li>
-    <li>V4.11 : ajout du chargement automatique du calendrier UEFA Champions League dans la rubrique Ligue des champions.</li>
-    <li>Les nouveautés publiques importantes ou utiles sont annoncées ici avec leur numéro de version.</li>
-    <li>Chaque annonce présente un titre, un résumé des modifications et les onglets où les visiteurs peuvent retrouver les nouveautés.</li>
-    <li>Les modifications de l’espace privé ne sont jamais affichées dans les annonces destinées aux visiteurs.</li>
-   </ul>
-   <h3>Où retrouver les nouveautés publiques ?</h3>
-   <p>Les annonces peuvent renvoyer vers les rubriques accessibles aux visiteurs :</p>
-   <div class="whatsnew-locations"><span>Accueil</span><span>En direct</span><span>À venir</span><span>Sports</span><span>Favoris</span></div>
-   <p>Les changements réservés à l’espace privé restent confidentiels et ne figurent pas dans cet historique public.</p>
-   <details style="margin-top:16px;border-top:1px solid #304a66;padding-top:12px">
-    <summary style="cursor:pointer;color:#9bd5ff;font-weight:800">Annonce précédente — V4.1</summary>
-    <p>Ajout du bouton « Nouveautés » à côté de « Rechercher », avec une fenêtre présentant le numéro de version, le résumé des changements et les onglets concernés.</p>
-    <p>Les programmes de la Ligue Europa, de la Coupe intercontinentale de la FIFA et de l’Euro sont désormais chargés automatiquement depuis les calendriers ESPN disponibles. Les fiches de match récupèrent aussi les statistiques publiées par la source lorsqu’elles sont disponibles.</p>
-   </details>
+   <div class="whatsnew-version">NOUVEAUTÉS · V4.11</div>
+   <div class="whatsnew-item"><strong>📅 Calendriers sportifs</strong><p>Ligue des champions, Ligue Europa, Coupe internationale et Euro : programmes regroupés et actualisés.</p><small>À retrouver dans Sports et À venir.</small></div>
+   <div class="whatsnew-item"><strong>🔥 Ambiances supporters</strong><p>Choisis PSG MAX, OM MAX ou CLASSICO pour personnaliser l’apparence de FTLive.</p><small>Réglages → Personnalisation avancée.</small></div>
+   <div class="whatsnew-item"><strong>⚽ Programmes et fiches</strong><p>Calendriers enrichis et informations de match affichées selon les données disponibles.</p><small>Les nouveautés concernent les rubriques publiques.</small></div>
+   <details class="whatsnew-history"><summary>Voir les versions précédentes</summary><p>V4.5 à V4.10 : calendriers sportifs élargis, nouvelles ambiances supporters et ajout de rencontres internationales.</p></details>
   </div>
-  <div class="settings-actions" style="margin-top:16px"><button class="settings-action" type="button" onclick="toggleWhatsNew(false)">J’ai compris</button></div>
+  <div class="settings-actions whatsnew-actions"><button class="settings-action" type="button" onclick="acknowledgeWhatsNew()">D’accord</button></div>
  </div>
 </div>
 
@@ -3276,12 +3256,24 @@ function ftPrivateGo(id,button){
  }
 }
 
+const FTLIVE_WHATSNEW_VERSION="V4.11";
+const FTLIVE_WHATSNEW_ACK_KEY="ftlive-whatsnew-acknowledged";
+function refreshWhatsNewBadge(){
+ const badge=document.querySelector(".whatsnew-badge");if(!badge)return;
+ let acknowledged="";try{acknowledged=localStorage.getItem(FTLIVE_WHATSNEW_ACK_KEY)||""}catch(e){}
+ badge.classList.toggle("is-dismissed",acknowledged===FTLIVE_WHATSNEW_VERSION);
+}
+function acknowledgeWhatsNew(){
+ try{localStorage.setItem(FTLIVE_WHATSNEW_ACK_KEY,FTLIVE_WHATSNEW_VERSION)}catch(e){}
+ refreshWhatsNewBadge();toggleWhatsNew(false);
+}
 function toggleWhatsNew(open){
  const panel=document.getElementById('whats-new-panel');
  if(!panel)return;
  panel.classList.toggle('hidden',!open);
  if(open){const close=panel.querySelector('.settings-close');if(close)close.focus();}
 }
+refreshWhatsNewBadge();
 
 </script>
 </body>
