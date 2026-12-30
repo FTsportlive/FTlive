@@ -1292,7 +1292,7 @@ body.ftlive-light .ft-mobile-share-box input{background:#fff;color:#172235;borde
      <small id="earnings-audience-status">Comptage automatique indisponible : la base partagée doit être configurée.</small>
     </div>
     <div class="earnings-summary-grid">
-     <div class="earnings-stat"><span>En cours</span><strong id="earnings-current">0,00 €</strong><small id="earnings-current-time">Aucune diffusion active</small></div>
+     <div class="earnings-stat"><span>En cours</span><strong id="earnings-current">0,00 €</strong><small id="earnings-current-time">Aucune diffusion active</small><small id="earnings-current-range">Début : — · Fin : —</small></div>
      <div class="earnings-stat"><span>Total cumulé</span><strong id="earnings-total">0,00 €</strong><small id="earnings-total-time">0 minute</small></div>
     </div>
     <div class="earnings-report-actions">
@@ -2469,11 +2469,11 @@ async function startFtliveScreenShare(){
   let program=findProgramForOwnerStream(title);const now=Date.now();
   if(!program){program={id:"mobile-live-"+now+"-"+Math.random().toString(36).slice(2,7),sport:"Autre",name:title,competition:"Direct libre · FTLive",date:new Date(now).toISOString(),languages:["À confirmer"],officialUrl:"",streamUrl:"",scheduleLive:true,ownerCreated:true,createdByOwner:true,privateScheduled:true,allDay:false};events.push(program)}
   else{program={...program,scheduleLive:true};const i=events.findIndex(e=>e.id===program.id);if(i>=0)events[i]=program}
-  const state={...getOwnerStream(),title:program.name,url:"",whepUrl:whep,mode:"webrtc",active:true,eventId:program.id,program:{...program},startedAt:now,updatedAt:now,source:"android-screen"};
+  const previous=getOwnerStream(),continuing=!!(previous.active&&previous.startedAt);\n  const state={...previous,title:program.name,url:"",whepUrl:whep,mode:"webrtc",active:true,eventId:program.id,program:{...program},startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now,source:"android-screen"};
   const synced=await pushSharedOwnerStream(state);ownerStreamCache=state;try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(state))}catch(e){}
   if(stop)stop.disabled=false;
   setFtScreenFeedback(synced?"🔴 Partage d’écran en direct et synchronisé sur FTLive !":"🔴 Partage lancé sur cet appareil, mais la synchronisation du Worker a échoué. Vérifie ta connexion administrateur.",!synced);
-  renderAll();if(typeof renderPrivateBroadcasts==="function")renderPrivateBroadcasts();
+  renderAll();renderPrivateEarningsReport();if(typeof renderPrivateBroadcasts==="function")renderPrivateBroadcasts();
  }catch(error){
   console.error("FTLive screen share:",error);
   if(ftScreenShareStream){ftScreenShareStream.getTracks().forEach(t=>t.stop());ftScreenShareStream=null}
@@ -2487,10 +2487,10 @@ async function stopFtliveScreenShare(){
  if(ftScreenShareStream){ftScreenShareStream.getTracks().forEach(t=>t.stop());ftScreenShareStream=null}
  if(pc){pc.getSenders().forEach(s=>{try{s.track?.stop()}catch(e){}});pc.close();ftScreenSharePeer=null}
  if(resource){fetch(resource,{method:"DELETE"}).catch(()=>{});ftScreenShareResourceUrl=""}
- const now=Date.now(),state={...getOwnerStream(),active:false,endedAt:now,updatedAt:now};await pushSharedOwnerStream(state);
+ const now=Date.now();finalizePrivateEarningsSession(now);const state={...getOwnerStream(),active:false,endedAt:now,updatedAt:now};await pushSharedOwnerStream(state);
  const start=document.getElementById("ft-screen-start"),stop=document.getElementById("ft-screen-stop"),preview=document.getElementById("ft-screen-preview");
  if(start)start.disabled=false;if(stop)stop.disabled=true;if(preview){preview.pause();preview.srcObject=null;preview.classList.remove("is-visible")}
- setFtScreenFeedback("Le partage d’écran est arrêté.");renderAll();
+ setFtScreenFeedback("Le partage d’écran est arrêté.");renderAll();renderPrivateEarningsReport();
 }
 async function startFtliveWhepPlayer(){
  const state=getOwnerStream(),url=state.whepUrl,video=document.getElementById("ftlive-whep-video"),note=document.getElementById("ftlive-whep-loading");if(!url||!video)return;
@@ -2927,6 +2927,8 @@ function renderPrivateEarningsReport(){
  const total=document.getElementById("earnings-total"),totalTime=document.getElementById("earnings-total-time");
  if(current)current.textContent=euroAmount(data.activeAmount);
  if(currentTime)currentTime.textContent=data.activeMs?formatEarningsDuration(data.activeMs):"Aucune diffusion active";
+ const currentRange=document.getElementById("earnings-current-range"),activeStream=getOwnerStream();
+ if(currentRange)currentRange.textContent=activeStream.active&&activeStream.startedAt?"Début : "+new Date(activeStream.startedAt).toLocaleString("fr-FR")+" · Fin : en cours":"Début : — · Fin : —";
  if(total)total.textContent=euroAmount(data.totalAmount+data.activeAmount);
  if(totalTime)totalTime.textContent=formatEarningsDuration(data.totalMs+data.activeMs);
  const audienceInput=document.getElementById("earnings-audience-count"),audienceStatus=document.getElementById("earnings-audience-status");
@@ -2937,7 +2939,7 @@ function renderPrivateEarningsReport(){
   const sessions=data.report.sessions.slice().sort((a,b)=>b.endedAt-a.endedAt);
   history.innerHTML=sessions.length?sessions.map(s=>{
    const calc=calculateEarningsSegments(s.segments||[{startedAt:s.startedAt,endedAt:s.endedAt,audience:0}]);
-   return `<div class="earnings-entry"><div><strong>${esc(s.title||"Diffusion FTLive")}</strong><small>${new Date(s.startedAt).toLocaleString("fr-FR")} · ${formatEarningsDuration(calc.durationMs)}</small></div><div class="earnings-entry-amount">${euroAmount(calc.amount)}</div></div>`;
+   return `<div class="earnings-entry"><div><strong>${esc(s.title||"Diffusion FTLive")}</strong><small>Début : ${new Date(s.startedAt).toLocaleString("fr-FR")}</small><small>Arrêt : ${new Date(s.endedAt).toLocaleString("fr-FR")} · Durée : ${formatEarningsDuration(calc.durationMs)}</small></div><div class="earnings-entry-amount">${euroAmount(calc.amount)}</div></div>`;
   }).join(""):'<p class="muted">Aucune diffusion terminée enregistrée.</p>';
  }
 }
