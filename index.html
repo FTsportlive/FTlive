@@ -1301,26 +1301,6 @@ body.ftlive-light .ft-mobile-share-box input{background:#fff;color:#172235;borde
     </div>
     <div id="earnings-history" class="earnings-history"><p class="muted">Aucune diffusion terminée enregistrée.</p></div>
     <p class="settings-note">Important : le nombre de spectateurs est saisi manuellement et n’est pas vérifié. Le rapport est conservé uniquement sur cet appareil/navigateur. C’est une simulation : aucun argent réel n’est créé ni versé. Un serveur sécurisé et une source de financement seront nécessaires avant toute rémunération réelle.</p>
-    <div class="settings-option" id="ftlive-withdrawal-panel" style="margin-top:16px;padding:14px;border:1px solid #293b53;border-radius:12px">
-     <strong>💸 Retrait des gains · PayPal</strong>
-     <p class="settings-note">Demande de retrait : confirme avec ton code, indique le montant et ton adresse PayPal. La demande sera enregistrée en attente ; aucun paiement n’est envoyé automatiquement depuis cette page.</p>
-     <div class="earnings-summary-grid">
-      <div class="earnings-stat"><span>Solde calculé</span><strong id="ftlive-withdrawal-balance">0,00 €</strong><small>Selon le rapport de diffusion</small></div>
-      <div class="earnings-stat"><span>Demandes en attente</span><strong id="ftlive-withdrawal-pending">0,00 €</strong><small>Non encore réglées</small></div>
-     </div>
-     <div style="display:grid;gap:10px;margin-top:12px">
-      <label for="ftlive-withdrawal-code">Code de confirmation à 4 chiffres</label>
-      <input id="ftlive-withdrawal-code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="Code à 4 chiffres" style="width:100%;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
-      <label for="ftlive-withdrawal-amount">Montant à retirer (€)</label>
-      <input id="ftlive-withdrawal-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 10,00" style="width:100%;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
-      <label for="ftlive-withdrawal-paypal">Adresse e-mail PayPal</label>
-      <input id="ftlive-withdrawal-paypal" type="email" autocomplete="email" placeholder="ton-adresse@email.com" style="width:100%;padding:11px;border-radius:9px;border:1px solid #3a506b;background:#0d1725;color:#fff">
-      <button class="settings-action" type="button" onclick="requestFtliveWithdrawal()">ENVOYER LA DEMANDE</button>
-      <p id="ftlive-withdrawal-status" class="settings-note" aria-live="polite"></p>
-     </div>
-     <div id="ftlive-withdrawal-history" class="earnings-history"></div>
-     <p class="settings-note">Sécurité : le code 2004 est une confirmation d’interface, pas une authentification bancaire. Le solde actuel est une simulation locale. Un vrai virement PayPal nécessite des fonds réels et une solution de paiement autorisée ; cette demande ne constitue pas un paiement effectué.</p>
-    </div>
    </div>
 
    <div class="settings-option" style="margin-top:16px;padding-top:14px;border-top:1px solid #293b53">
@@ -2955,7 +2935,6 @@ function renderPrivateEarningsReport(){
  if(audienceInput)audienceInput.textContent=String(data.audience);
  if(audienceStatus&& !sharedDatabaseReady())audienceStatus.textContent="Le comptage détaillé utilise toujours la base Firebase partagée.";
  const history=document.getElementById("earnings-history");
- renderFtliveWithdrawals();
  if(history){
   const sessions=data.report.sessions.slice().sort((a,b)=>b.endedAt-a.endedAt);
   history.innerHTML=sessions.length?sessions.map(s=>{
@@ -2966,36 +2945,6 @@ function renderPrivateEarningsReport(){
 }
 // Actualise en direct le chronomètre et le montant de la session en cours.
 setInterval(renderPrivateEarningsReport,1000);
-function getFtliveWithdrawalData(){
- try{const d=JSON.parse(localStorage.getItem("ftlive-private-withdrawals-v1")||"[]");return Array.isArray(d)?d:[]}catch(e){return []}
-}
-function renderFtliveWithdrawals(){
- const list=getFtliveWithdrawalData();
- const total=getPrivateEarningsTotals();
- const pending=list.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.amount||0),0);
- const balance=Math.max(0,total.totalAmount+total.activeAmount-pending);
- const b=document.getElementById("ftlive-withdrawal-balance"),p=document.getElementById("ftlive-withdrawal-pending"),h=document.getElementById("ftlive-withdrawal-history");
- if(b)b.textContent=euroAmount(balance);
- if(p)p.textContent=euroAmount(pending);
- if(h)h.innerHTML=list.length?list.slice().reverse().map(x=>'<div class="earnings-entry"><div><strong>Demande PayPal · '+esc(x.email)+'</strong><small>'+new Date(x.createdAt).toLocaleString("fr-FR")+' · En attente de traitement</small></div><div class="earnings-entry-amount">'+euroAmount(x.amount)+'</div></div>').join(""):'<p class="muted">Aucune demande de retrait.</p>';
-}
-function requestFtliveWithdrawal(){
- const code=document.getElementById("ftlive-withdrawal-code"),amountInput=document.getElementById("ftlive-withdrawal-amount"),emailInput=document.getElementById("ftlive-withdrawal-paypal"),status=document.getElementById("ftlive-withdrawal-status");
- if(!code||!amountInput||!emailInput||!status)return;
- if(code.value!=="2004"){status.textContent="Code incorrect.";code.value="";code.focus();return}
- const amount=Number(String(amountInput.value).replace(",",".")),email=emailInput.value.trim();
- if(!Number.isFinite(amount)||amount<=0){status.textContent="Saisis un montant valide.";return}
- if(!emailInput.checkValidity()||!email){status.textContent="Saisis une adresse e-mail PayPal valide.";emailInput.focus();return}
- const list=getFtliveWithdrawalData(),total=getPrivateEarningsTotals();
- const pending=list.filter(x=>x.status==="pending").reduce((n,x)=>n+Number(x.amount||0),0);
- const available=Math.max(0,total.totalAmount+total.activeAmount-pending);
- if(amount>available+0.000001){status.textContent="Montant supérieur au solde calculé disponible ("+euroAmount(available)+").";return}
- list.push({id:"withdraw-"+Date.now(),amount:Number(amount.toFixed(2)),email,createdAt:Date.now(),status:"pending"});
- try{localStorage.setItem("ftlive-private-withdrawals-v1",JSON.stringify(list))}catch(e){status.textContent="Impossible d’enregistrer la demande sur cet appareil.";return}
- code.value="";amountInput.value="";
- status.textContent="Demande enregistrée en attente. Aucun virement PayPal n’a été exécuté.";
- renderFtliveWithdrawals();
-}
 function clearPrivateEarningsReport(){
  if(!confirm("Effacer tout l’historique privé des diffusions ? Cette action est définitive sur cet appareil."))return;
  savePrivateEarnings({sessions:[]});renderPrivateEarningsReport();
