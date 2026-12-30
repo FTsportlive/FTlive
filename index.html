@@ -1301,18 +1301,18 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
      <div class="earnings-stat earnings-live-stat"><span>💶 Gains de la diffusion</span><strong id="earnings-current">0,00 €</strong><div class="earnings-live-clock" id="earnings-live-clock" role="timer" aria-live="off">00:00:00</div><small id="earnings-current-time">En attente du lancement</small></div>
      <div class="earnings-stat"><span>Total cumulé</span><strong id="earnings-total">0,00 €</strong><small id="earnings-total-time">0 minute</small></div>
     </div>
-    <button class="settings-action earnings-send-button" type="button" onclick="openEarningsSend()">💸 Envoyer mes gains avec Western Union</button>
+    <button class="settings-action earnings-send-button" type="button" onclick="openEarningsSend()">💸 Envoyer mes gains avec PayPal</button>
     <div id="earnings-send-dialog" class="earnings-send-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="earnings-send-title">
      <div class="earnings-send-panel">
       <button class="earnings-send-close" type="button" onclick="closeEarningsSend()" aria-label="Fermer">×</button>
       <strong id="earnings-send-title">💸 Retirer mes gains</strong>
-      <p>Choisis le montant de ton transfert Western Union.</p>
+      <p>Choisis le montant de ton paiement PayPal.</p>
       <label for="earnings-send-amount">Montant (€)</label>
       <input id="earnings-send-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 10,00">
       <label for="earnings-send-code">Code de validation à 4 chiffres</label>
       <input id="earnings-send-code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Code à 4 chiffres" autocomplete="one-time-code">
-      <p id="earnings-send-status" class="settings-note" aria-live="polite">Après validation, Western Union s’ouvrira pour que tu prépares ton transfert.</p>
-      <button class="settings-action" type="button" onclick="confirmEarningsSend()">Continuer vers Western Union</button>
+      <p id="earnings-send-status" class="settings-note" aria-live="polite">Après validation, PayPal s’ouvrira pour que tu confirmes le paiement.</p>
+      <button class="settings-action" type="button" onclick="confirmEarningsSend()">Continuer vers PayPal</button>
      </div>
     </div>
     <div class="earnings-report-actions">
@@ -2971,9 +2971,9 @@ function confirmEarningsSend(){
  if(!Number.isFinite(amount)||amount<=0){if(status)status.textContent="Saisis un montant valide.";return}
  if(amount>available+0.000001){if(status)status.textContent="Le montant dépasse les gains calculés disponibles ("+euroAmount(available)+").";return}
  if(codeInput?.value!=="2004"){if(status)status.textContent="Code incorrect. Vérifie les 4 chiffres.";codeInput?.focus();return}
- const westernUnionUrl="https://www.westernunion.com/fr/fr/web/send-money/start?ReceiveCountry=FR&SendAmount="+encodeURIComponent(amount.toFixed(2));
- if(status)status.textContent="Western Union va s’ouvrir. Vérifie le montant, choisis le bénéficiaire et termine le transfert sur Western Union. FTLive ne peut pas vérifier ni enregistrer automatiquement le paiement.";
- window.open(westernUnionUrl,"_blank","noopener,noreferrer");
+ const paypalUrl="https://paypal.me/DamestoyThomas/"+encodeURIComponent(amount.toFixed(2)+"EUR");
+ if(status)status.textContent="PayPal va s’ouvrir vers @DamestoyThomas. Vérifie le montant et confirme le paiement. FTLive ne peut pas vérifier ni enregistrer automatiquement le paiement.";
+ window.open(paypalUrl,"_blank","noopener,noreferrer");
  closeEarningsSend();
 }
 function clearPrivateEarningsReport(){
