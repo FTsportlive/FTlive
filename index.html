@@ -1412,7 +1412,26 @@ body.ftlive-light .ft-mobile-share-box input{background:#fff;color:#172235;borde
  </div>
 </div>
 <main>
- <section id="home"><div id="home-content"></div></section>
+ <section id="home"><div id="home-content">
+  <div class="home-pro-hero">
+   <div class="home-pro-hero-copy">
+    <span class="home-pro-eyebrow">FTLIVE · LE SPORT EN DIRECT</span>
+    <h1 class="home-heading">Le sport en direct, au même endroit.</h1>
+    <p>Retrouve les diffusions en cours, les prochains rendez-vous et tes sports préférés.</p>
+    <div class="home-pro-actions">
+     <button class="primary" type="button" onclick="showPage('live')">Voir les directs</button>
+     <button type="button" onclick="showPage('upcoming')">Programmes à venir</button>
+    </div>
+   </div>
+   <div class="home-pro-hero-art" aria-hidden="true">⚽</div>
+  </div>
+  <div class="home-pro-nav-grid">
+   <button class="home-nav-card" type="button" onclick="showPage('live')"><strong>◉ En direct</strong><span>Voir les diffusions actives</span></button>
+   <button class="home-nav-card" type="button" onclick="showPage('upcoming')"><strong>▣ À venir</strong><span>Consulter le calendrier sportif</span></button>
+   <button class="home-nav-card" type="button" onclick="showPage('sports')"><strong>🏆 Sports</strong><span>Explorer les disciplines</span></button>
+   <button class="home-nav-card" type="button" onclick="showPage('favorites')"><strong>♥ Favoris</strong><span>Retrouver tes programmes</span></button>
+  </div>
+ </div></section>
  <section id="live" class="hidden">
   <div class="ft-page-intro ft-page-intro-live"><div class="ft-page-intro-copy"><span class="ft-page-kicker"><span class="live-dot"></span> FTLIVE · À L’ANTENNE</span><h2>Ce qui se diffuse maintenant.</h2><p>Cette rubrique est réservée aux programmes réellement signalés en direct et à tes diffusions personnelles reliées à un programme existant. Les événements simplement prévus ou dont l’horaire est estimé restent dans « À venir ».</p></div><div class="ft-page-actions"><button class="primary" type="button" onclick="showPage('upcoming')">Consulter les programmes à venir</button><button type="button" onclick="showPage('favorites')">Mes favoris ♥</button></div></div>
   <div class="live-page-head"><div><span class="live-eyebrow">FTLIVE · LIVE NOW</span><h1>En direct</h1><p class="muted">Uniquement les diffusions actives — y compris tes directs personnels.</p></div><div class="live-total" id="live-total"><strong>0</strong><span>diffusion(s) active(s)</span></div></div>
