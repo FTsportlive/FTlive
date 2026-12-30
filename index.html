@@ -1301,26 +1301,12 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
      <div class="earnings-stat earnings-live-stat"><span>💶 Gains de la diffusion</span><strong id="earnings-current">0,00 €</strong><div class="earnings-live-clock" id="earnings-live-clock" role="timer" aria-live="off">00:00:00</div><small id="earnings-current-time">En attente du lancement</small></div>
      <div class="earnings-stat"><span>Total cumulé</span><strong id="earnings-total">0,00 €</strong><small id="earnings-total-time">0 minute</small></div>
     </div>
-    <button class="settings-action earnings-send-button" type="button" onclick="openEarningsSend()">💸 Envoyer mes gains avec PayPal</button>
-    <div id="earnings-send-dialog" class="earnings-send-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="earnings-send-title">
-     <div class="earnings-send-panel">
-      <button class="earnings-send-close" type="button" onclick="closeEarningsSend()" aria-label="Fermer">×</button>
-      <strong id="earnings-send-title">💸 Retirer mes gains</strong>
-      <p>Choisis le montant de ton paiement PayPal.</p>
-      <label for="earnings-send-amount">Montant (€)</label>
-      <input id="earnings-send-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 10,00">
-      <label for="earnings-send-code">Code de validation à 4 chiffres</label>
-      <input id="earnings-send-code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Code à 4 chiffres" autocomplete="one-time-code">
-      <p id="earnings-send-status" class="settings-note" aria-live="polite">Après validation, PayPal s’ouvrira pour que tu confirmes le paiement.</p>
-      <button class="settings-action" type="button" onclick="confirmEarningsSend()">Continuer vers PayPal</button>
-     </div>
-    </div>
     <div class="earnings-report-actions">
      <button class="settings-action" type="button" onclick="renderPrivateEarningsReport()">Actualiser le rapport</button>
      <button class="settings-action settings-danger" type="button" onclick="clearPrivateEarningsReport()">Effacer l’historique</button>
     </div>
     <div id="earnings-history" class="earnings-history"><p class="muted">Aucune diffusion terminée enregistrée.</p></div>
-    <p class="settings-note">Important : le nombre de spectateurs est saisi manuellement et n’est pas vérifié. Le rapport est conservé uniquement sur cet appareil/navigateur. C’est une simulation : aucun argent réel n’est créé ni versé. Un serveur sécurisé et une source de financement seront nécessaires avant toute rémunération réelle.</p>
+    <p class="settings-note">Les gains affichés ici sont un compteur interne FTLive calculé selon le nombre de spectateurs présents et leur durée de visionnage. Ils s’accumulent sur cet appareil/navigateur dans le rapport des diffusions. Aucun retrait ni paiement n’est activé pour le moment ; ce solde affiché sur FTLive n’est pas de l’argent réel disponible.</p>
    </div>
 
    <div class="settings-option" style="margin-top:16px;padding-top:14px;border-top:1px solid #293b53">
