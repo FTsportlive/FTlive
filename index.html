@@ -2860,8 +2860,8 @@ async function checkFavoriteLiveUpdates(){
  }catch(err){console.warn("FTLive : vérification des scores impossible",err)}
 }
 
-const PRIVATE_EARNINGS_BASE_RATE = 0.01;
-const PRIVATE_EARNINGS_VIEWER_RATE = 0.02;
+const PRIVATE_EARNINGS_BASE_RATE = 0;
+const PRIVATE_EARNINGS_VIEWER_RATE = 0.01;
 const PRIVATE_EARNINGS_KEY = "ftlive-private-earnings-v2";
 function loadPrivateEarnings(){
  try{const data=JSON.parse(localStorage.getItem(PRIVATE_EARNINGS_KEY)||'{"sessions":[]}');return data&&Array.isArray(data.sessions)?data:{sessions:[]}}
@@ -2880,7 +2880,7 @@ function formatEarningsClock(ms){
  const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 }
-function earningsRateForAudience(count){return count>0?count*PRIVATE_EARNINGS_VIEWER_RATE:PRIVATE_EARNINGS_BASE_RATE}
+function earningsRateForAudience(count){const viewers=Math.max(0,Math.floor(Number(count)||0));return viewers*PRIVATE_EARNINGS_VIEWER_RATE*(viewers>5?2:1)}
 function getEarningsSegments(stream,now){
  const segments=Array.isArray(stream.earningsSegments)?stream.earningsSegments.slice():[];
  if(stream.active&&Number(stream.earningsSegmentStartedAt)>0){
