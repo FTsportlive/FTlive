@@ -1102,6 +1102,17 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
 @media(max-width:600px){body.ftlive-christmas .seasonal-banner,body.ftlive-newyear .seasonal-banner{padding:14px 10px!important;font-size:18px}body.ftlive-christmas .seasonal-banner:after,body.ftlive-newyear .seasonal-banner:after{letter-spacing:8px}}
 
 
+/* Fenêtre de retrait manuel PayPal */
+.earnings-send-button{width:100%;margin:2px 0 12px;font-weight:800}
+.earnings-send-dialog{position:fixed;inset:0;z-index:10000;background:rgba(3,8,15,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+.earnings-send-dialog.hidden{display:none}
+.earnings-send-panel{position:relative;width:min(100%,390px);background:var(--panel,#142235);color:var(--text,#fff);border:1px solid var(--border,#34465b);border-radius:16px;padding:22px;box-shadow:0 20px 70px #0009}
+.earnings-send-panel>strong{display:block;font-size:19px;margin:0 28px 8px 0}
+.earnings-send-panel>p{font-size:13px;color:var(--muted);line-height:1.5}
+.earnings-send-panel label{display:block;font-size:12px;font-weight:700;margin:14px 0 6px}
+.earnings-send-panel input{display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--panel2);color:var(--text);font:inherit}
+.earnings-send-panel button.settings-action{width:100%;margin-top:12px}
+.earnings-send-close{position:absolute;top:10px;right:12px;border:0;background:transparent;color:var(--text);font-size:26px;cursor:pointer}
 /* Compteur de gains et chronomètre de diffusion */
 .earnings-live-stat{background:linear-gradient(145deg,#172b40,#102033);border-color:#31516b}
 .earnings-live-stat>span{font-size:11px;font-weight:800;letter-spacing:.35px}
@@ -1291,6 +1302,20 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
     <div class="earnings-summary-grid">
      <div class="earnings-stat earnings-live-stat"><span>💶 Gains de la diffusion</span><strong id="earnings-current">0,00 €</strong><div class="earnings-live-clock" id="earnings-live-clock" role="timer" aria-live="off">00:00:00</div><small id="earnings-current-time">En attente du lancement</small></div>
      <div class="earnings-stat"><span>Total cumulé</span><strong id="earnings-total">0,00 €</strong><small id="earnings-total-time">0 minute</small></div>
+    </div>
+    <button class="settings-action earnings-send-button" type="button" onclick="openEarningsSend()">💸 Envoyer mes gains sur PayPal</button>
+    <div id="earnings-send-dialog" class="earnings-send-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="earnings-send-title">
+     <div class="earnings-send-panel">
+      <button class="earnings-send-close" type="button" onclick="closeEarningsSend()" aria-label="Fermer">×</button>
+      <strong id="earnings-send-title">💸 Retirer mes gains</strong>
+      <p>Choisis le montant à envoyer vers PayPal.</p>
+      <label for="earnings-send-amount">Montant (€)</label>
+      <input id="earnings-send-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 10,00">
+      <label for="earnings-send-code">Code de validation à 4 chiffres</label>
+      <input id="earnings-send-code" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Code à 4 chiffres" autocomplete="one-time-code">
+      <p id="earnings-send-status" class="settings-note" aria-live="polite">Après validation, PayPal s’ouvrira pour que tu confirmes le paiement.</p>
+      <button class="settings-action" type="button" onclick="confirmEarningsSend()">Continuer vers PayPal</button>
+     </div>
     </div>
     <div class="earnings-report-actions">
      <button class="settings-action" type="button" onclick="renderPrivateEarningsReport()">Actualiser le rapport</button>
@@ -2855,6 +2880,35 @@ function renderPrivateEarningsReport(){
    return `<div class="earnings-entry"><div><strong>${esc(s.title||"Diffusion FTLive")}</strong><small>${new Date(s.startedAt).toLocaleString("fr-FR")} · ${formatEarningsDuration(calc.durationMs)}</small></div><div class="earnings-entry-amount">${euroAmount(calc.amount)}</div></div>`;
   }).join(""):'<p class="muted">Aucune diffusion terminée enregistrée.</p>';
  }
+}
+function openEarningsSend(){
+ const dialog=document.getElementById("earnings-send-dialog");
+ const amount=document.getElementById("earnings-send-amount");
+ const code=document.getElementById("earnings-send-code");
+ const status=document.getElementById("earnings-send-status");
+ if(!dialog)return;
+ const data=getPrivateEarningsTotals();
+ if(amount)amount.max=(data.totalAmount+data.activeAmount).toFixed(2);
+ if(code)code.value="";
+ if(status)status.textContent="Après validation, PayPal s’ouvrira pour que tu confirmes le paiement.";
+ dialog.classList.remove("hidden");
+ amount?.focus();
+}
+function closeEarningsSend(){document.getElementById("earnings-send-dialog")?.classList.add("hidden")}
+function confirmEarningsSend(){
+ const amountInput=document.getElementById("earnings-send-amount");
+ const codeInput=document.getElementById("earnings-send-code");
+ const status=document.getElementById("earnings-send-status");
+ const amount=Number(String(amountInput?.value||"").replace(",","."));
+ const data=getPrivateEarningsTotals();
+ const available=Math.max(0,data.totalAmount+data.activeAmount);
+ if(!Number.isFinite(amount)||amount<=0){if(status)status.textContent="Saisis un montant valide.";return}
+ if(amount>available+0.000001){if(status)status.textContent="Le montant dépasse les gains calculés disponibles ("+euroAmount(available)+").";return}
+ if(codeInput?.value!=="2004"){if(status)status.textContent="Code incorrect. Vérifie les 4 chiffres.";codeInput?.focus();return}
+ const paypalUrl="https://paypal.me/Ghostdiss/"+amount.toFixed(2);
+ if(status)status.textContent="PayPal va s’ouvrir. Vérifie le montant et confirme le paiement sur PayPal. FTLive ne peut pas vérifier ni enregistrer automatiquement le paiement.";
+ window.open(paypalUrl,"_blank","noopener,noreferrer");
+ closeEarningsSend();
 }
 function clearPrivateEarningsReport(){
  if(!confirm("Effacer tout l’historique privé des diffusions ? Cette action est définitive sur cet appareil."))return;
