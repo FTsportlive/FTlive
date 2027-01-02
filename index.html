@@ -2433,8 +2433,10 @@ async function startOwnerStream(){
  const homeStatus=document.getElementById("home-owner-stream-status");if(homeStatus)homeStatus.textContent=finalMessage;
 }
 async function stopOwnerStream(){
- const stopTime=Date.now();finalizePrivateEarningsSession(stopTime);const state={...getOwnerStream(),active:false,endedAt:stopTime,updatedAt:stopTime};
+ const stopTime=Date.now();finalizePrivateEarningsSession(stopTime);const state={...getOwnerStream(),active:false,endedAt:stopTime,updatedAt:stopTime,earningsAudience:0,earningsSegmentStartedAt:0};
  await pushSharedOwnerStream(state);
+ renderAll();renderPrivateEarningsReport();
+ const status=document.getElementById("owner-stream-status");if(status)status.textContent="✓ Diffusion arrêtée. Chronomètre remis à zéro.";
  const activeUrl=document.getElementById("owner-stream-url");
  const homeUrl=document.getElementById("home-owner-stream-url");
  if(activeUrl)activeUrl.value="";
@@ -2460,12 +2462,11 @@ async function startQuickLinkedBroadcast(event){
  const feedback=document.getElementById("quick-stream-feedback");
  const title=(titleField?.value||"").trim();
  const url=normalizeOwnerStreamUrl(urlField?.value||"");
- if(!title){if(feedback)feedback.textContent="Saisis le titre exact du programme déjà créé.";return}
+ if(!title){if(feedback)feedback.textContent="Saisis le titre de ta diffusion.";return}
  if(url===null||!url){if(feedback)feedback.textContent="Ajoute une adresse HTTPS valide pour la diffusion.";return}
  const titleTarget=document.getElementById("owner-stream-title");
  const urlTarget=document.getElementById("owner-stream-url");
  if(titleTarget)titleTarget.value=title;
- const urlTarget=document.getElementById("owner-stream-url");
  if(urlTarget)urlTarget.value=url;
  const mode=(modeField?.value||"https");
  setOwnerStreamMode(mode);
