@@ -1151,11 +1151,38 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
 .earnings-live-stat.is-live .earnings-live-clock:before{content:"●";font-size:10px;color:#ff5269;vertical-align:middle;margin-right:8px}
 .earnings-live-stat small{font-size:11px}
 @media(max-width:520px){.earnings-live-stat{padding:11px}.earnings-live-clock{letter-spacing:1px}}
+
+/* Écran de chargement FTLive — visible uniquement pendant le chargement initial */
+#ftlive-loading-scene{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#10223b 0%,#07111f 48%,#030711 100%);opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#ftlive-loading-scene.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.ftlive-loading-core{position:relative;display:grid;place-items:center;min-width:230px;min-height:180px}
+.ftlive-loading-ring{position:absolute;width:150px;height:150px;border:1px solid rgba(51,139,255,.28);border-radius:50%;box-shadow:0 0 34px rgba(24,104,235,.12),inset 0 0 30px rgba(24,104,235,.08);animation:ftlive-ring-pulse 1.8s ease-in-out infinite}
+.ftlive-loading-ring:before,.ftlive-loading-ring:after{content:"";position:absolute;inset:13px;border:1px solid rgba(239,47,65,.25);border-radius:50%;animation:ftlive-ring-turn 5s linear infinite}
+.ftlive-loading-ring:after{inset:27px;border-color:rgba(48,137,255,.32);animation-direction:reverse;animation-duration:3.5s}
+.ftlive-loading-wordmark{position:relative;z-index:1;font-family:Arial,sans-serif;font-size:clamp(42px,10vw,62px);font-weight:950;font-style:italic;letter-spacing:-3px;line-height:1;text-shadow:0 0 22px rgba(40,119,255,.2);animation:ftlive-wordmark-in .65s cubic-bezier(.2,.8,.2,1) both}
+.ftlive-loading-wordmark .ftlive-red{color:#f02d43;text-shadow:0 0 18px rgba(240,45,67,.4)}
+.ftlive-loading-wordmark .ftlive-blue{color:#398cff;text-shadow:0 0 20px rgba(57,140,255,.45)}
+.ftlive-loading-caption{position:absolute;top:calc(50% + 59px);color:#9db7d7;font-size:9px;font-weight:800;letter-spacing:4px;text-transform:uppercase;white-space:nowrap;animation:ftlive-caption-in .8s .15s both}
+.ftlive-loading-line{position:absolute;top:50%;left:-35vw;width:30vw;height:2px;background:linear-gradient(90deg,transparent,#f02d43,#398cff,transparent);filter:drop-shadow(0 0 7px #398cff);animation:ftlive-loading-scan 1.7s ease-in-out infinite}
+@keyframes ftlive-ring-pulse{50%{transform:scale(1.07);opacity:.65}}
+@keyframes ftlive-ring-turn{to{transform:rotate(360deg)}}
+@keyframes ftlive-wordmark-in{from{opacity:0;transform:scale(.88);filter:blur(8px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes ftlive-caption-in{from{opacity:0;letter-spacing:7px}to{opacity:1;letter-spacing:4px}}
+@keyframes ftlive-loading-scan{0%{transform:translateX(0);opacity:0}20%{opacity:.9}80%{opacity:.9}100%{transform:translateX(170vw);opacity:0}}
+@media(prefers-reduced-motion:reduce){#ftlive-loading-scene *{animation:none!important;transition:none!important}}
 </style>
 
 
 </head>
 <body>
+<div id="ftlive-loading-scene" role="status" aria-label="Chargement de FTLive">
+ <div class="ftlive-loading-core">
+  <div class="ftlive-loading-ring" aria-hidden="true"></div>
+  <div class="ftlive-loading-wordmark"><span class="ftlive-red">FT</span><span class="ftlive-blue">Live</span></div>
+  <div class="ftlive-loading-caption">SPORT · LIVE · PASSION</div>
+  <div class="ftlive-loading-line" aria-hidden="true"></div>
+ </div>
+</div>
 <header class="ft-header">
  <div class="header-inner">
   <div class="header-brand"><div class="logo">FTLive</div><span class="header-tagline">Le sport en direct</span></div>
@@ -3259,6 +3286,23 @@ function toggleWhatsNew(open){
 }
 refreshWhatsNewBadge();
 
+</script>
+
+<script>
+(function(){
+ const scene=document.getElementById("ftlive-loading-scene");
+ if(!scene)return;
+ let dismissed=false;
+ function dismiss(){
+  if(dismissed)return;
+  dismissed=true;
+  scene.classList.add("is-leaving");
+  window.setTimeout(function(){if(scene&&scene.parentNode)scene.parentNode.removeChild(scene);},650);
+ }
+ if(document.readyState==="complete")window.setTimeout(dismiss,250);
+ else window.addEventListener("load",function(){window.setTimeout(dismiss,250);},{once:true});
+ window.setTimeout(dismiss,8000);
+}());
 </script>
 </body>
 </html>
