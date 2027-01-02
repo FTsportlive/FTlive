@@ -1169,7 +1169,39 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
 @keyframes ftlive-wordmark-in{from{opacity:0;transform:scale(.88);filter:blur(8px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
 @keyframes ftlive-caption-in{from{opacity:0;letter-spacing:7px}to{opacity:1;letter-spacing:4px}}
 @keyframes ftlive-loading-scan{0%{transform:translateX(0);opacity:0}20%{opacity:.9}80%{opacity:.9}100%{transform:translateX(170vw);opacity:0}}
+
+/* Adaptation du splash FTLive : mobiles, tablettes, ordinateurs et téléviseurs */
+#ftlive-loading-scene{min-height:100vh;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ftlive-loading-core{width:min(88vw,420px);height:min(68vh,360px);height:min(68dvh,360px);min-width:0;min-height:180px}
+.ftlive-loading-ring{width:clamp(132px,22vmin,220px);height:clamp(132px,22vmin,220px)}
+.ftlive-loading-wordmark{font-size:clamp(42px,8vmin,86px);letter-spacing:clamp(-4px,-.45vmin,-2px)}
+.ftlive-loading-caption{top:calc(50% + clamp(58px,11vmin,105px));font-size:clamp(8px,1.35vmin,13px);letter-spacing:clamp(2px,.55vmin,5px)}
+.ftlive-loading-line{width:clamp(100px,30vw,520px)}
+@media(max-width:600px){
+ .ftlive-loading-core{width:90vw;height:52vh;height:52dvh}
+ .ftlive-loading-ring{width:clamp(128px,42vw,180px);height:clamp(128px,42vw,180px)}
+ .ftlive-loading-wordmark{font-size:clamp(42px,12vw,64px);letter-spacing:-2.5px}
+ .ftlive-loading-caption{top:calc(50% + 66px);font-size:8px;letter-spacing:2.5px}
+ .ftlive-loading-line{width:42vw}
+}
+@media(min-width:601px) and (max-width:1100px){
+ .ftlive-loading-core{width:78vw;height:62vh;height:62dvh}
+ .ftlive-loading-wordmark{font-size:clamp(58px,8vw,82px)}
+}
+@media(min-width:1600px){
+ .ftlive-loading-core{width:min(70vw,620px);height:min(72vh,520px);height:min(72dvh,520px)}
+ .ftlive-loading-ring{width:clamp(220px,19vmin,340px);height:clamp(220px,19vmin,340px)}
+ .ftlive-loading-wordmark{font-size:clamp(90px,7vmin,140px);letter-spacing:-6px}
+ .ftlive-loading-caption{top:calc(50% + clamp(112px,10vmin,175px));font-size:clamp(13px,1.2vmin,18px);letter-spacing:7px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .ftlive-loading-core{height:82vh;height:82dvh;min-height:140px}
+ .ftlive-loading-ring{width:clamp(110px,34vh,155px);height:clamp(110px,34vh,155px)}
+ .ftlive-loading-wordmark{font-size:clamp(38px,10vh,54px)}
+ .ftlive-loading-caption{top:calc(50% + 55px);font-size:8px}
+}
 @media(prefers-reduced-motion:reduce){#ftlive-loading-scene *{animation:none!important;transition:none!important}}
+
 </style>
 
 
