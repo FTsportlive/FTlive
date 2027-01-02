@@ -1270,8 +1270,9 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
    </div>
    <div id="admin-stream-controls" class="hidden">
    <p class="settings-note">Accès administrateur activé sur cet appareil.</p>
-   <label for="owner-stream-program">Programme déjà créé à associer au direct</label>
-   <select id="owner-stream-program" class="settings-select" style="display:block;width:100%;margin:8px 0" onchange="selectOwnerStreamProgram()"><option value="">Chargement des programmes…</option></select>
+   <label for="owner-stream-program">Destination du direct</label>
+   <select id="owner-stream-program" class="settings-select" style="display:block;width:100%;margin:8px 0" onchange="selectOwnerStreamProgram()"><option value="">Chargement des destinations…</option></select>
+   <p class="settings-note">« Ma diffusion » : direct hors programme. Sinon, sélectionne un programme existant pour intégrer le direct dans sa fiche.</p>
    <input id="owner-stream-title" type="hidden">
    <strong>Mode de diffusion</strong>
    <div class="owner-stream-tabs" role="tablist" aria-label="Plateformes de diffusion">
@@ -1487,12 +1488,12 @@ body.ftlive-newyear:after{content:"🎆  ✨  🥂  ✨  🎇";position:fixed;z-
     </form>
    </div>
    <div id="ft-private-quick-launch" class="private-panel quick-broadcast-panel">
-    <div class="quick-broadcast-heading"><div><span class="live-eyebrow">FTLIVE · LANCEMENT IMMÉDIAT</span><h2>🔴 Diffusion rapide</h2><p class="private-help">Lance un direct sur un programme déjà créé. Le titre doit correspondre exactement à celui du programme enregistré dans FTLive : aucune nouvelle fiche ne sera créée ici.</p></div><span class="quick-broadcast-badge">MODE RAPIDE</span></div>
+    <div class="quick-broadcast-heading"><div><span class="live-eyebrow">FTLIVE · LANCEMENT IMMÉDIAT</span><h2>🔴 Diffusion rapide</h2><p class="private-help">Lance un direct indépendant, sans créer ni modifier de programme sportif. Il apparaîtra dans la catégorie « Ma diffusion ».</p></div><span class="quick-broadcast-badge">MODE RAPIDE</span></div>
     <form class="private-form quick-broadcast-form" onsubmit="startQuickLinkedBroadcast(event)">
-     <label class="full">Titre exact du programme existant<input id="quick-stream-title" type="text" list="quick-stream-program-options" maxlength="140" placeholder="Commence à saisir le titre du programme déjà créé…" autocomplete="off" required onfocus="refreshQuickProgramOptions()"><datalist id="quick-stream-program-options"></datalist></label>
+     <label class="full">Titre de ta diffusion<input id="quick-stream-title" type="text" maxlength="140" placeholder="Ex. émission sportive, discussion…" autocomplete="off" required></label>
      <label>Plateforme / type de lien<select id="quick-stream-mode"><option value="discord">Discord</option><option value="youtube">YouTube</option><option value="https">Lien HTTPS</option></select></label>
      <label>Lien de la diffusion<input id="quick-stream-url" type="url" placeholder="https://…" required></label>
-     <div class="full quick-broadcast-actions"><button class="private-action primary" type="submit">▶ Lancer sur ce programme</button><span class="private-help">Le direct sera rattaché au programme existant grâce à son titre exact.</span></div>
+     <div class="full quick-broadcast-actions"><button class="private-action primary" type="submit">▶ Lancer ma diffusion rapide</button><span class="private-help">Ce direct reste séparé des programmes déjà créés.</span></div>
      <p id="quick-stream-feedback" class="private-help full" aria-live="polite"></p>
     </form>
    </div>
@@ -2384,10 +2385,8 @@ function renderOwnerStreamProgramOptions(){
  const select=document.getElementById("owner-stream-program");if(!select)return;
  const current=getOwnerStream();
  const candidates=events.filter(e=>!e.privateScheduled&&!e.createdByOwner&&!isFinished(e)).sort((a,b)=>startTime(a)-startTime(b));
- select.innerHTML='<option value="">— Choisir un programme existant —</option>'+candidates.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' · '+esc(e.competition||e.sport||"Programme")+'</option>').join("");
- const selected=candidates.find(e=>e.id===current.eventId);
- if(selected)select.value=selected.id;
- else if(current.title){const match=candidates.find(e=>normalizeProgramTitle(e.name)===normalizeProgramTitle(current.title));if(match)select.value=match.id}
+ select.innerHTML='<option value="quick">🔴 Ma diffusion · hors programme</option>'+candidates.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+' · '+esc(e.competition||e.sport||"Programme")+'</option>').join("");
+ select.value=current.active&&current.eventId?current.eventId:"quick";
  selectOwnerStreamProgram();
 }
 function selectOwnerStreamProgram(){
@@ -2395,6 +2394,9 @@ function selectOwnerStreamProgram(){
  if(!select||!title)return;
  const program=events.find(e=>e.id===select.value);
  title.value=program?program.name:"";
+ const note=document.getElementById("owner-stream-status");
+ if(note&&select.value==="quick")note.textContent="Mode rapide : le direct apparaîtra uniquement dans « Ma diffusion ».";
+ else if(note&&program)note.textContent="Mode programme : le direct apparaîtra dans la fiche « "+program.name+" ».";
 }
 function normalizeProgramTitle(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("fr").replace(/[^a-z0-9]+/g," ").trim();
@@ -2414,17 +2416,19 @@ async function startOwnerStream(){
  const field=document.getElementById("owner-stream-url"),url=normalizeOwnerStreamUrl(field.value||getOwnerStream().url||"");
  const status=document.getElementById("owner-stream-status");
  if(!url){if(status)status.textContent="Ajoute d’abord une adresse HTTPS valide.";return}
- const selectedId=document.getElementById("owner-stream-program")?.value||getOwnerStream().eventId||"";
- const program=events.find(e=>e.id===selectedId&&!e.privateScheduled&&!e.createdByOwner&&!isFinished(e));
- if(!program){const message="Choisis un programme existant dans la liste avant de démarrer le direct.";if(status)status.textContent=message;const homeStatus=document.getElementById("home-owner-stream-status");if(homeStatus)homeStatus.textContent=message;return}
- const previous=getOwnerStream(),now=Date.now(),continuing=!!(previous.active&&previous.startedAt);
- const state={...previous,title:program.name,url,mode:getOwnerStreamMode(),active:true,eventId:program.id,program:{...program,scheduleLive:true},startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now};
+ const selectedId=document.getElementById("owner-stream-program")?.value||"quick";
+ const program=selectedId==="quick"?null:events.find(e=>e.id===selectedId&&!e.privateScheduled&&!e.createdByOwner&&!isFinished(e));
+ if(selectedId!=="quick"&&!program){if(status)status.textContent="Programme indisponible : actualise la liste et sélectionne un programme existant.";return}
+ const previous=getOwnerStream(),now=Date.now(),continuing=!!(previous.active&&previous.startedAt&&previous.eventId===(program?program.id:"quick"));
+ const streamTitle=program?program.name:(document.getElementById("quick-stream-title")?.value||document.getElementById("owner-stream-title")?.value||"Ma diffusion").trim();
+ const state={...previous,title:streamTitle,url,mode:getOwnerStreamMode(),active:true,eventId:program?program.id:"quick",program:program?{...program,scheduleLive:true}:null,startedAt:continuing?previous.startedAt:now,earningsAudience:continuing?Math.max(0,Number(previous.earningsAudience)||0):0,earningsSegments:continuing&&Array.isArray(previous.earningsSegments)?previous.earningsSegments:[],earningsSegmentStartedAt:continuing?(previous.earningsSegmentStartedAt||now):now,earningsRecorded:false,updatedAt:now};
  field.value=url;
  const synced=await pushSharedOwnerStream(state);
  // La diffusion démarre sur cet appareil même si la synchronisation distante est indisponible.
  ownerStreamCache=state;try{localStorage.setItem("ftlive-owner-stream",JSON.stringify(state))}catch(e){}
  renderAll();renderPrivateEarningsReport();
- const finalMessage=synced?"🔴 Diffusion lancée et synchronisée sur le programme existant : "+program.name:"🔴 Diffusion lancée sur cet appareil : "+program.name+". Attention : le Worker Cloudflare refuse encore la synchronisation vers les autres appareils.";
+ const destination=program?"dans le programme "+program.name:"dans la catégorie Ma diffusion";
+ const finalMessage=synced?"🔴 Diffusion lancée et synchronisée "+destination+".":"🔴 Diffusion lancée "+destination+" sur cet appareil. Synchronisation distante non confirmée.";
  if(status)status.textContent=finalMessage;
  const homeStatus=document.getElementById("home-owner-stream-status");if(homeStatus)homeStatus.textContent=finalMessage;
 }
@@ -2458,22 +2462,18 @@ async function startQuickLinkedBroadcast(event){
  const url=normalizeOwnerStreamUrl(urlField?.value||"");
  if(!title){if(feedback)feedback.textContent="Saisis le titre exact du programme déjà créé.";return}
  if(url===null||!url){if(feedback)feedback.textContent="Ajoute une adresse HTTPS valide pour la diffusion.";return}
- const program=ensureOwnerStreamProgram(title);
- if(!program){if(feedback)feedback.textContent="Aucun programme ne correspond à ce titre. Crée d’abord le programme dans « Préparer une future diffusion », puis reprends exactement le même titre.";return}
  const titleTarget=document.getElementById("owner-stream-title");
  const urlTarget=document.getElementById("owner-stream-url");
- if(titleTarget)titleTarget.value=program.name;
+ if(titleTarget)titleTarget.value=title;
+ const urlTarget=document.getElementById("owner-stream-url");
  if(urlTarget)urlTarget.value=url;
  const mode=(modeField?.value||"https");
  setOwnerStreamMode(mode);
- if(feedback)feedback.textContent="Programme reconnu : "+program.name+". Lancement de la diffusion…";
+ const destination=document.getElementById("owner-stream-program");if(destination)destination.value="quick";
+ if(feedback)feedback.textContent="Préparation de ta diffusion rapide…";
  await startOwnerStream();
  const status=document.getElementById("owner-stream-status");
- if(status&&/lancée sur le programme existant/.test(status.textContent||"")){
-  if(feedback)feedback.textContent="🔴 Diffusion lancée et reliée au programme : "+program.name;
- }else if(feedback){
-  feedback.textContent=status?.textContent||"Vérifie le lien et la configuration de diffusion.";
- }
+ if(feedback)feedback.textContent=status?.textContent||"Vérifie le lien et la configuration de diffusion.";
  renderAll();
  renderPrivateBroadcasts();
 }
@@ -2485,7 +2485,7 @@ function updateOwnerStreamStatus(){
  if(status&&streamWorkerReady())status.textContent=state.active?"🔴 Diffusion active et synchronisée entre les appareils.":"Worker de diffusion connecté. Aucune diffusion active.";
  else if(status)status.textContent="Configure le Worker Cloudflare de diffusion pour synchroniser le direct entre les appareils.";
 }
-function isOwnerStreamActive(e){const s=getOwnerStream();return !!s.active&&!!s.url&&(e.id===(s.eventId||OWNER_STREAM_EVENT_ID)||e.id===OWNER_STREAM_EVENT_ID)}
+function isOwnerStreamActive(e){const s=getOwnerStream();return !!s.active&&!!s.url&&!!s.eventId&&e.id===s.eventId}
 
 function loadFavorites(){try{const v=JSON.parse(localStorage.getItem("ftlive-favorites")||"[]");return Array.isArray(v)?v:[]}catch(e){return []}}
 let favorites=loadFavorites();
@@ -2505,13 +2505,10 @@ function isFinished(e){if(e.scheduleCompleted)return true;if(e.scheduleStatus&&/
 function status(e){if(isFinished(e))return "Terminé";if(isOwnerStreamActive(e))return "En direct · ma diffusion";if(e.scheduleLive)return "En direct";if(e.scheduleStatus&&/STATUS_SCHEDULED|SCHEDULED|PRE/i.test(e.scheduleStatus))return "À venir";const n=Date.now();if(n<startTime(e))return "À venir";if(n<=endTime(e))return "En direct (horaire estimé)";return "Terminé"}
 function liveEvents(){
  const stream=getOwnerStream();
- if(stream.active&&stream.url){
-  const linked=events.find(e=>e.id===stream.eventId);
-  if(linked)linked.scheduleLive=true;
- }
- // La page « En direct » ne montre que les événements marqués comme réellement en direct
- // ou la diffusion personnelle active reliée à un programme existant.
- return events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e))).sort((a,b)=>startTime(a)-startTime(b))
+ if(stream.active&&stream.url&&stream.eventId&&stream.eventId!=="quick"){const linked=events.find(e=>e.id===stream.eventId);if(linked)linked.scheduleLive=true;}
+ const list=events.filter(e=>!isFinished(e)&&(e.scheduleLive||isOwnerStreamActive(e)));
+ if(stream.active&&stream.url&&stream.eventId==="quick")list.unshift({id:"quick",name:stream.title||"Ma diffusion",sport:"Diffusion rapide",competition:"Ma diffusion",date:new Date(Number(stream.startedAt)||Date.now()).toISOString(),languages:[],scheduleLive:true,ownerQuickStream:true});
+ return list.sort((a,b)=>startTime(a)-startTime(b))
 }
 let upcomingDisplayLimit=10;
 function upcomingEvents(){const now=Date.now(),limit=now+60*24*60*60*1000;return events.filter(e=>!isFinished(e)&&!e.scheduleLive&&startTime(e)>now&&(!e.rollingLeague1||startTime(e)<=limit)).sort((a,b)=>startTime(a)-startTime(b))}
